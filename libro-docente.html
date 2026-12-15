@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #0f172a; }
-    .top { background: #0f766e; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .top { background: #0f766e; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .top h1 { margin: 0; font-size: 0.94rem; }
     .btn { border: none; border-radius: 8px; padding: 7px 10px; font-weight: 800; cursor: pointer; text-decoration: none; font-size: 0.8rem; }
     .wrap { max-width: 1380px; margin: 10px auto; padding: 0 10px 40px; }
@@ -38,6 +38,8 @@
     .card { background: #fff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 10px; overflow-x: auto; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 7px; }
     input, select, textarea { width: 100%; padding: 6px 8px; border: 1.5px solid #94a3b8; border-radius: 6px; font-weight: 700; font-size: 0.82rem; }
+    .aula-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.8rem; }
+    .aula-bar input, .aula-bar select { width: auto; min-width: 140px; }
 
     /* 1. PORTADA VERTICAL INTEGRADA */
     .portada-fallback {
@@ -143,9 +145,25 @@
 <body>
   <div class="top">
     <h1>📘 Libro de Registro y Evaluación · Primer Grado (MINED)</h1>
-    <a href="index.html" class="btn" style="background:rgba(255,255,255,0.25);color:#fff;">🏠 Inicio</a>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span id="badgeContextoLibro" style="font-size:0.75rem;background:rgba(255,255,255,0.18);padding:4px 8px;border-radius:999px;font-weight:800;">Aula sin filtro</span>
+      <a href="emergente.html" class="btn" style="background:rgba(255,255,255,0.22);color:#fff;">🎮 Emergente</a>
+      <a href="index.html" class="btn" style="background:rgba(255,255,255,0.25);color:#fff;">🏠 Inicio</a>
+    </div>
   </div>
   <div class="wrap">
+    <div class="aula-bar no-print">
+      <strong>👩‍🏫 Contexto del Libro:</strong>
+      <label>Código Docente:
+        <input id="filtroDocenteCode" placeholder="Ej. KIW567" style="width:110px;" onchange="actualizarFiltroAula()" />
+      </label>
+      <label>Grupo / Sección:
+        <input id="filtroGrupoAula" placeholder="Ej. Grupo A" style="width:120px;" onchange="actualizarFiltroAula()" />
+      </label>
+      <button class="btn" style="background:#0f766e;color:#fff;" onclick="importarDesdeEmergente()">🔄 Importar Alumnos de mi Aula</button>
+      <span id="estadoSincLibro" style="font-size:0.75rem;color:#475569;font-weight:700;"></span>
+    </div>
+
     <div class="tabs">
       <button class="tab on" id="t0" onclick="verTab(0)">📕 1. Portada (Vertical)</button>
       <button class="tab" id="t1" onclick="verTab(1)">📋 2. Nómina (45 Niños)</button>
@@ -179,6 +197,7 @@
           <input id="fFnac" placeholder="Nac. dd/mm/aaaa" />
           <select id="fSexo"><option value="F">Niña (F)</option><option value="M">Niño (M)</option></select>
           <input id="fEnc" placeholder="Responsable (Padre/Madre)" />
+          <input id="fGrupo" placeholder="Grupo (Ej. Grupo A)" />
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           <button class="btn" style="background:#0f766e;color:#fff;" onclick="agregarEst()">💾 Guardar Estudiante</button>
@@ -275,6 +294,10 @@
   </div>
 
   <script>
+    const FB_BASE = 'https://aventura-lectora-db-822b0-default-rtdb.firebaseio.com';
+    const STORAGE_EMERGENTE_STUDENTS = 'aventura_students_v16';
+    const ADMIN_MASTER_CODES = ['ADMIN1234', 'DIEGOGO', 'KESELI2026'];
+
     const HOJAS_SABANA = [
       // PÁGINA 1 (5 Descriptores: 1 al 5)
       [
@@ -349,6 +372,133 @@
     if (!db.meta) db.meta = {};
     if (!db.asistencia) db.asistencia = {};
 
+    function cleanCode(str) {
+      return String(str || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    }
+
+    function getStaffSession() {
+      try { return JSON.parse(localStorage.getItem('av_staff_session') || 'null'); } catch(e) { return null; }
+    }
+
+    function inicializarContextoAula() {
+      const sess = getStaffSession();
+      const docCode = cleanCode(db.meta.teacherCode || (sess && sess.code) || '');
+      const grp = String(db.meta.grupoFiltro || (sess && sess.group) || '').trim();
+      db.meta.teacherCode = docCode;
+      db.meta.grupoFiltro = grp;
+      if (sess && sess.name && !db.meta.docente) {
+        db.meta.docente = sess.name;
+      }
+      document.getElementById('filtroDocenteCode').value = docCode;
+      document.getElementById('filtroGrupoAula').value = grp;
+      actualizarBadgeContexto();
+    }
+
+    function actualizarBadgeContexto() {
+      const sess = getStaffSession();
+      const isAdmin = sess && sess.role === 'Administrador';
+      const docCode = cleanCode(document.getElementById('filtroDocenteCode').value);
+      const grp = String(document.getElementById('filtroGrupoAula').value || '').trim();
+      const badge = document.getElementById('badgeContextoLibro');
+      if (isAdmin && !docCode) {
+        badge.textContent = '👑 Admin · Vista Global';
+      } else if (docCode || grp) {
+        badge.textContent = `👩‍🏫 ${docCode || 'Sin código'}${grp ? ' · ' + grp : ''}`;
+      } else {
+        badge.textContent = 'Aula sin filtro';
+      }
+    }
+
+    function actualizarFiltroAula() {
+      db.meta.teacherCode = cleanCode(document.getElementById('filtroDocenteCode').value);
+      db.meta.grupoFiltro = String(document.getElementById('filtroGrupoAula').value || '').trim();
+      localStorage.setItem('libro_docente_sv', JSON.stringify(db));
+      actualizarBadgeContexto();
+      renderAll();
+    }
+
+    function obtenerAlumnosVisibles() {
+      const sess = getStaffSession();
+      const isAdmin = sess && sess.role === 'Administrador';
+      const docCode = cleanCode(db.meta.teacherCode || (sess && sess.code) || '');
+      const grp = String(db.meta.grupoFiltro || '').trim().toLowerCase();
+
+      return (db.alumnos || []).filter(a => {
+        if (!a) return false;
+        const aCode = cleanCode(a.teacherCode || '');
+        const aGrp = String(a.group || '').trim().toLowerCase();
+
+        if (!isAdmin && docCode && aCode && aCode !== docCode) return false;
+        if (isAdmin && docCode && aCode && aCode !== docCode) return false;
+        if (grp && aGrp && aGrp !== grp) return false;
+        return true;
+      });
+    }
+
+    async function importarDesdeEmergente() {
+      const statusEl = document.getElementById('estadoSincLibro');
+      statusEl.textContent = '⏳ Sincronizando alumnos...';
+      let map = {};
+      try {
+        map = JSON.parse(localStorage.getItem(STORAGE_EMERGENTE_STUDENTS) || '{}');
+      } catch(e) { map = {}; }
+
+      try {
+        const res = await fetch(FB_BASE + '/estudiantes_emergente.json');
+        const cloud = await res.json();
+        if (cloud && typeof cloud === 'object') {
+          map = Object.assign({}, map, cloud);
+          localStorage.setItem(STORAGE_EMERGENTE_STUDENTS, JSON.stringify(map));
+        }
+      } catch(e) {}
+
+      const sess = getStaffSession();
+      const isAdmin = sess && sess.role === 'Administrador';
+      const docCode = cleanCode(document.getElementById('filtroDocenteCode').value || (sess && sess.code) || '');
+      const grpFiltro = String(document.getElementById('filtroGrupoAula').value || '').trim().toLowerCase();
+
+      const entrantes = Object.values(map).filter(s => {
+        if (!s || !s.name) return false;
+        const sCode = cleanCode(s.teacherCode || '');
+        const sGrp = String(s.group || '').trim().toLowerCase();
+        if (!isAdmin && docCode && sCode !== docCode) return false;
+        if (isAdmin && docCode && sCode !== docCode) return false;
+        if (grpFiltro && sGrp && sGrp !== grpFiltro) return false;
+        return true;
+      });
+
+      let agregados = 0;
+      entrantes.forEach(s => {
+        const yaExiste = (db.alumnos || []).some(a =>
+          (a.sourceId && a.sourceId === s.id) ||
+          String(a.nom || '').trim().toLowerCase() === String(s.name || '').trim().toLowerCase()
+        );
+        if (!yaExiste) {
+          db.alumnos.push({
+            id: aIdSafe(s.id),
+            sourceId: s.id,
+            nie: '',
+            apellidos: '',
+            nombres: s.name,
+            nom: s.name,
+            fnac: '',
+            sexo: 'F',
+            enc: '',
+            group: s.group || db.meta.grupoFiltro || 'Grupo General',
+            teacherCode: cleanCode(s.teacherCode || docCode)
+          });
+          agregados++;
+        }
+      });
+
+      save();
+      statusEl.textContent = `✅ Listo: ${agregados} alumno(s) importado(s) al libro.`;
+    }
+
+    function aIdSafe(raw) {
+      return 'est_' + String(raw || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
     function save() { localStorage.setItem('libro_docente_sv', JSON.stringify(db)); renderAll(); }
     function saveMetaField(campo, val) {
       db.meta[campo] = val;
@@ -365,10 +515,11 @@
     }
 
     function obtener45Estudiantes() {
+      const visibles = obtenerAlumnosVisibles();
       const lista = [];
       for (let i = 0; i < TOTAL_FILAS_LIBRO; i++) {
-        if (db.alumnos[i]) {
-          const a = db.alumnos[i];
+        if (visibles[i]) {
+          const a = visibles[i];
           const completo = a.nom || `${a.apellidos || ''} ${a.nombres || ''}`.trim();
           lista.push({
             id: a.id,
@@ -379,10 +530,11 @@
             fnac: a.fnac || '',
             sexo: a.sexo || '',
             enc: a.enc || '',
+            group: a.group || '',
             vacio: false
           });
         } else {
-          lista.push({ id: `fila_blanco_${i+1}`, nie: '        ', apellidos: '', nombres: '', completo: '', fnac: '', sexo: '', enc: '', vacio: true });
+          lista.push({ id: `fila_blanco_${i+1}`, nie: '        ', apellidos: '', nombres: '', completo: '', fnac: '', sexo: '', enc: '', group: '', vacio: true });
         }
       }
       return lista;
@@ -419,15 +571,21 @@
       const nombres = document.getElementById('fNombres').value.trim();
       const nom = `${apellidos} ${nombres}`.trim();
       if (!nom) { alert('Escribe los apellidos o nombres del estudiante'); return; }
+      const sess = getStaffSession();
+      const docCode = cleanCode(document.getElementById('filtroDocenteCode').value || db.meta.teacherCode || (sess && sess.code) || '');
+      const grp = (document.getElementById('fGrupo').value || '').trim() || document.getElementById('filtroGrupoAula').value.trim() || db.meta.grupoFiltro || 'Grupo General';
+
       db.alumnos.push({
-        id: 'est_' + Date.now() + Math.random(),
+        id: 'est_' + Date.now() + Math.random().toString(36).slice(2, 6),
         nie,
         apellidos,
         nombres,
         nom,
         fnac: document.getElementById('fFnac').value.trim(),
         sexo: document.getElementById('fSexo').value,
-        enc: document.getElementById('fEnc').value.trim()
+        enc: document.getElementById('fEnc').value.trim(),
+        group: grp,
+        teacherCode: docCode
       });
       document.getElementById('fNie').value = '';
       document.getElementById('fApellidos').value = '';
@@ -440,6 +598,10 @@
     function procesarMasivo() {
       const lineas = document.getElementById('txtMasivo').value.split('\n').map(l => l.trim()).filter(Boolean);
       if (!lineas.length) return;
+      const sess = getStaffSession();
+      const docCode = cleanCode(document.getElementById('filtroDocenteCode').value || db.meta.teacherCode || (sess && sess.code) || '');
+      const grp = (document.getElementById('fGrupo').value || '').trim() || document.getElementById('filtroGrupoAula').value.trim() || db.meta.grupoFiltro || 'Grupo General';
+
       lineas.forEach((l, idx) => {
         let nie = '', resto = l;
         const m = l.match(/^(\d{4,12})\s*[-–:,]?\s*(.+)$/);
@@ -454,7 +616,9 @@
           id: 'est_' + Date.now() + '_' + idx,
           nie, apellidos, nombres,
           nom: `${apellidos} ${nombres}`.trim(),
-          fnac: '', sexo: 'F', enc: ''
+          fnac: '', sexo: 'F', enc: '',
+          group: grp,
+          teacherCode: docCode
         });
       });
       document.getElementById('txtMasivo').value = '';
@@ -463,8 +627,9 @@
     }
 
     function limpiarNomina() {
-      if (confirm('¿Vaciar la lista de estudiantes para dejar las 45 filas en blanco?')) {
-        db.alumnos = [];
+      if (confirm('¿Vaciar los estudiantes visibles para dejar las 45 filas en blanco?')) {
+        const visiblesIds = new Set(obtenerAlumnosVisibles().map(a => a.id));
+        db.alumnos = (db.alumnos || []).filter(a => !visiblesIds.has(a.id));
         save();
       }
     }
@@ -484,7 +649,7 @@
             <td style="background:#cbd5e1;font-weight:800;">${idx + 1}</td>
             ${celdasNie}
             <td style="text-align:left;padding-left:6px;font-weight:700;">${alu.completo}</td>
-            <td style="font-weight:700;">${alu.vacio ? '' : gradoTxt}</td>
+            <td style="font-weight:700;">${alu.vacio ? '' : (alu.group || gradoTxt)}</td>
           </tr>
         `;
       });
@@ -498,7 +663,7 @@
                 <th style="width:32px;">N.º</th>
                 <th colspan="8" style="width:144px;">Número de identificación<br/>de la niña y el niño (NIE)</th>
                 <th>Nombre de niñas y niños ordenados<br/>alfabéticamente por apellidos</th>
-                <th style="width:65px;">Grado</th>
+                <th style="width:85px;">Grupo / Grado</th>
               </tr>
             </thead>
             <tbody>${filas}</tbody>
@@ -564,7 +729,7 @@
                 <div>Departamento: <input value="${m.depto || ''}" onchange="saveMetaField('depto',this.value)" /></div>
                 <div>Docente Responsable: <input value="${m.docente || ''}" onchange="saveMetaField('docente',this.value)" /></div>
                 <div>Grado: <input value="${m.grado || 'Primer Grado'}" onchange="saveMetaField('grado',this.value)" /></div>
-                <div>Sección: <input value="${m.seccion || ''}" onchange="saveMetaField('seccion',this.value)" /></div>
+                <div>Sección: <input value="${m.seccion || m.grupoFiltro || ''}" onchange="saveMetaField('seccion',this.value)" /></div>
                 <div>Turno: <input value="${m.turno || ''}" onchange="saveMetaField('turno',this.value)" /></div>
               </div>
             </div>
@@ -699,7 +864,7 @@
       return `
         <div class="salto-pagina">
           <div class="asist-header-bar">
-            <span style="width:150px;font-size:0.74rem;color:#475569;">${db.meta.centro ? db.meta.centro : 'Primer Grado'}</span>
+            <span style="width:220px;font-size:0.74rem;color:#475569;">${db.meta.centro ? db.meta.centro : 'Primer Grado'} ${db.meta.grupoFiltro ? '· ' + db.meta.grupoFiltro : ''}</span>
             <span>CONTROL DE ASISTENCIA</span>
             <span style="width:150px;text-align:right;">${MESES_2026[monthIdx]}</span>
           </div>
@@ -868,6 +1033,8 @@
       renderAsistenciaMensual();
       renderSabana();
     }
+
+    inicializarContextoAula();
     renderAll();
   </script>
 </body>
