@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sílabas Trabadas · Aventura Lectora</title>
+<style>
+  :root { --p:#059669; --s:#10b981; --a:#f59e0b; --d:#ef4444; --bg:#f8fafc; --c:#ffffff; --t:#1e293b; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+  body { background:var(--bg); color:var(--t); padding:14px; max-width:850px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--p); color:#fff; padding:14px; border-radius:14px; margin-bottom:14px; }
+  h1 { font-size:1.25rem; }
+  .btn { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; font-size:0.95rem; transition:0.15s; }
+  .btn:active { transform:scale(0.97); }
+  .btn-p { background:var(--p); color:#fff; }
+  .btn-s { background:#0284c7; color:#fff; }
+  .btn-a { background:var(--a); color:#fff; }
+  .btn-o { background:#e2e8f0; color:var(--t); }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px; }
+  .tab { padding:8px 14px; border-radius:10px; background:#e2e8f0; font-weight:700; cursor:pointer; white-space:nowrap; border:2px solid transparent; }
+  .tab.active { background:var(--p); color:#fff; }
+  .tab.done { border-color:var(--s); background:#d1fae5; color:#065f46; }
+  .card { background:var(--c); border-radius:16px; padding:18px; box-shadow:0 4px 12px rgba(0,0,0,0.06); margin-bottom:14px; }
+  .syl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(75px,1fr)); gap:8px; margin:12px 0; }
+  .syl-btn { background:#d1fae5; color:#065f46; border:2px solid #a7f3d0; border-radius:12px; padding:12px; font-size:1.15rem; font-weight:800; cursor:pointer; }
+  .visual-box { display:flex; align-items:center; gap:14px; background:#f0fdf4; border:2px solid #bbf7d0; border-radius:14px; padding:14px; margin:12px 0; }
+  .visual-icon { font-size:3.2rem; line-height:1; }
+  .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:12px; }
+  .opt-btn { background:#f1f5f9; border:2px solid #cbd5e1; border-radius:12px; padding:12px; font-size:1.1rem; font-weight:700; cursor:pointer; }
+  .fb { margin-top:12px; padding:12px; border-radius:10px; font-weight:700; text-align:center; display:none; }
+  .fb.ok { display:block; background:#d1fae5; color:#065f46; }
+  .fb.err { display:block; background:#fee2e2; color:#991b1b; }
+  .doc-bar { display:none; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1; }
+  .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,0.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .modal-box { background:#fff; border-radius:16px; padding:20px; max-width:420px; width:100%; box-shadow:0 10px 25px rgba(0,0,0,0.2); }
+  @media print {
+    body * { visibility:hidden; }
+    #printArea, #printArea * { visibility:visible; }
+    #printArea { position:absolute; left:0; top:0; width:100%; padding:16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🧩 Sílabas Trabadas (BL → TR)</h1>
+    <small id="studentLabel">Estudiante: Invitado</small>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-a" onclick="openEvalModal()">🖨️ Evaluación</button>
+    <button type="button" class="btn btn-o" onclick="location.href='index.html'">🏠 Menú</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabsBar"></div>
+<div class="card" id="stageCard"></div>
+
+<div class="modal-bg" id="evalModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:8px;color:#065f46;">🖨️ Imprimir Evaluación · Sílabas Trabadas</h3>
+    <p style="font-size:0.92rem;color:#475569;margin-bottom:14px;">Selecciona el formato que deseas imprimir:</p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" class="btn btn-o" onclick="printEval('blank')">📄 En blanco (para el estudiante)</button>
+      <button type="button" class="btn btn-s" onclick="printEval('student')">✅ Con avances del estudiante</button>
+      <button type="button" class="btn btn-p" onclick="printEval('teacher')">🔑 Clave resuelta (Docente)</button>
+      <button type="button" class="btn" style="background:#fee2e2;color:#991b1b;margin-top:4px;" onclick="closeEvalModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="printArea" style="display:none;"></div>
+
+<script>
+const STAGE_ID = 'silabas_trabadas';
+const BLENDS = [
+  {
+    id:'BL', title:'Grupo BL', syls:['bla','ble','bli','blo','blu'],
+    evalIcon:'👚', evalClue:'___sa',
+    acts:[
+      { icon:'👚', prompt:'Escucha y elige la sílaba:', clue:'blusa', target:'blu', opts:['bla','ble','blu'] },
+      { icon:'👚', prompt:'Observa el dibujo y completa la palabra:', clue:'___sa', target:'blu', opts:['bli','blo','blu'] },
+      { icon:'⬜', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Color blanco', target:'blanco', opts:['blanco','cable','pueblo'] }
+    ]
+  },
+  {
+    id:'BR', title:'Grupo BR', syls:['bra','bre','bri','bro','bru'],
+    evalIcon:'📕', evalClue:'li___',
+    acts:[
+      { icon:'📕', prompt:'Escucha y elige la sílaba:', clue:'libro', target:'bro', opts:['bra','bri','bro'] },
+      { icon:'📕', prompt:'Observa el dibujo y completa la palabra:', clue:'li___', target:'bro', opts:['bre','bro','bru'] },
+      { icon:'🧙‍♀️', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Personaje de cuento', target:'bruja', opts:['bruja','brazo','sobre'] }
+    ]
+  },
+  {
+    id:'CL', title:'Grupo CL', syls:['cla','cle','cli','clo','clu'],
+    evalIcon:'🚲', evalClue:'bici___ta',
+    acts:[
+      { icon:'🔨', prompt:'Escucha y elige la sílaba:', clue:'clavo', target:'cla', opts:['cla','cle','cli'] },
+      { icon:'🔨', prompt:'Observa el dibujo y completa la palabra:', clue:'___vo', target:'cla', opts:['cla','clo','clu'] },
+      { icon:'🚲', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Transporte de dos ruedas', target:'bicicleta', opts:['bicicleta','clima','ancla'] }
+    ]
+  },
+  {
+    id:'CR', title:'Grupo CR', syls:['cra','cre','cri','cro','cru'],
+    evalIcon:'🖍️', evalClue:'___yón',
+    acts:[
+      { icon:'🍦', prompt:'Escucha y elige la sílaba:', clue:'crema', target:'cre', opts:['cra','cre','cri'] },
+      { icon:'🍦', prompt:'Observa el dibujo y completa la palabra:', clue:'___ma', target:'cre', opts:['cre','cro','cru'] },
+      { icon:'🖍️', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Útil para colorear', target:'crayón', opts:['crayón','cristal','cruz'] }
+    ]
+  },
+  {
+    id:'DL', title:'Grupo DL', syls:['dla','dle','dli','dlo','dlu'],
+    evalIcon:'🔤', evalClue:'Grupo DL',
+    acts:[
+      { icon:'🔊', prompt:'Escucha y elige la sílaba:', clue:'sonido dle', target:'dle', opts:['dla','dle','dli'] },
+      { icon:'🧩', prompt:'Selecciona la sílaba con d + l:', clue:'___', target:'dlo', opts:['dlo','dro','blo'] },
+      { icon:'📖', prompt:'Identifica la combinación correcta:', clue:'sílaba trabada DL', target:'dla', opts:['dla','dra','tla'] }
+    ]
+  },
+  {
+    id:'DR', title:'Grupo DR (principio, en medio o al final)', syls:['dra','dre','dri','dro','dru'],
+    evalIcon:'🐉', evalClue:'___gón (al principio)',
+    acts:[
+      { icon:'🐉', prompt:'Identifica la sílaba DR al principio, en medio o al final:', clue:'___gón (al principio)', target:'dra', opts:['dra','dre','dri'] },
+      { icon:'🐊', prompt:'Identifica la sílaba DR al principio, en medio o al final:', clue:'coco___lo (en medio)', target:'dri', opts:['dra','dri','dro'] },
+      { icon:'🧱', prompt:'Identifica la sílaba DR al principio, en medio o al final:', clue:'la___llo / cua___ (al final)', target:'dro', opts:['dre','dri','dro'] }
+    ]
+  },
+  {
+    id:'FL', title:'Grupo FL', syls:['fla','fle','fli','flo','flu'],
+    evalIcon:'💐', evalClue:'___res',
+    acts:[
+      { icon:'💐', prompt:'Escucha y elige la sílaba:', clue:'flores', target:'flo', opts:['fla','fli','flo'] },
+      { icon:'💐', prompt:'Observa el dibujo y completa la palabra:', clue:'___res', target:'flo', opts:['fle','flo','flu'] },
+      { icon:'🪈', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Instrumento musical', target:'flauta', opts:['flauta','flecha','flor'] }
+    ]
+  },
+  {
+    id:'FR', title:'Grupo FR', syls:['fra','fre','fri','fro','fru'],
+    evalIcon:'🍓', evalClue:'___sa',
+    acts:[
+      { icon:'🍎', prompt:'Escucha y elige la sílaba:', clue:'fruta', target:'fru', opts:['fra','fre','fru'] },
+      { icon:'🍎', prompt:'Observa el dibujo y completa la palabra:', clue:'___ta', target:'fru', opts:['fri','fro','fru'] },
+      { icon:'🍓', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Fruta roja dulce', target:'fresa', opts:['fresa','frasco','frío'] }
+    ]
+  },
+  {
+    id:'GL', title:'Grupo GL', syls:['gla','gle','gli','glo','glu'],
+    evalIcon:'🎈', evalClue:'___bo',
+    acts:[
+      { icon:'🎈', prompt:'Escucha y elige la sílaba:', clue:'globo', target:'glo', opts:['gla','gle','glo'] },
+      { icon:'🎈', prompt:'Observa el dibujo y completa la palabra:', clue:'___bo', target:'glo', opts:['gli','glo','glu'] },
+      { icon:'🧊', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Casa de hielo', target:'iglú', opts:['iglú','regla','globo'] }
+    ]
+  },
+  {
+    id:'GR', title:'Grupo GR', syls:['gra','gre','gri','gro','gru'],
+    evalIcon:'🐯', evalClue:'ti___',
+    acts:[
+      { icon:'🚜', prompt:'Escucha y elige la sílaba:', clue:'granja', target:'gra', opts:['gra','gre','gri'] },
+      { icon:'🐯', prompt:'Observa el dibujo y completa la palabra:', clue:'ti___', target:'gre', opts:['gra','gre','gro'] },
+      { icon:'🏡', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Lugar con animales', target:'granja', opts:['granja','grillo','grupo'] }
+    ]
+  },
+  {
+    id:'PL', title:'Grupo PL', syls:['pla','ple','pli','plo','plu'],
+    evalIcon:'🪶', evalClue:'___ma',
+    acts:[
+      { icon:'🪶', prompt:'Escucha y elige la sílaba:', clue:'pluma', target:'plu', opts:['pla','pli','plu'] },
+      { icon:'🪶', prompt:'Observa el dibujo y completa la palabra:', clue:'___ma', target:'plu', opts:['ple','plo','plu'] },
+      { icon:'🍌', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Fruta amarilla', target:'plátano', opts:['plátano','playa','pluma'] }
+    ]
+  },
+  {
+    id:'PR', title:'Grupo PR', syls:['pra','pre','pri','pro','pru'],
+    evalIcon:'👸', evalClue:'___ncesa',
+    acts:[
+      { icon:'👦', prompt:'Escucha y elige la sílaba:', clue:'primo', target:'pri', opts:['pra','pri','pro'] },
+      { icon:'👦', prompt:'Observa el dibujo y completa la palabra:', clue:'___mo', target:'pri', opts:['pre','pri','pru'] },
+      { icon:'👸', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Hija del rey', target:'princesa', opts:['princesa','premio','profesor'] }
+    ]
+  },
+  {
+    id:'TL', title:'Grupo TL', syls:['tla','tle','tli','tlo','tlu'],
+    evalIcon:'🏃', evalClue:'a___ta',
+    acts:[
+      { icon:'🏃', prompt:'Escucha y elige la sílaba:', clue:'atleta', target:'tle', opts:['tla','tle','tli'] },
+      { icon:'🏃', prompt:'Observa el dibujo y completa la palabra:', clue:'a___ta', target:'tle', opts:['tla','tle','tlo'] },
+      { icon:'🏅', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Deportista que corre', target:'atleta', opts:['atleta','atlas','atlántico'] }
+    ]
+  },
+  {
+    id:'TR', title:'Grupo TR', syls:['tra','tre','tri','tro','tru'],
+    evalIcon:'⭐', evalClue:'es___lla',
+    acts:[
+      { icon:'⭐', prompt:'Escucha y elige la sílaba:', clue:'estrella', target:'tre', opts:['tra','tre','tri'] },
+      { icon:'⭐', prompt:'Observa el dibujo y completa la palabra:', clue:'es___lla', target:'tre', opts:['tre','tro','tru'] },
+      { icon:'🎺', prompt:'Observa el dibujo y selecciona la palabra:', clue:'Instrumento de viento', target:'trompeta', opts:['trompeta','tren','trigo'] }
+    ]
+  }
+];
+
+let curIdx = 0;
+let actStep = 0;
+let progress = JSON.parse(localStorage.getItem('av_progress_v1') || '{}');
+if (!progress[STAGE_ID] || typeof progress[STAGE_ID] !== 'object') {
+  progress[STAGE_ID] = {};
+}
+
+function saveProgress() {
+  localStorage.setItem('av_progress_v1', JSON.stringify(progress));
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function speak(txt) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  const voices = window.speechSynthesis.getVoices();
+  const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+  if (esVoice) u.voice = esVoice;
+  u.lang = esVoice ? esVoice.lang : 'es-ES';
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+function isStaff() {
+  try {
+    const s = JSON.parse(localStorage.getItem('av_staff_session') || 'null');
+    return s && (s.role === 'Docente' || s.role === 'Administrador');
+  } catch (e) {
+    return false;
+  }
+}
+
+function initHeader() {
+  const st = localStorage.getItem('av_current_student') || 'Estudiante 1';
+  document.getElementById('studentLabel').textContent = 'Estudiante: ' + st;
+}
+
+function renderTabs() {
+  const bar = document.getElementById('tabsBar');
+  bar.innerHTML = BLENDS.map((B, i) => {
+    const saved = progress[STAGE_ID][B.id] || 0;
+    const done = saved >= B.acts.length;
+    return `<div class="tab ${i === curIdx ? 'active' : ''} ${done ? 'done' : ''}" onclick="selectBlend(${i})">${done ? '✅ ' : ''}${B.id}</div>`;
+  }).join('');
+}
+
+function selectBlend(i) {
+  curIdx = i;
+  const B = BLENDS[curIdx];
+  const saved = progress[STAGE_ID][B.id] || 0;
+  actStep = saved >= B.acts.length ? 0 : saved;
+  renderTabs();
+  renderStage();
+}
+
+function renderStage() {
+  const B = BLENDS[curIdx];
+  const card = document.getElementById('stageCard');
+  const staff = isStaff();
+
+  if (actStep >= B.acts.length) {
+    progress[STAGE_ID][B.id] = B.acts.length;
+    saveProgress();
+    renderTabs();
+
+    card.innerHTML = `
+      <div style="text-align:center;padding:20px;">
+        <h2 style="color:var(--s);font-size:1.5rem;">🎉 ¡Lotería! Completaste el ${B.title}</h2>
+        <p style="margin:10px 0;">Has dominado las sílabas trabadas con <b>${B.id}</b>.</p>
+        ${curIdx < BLENDS.length - 1
+          ? `<button type="button" class="btn btn-p" onclick="selectBlend(${curIdx + 1})">➡️ Siguiente grupo (${BLENDS[curIdx + 1].id})</button>`
+          : `<button type="button" class="btn btn-s" onclick="location.href='lectura_consolidada.html'">📖 Pasar a Lectura Consolidada</button>`}
+      </div>`;
+    speak('¡Lotería! ¡Excelente trabajo!');
+    return;
+  }
+
+  const act = B.acts[actStep];
+  card.innerHTML = `
+    <h2>${B.title} · Paso ${actStep + 1} de ${B.acts.length}</h2>
+    <p style="font-size:0.9rem;color:#64748b;margin-top:4px;">Toca cada sílaba para escucharla:</p>
+    <div class="syl-grid">
+      ${B.syls.map(s => `<button type="button" class="syl-btn" onclick="speak('${escapeAttr(s)}')">🔊 ${s}</button>`).join('')}
+    </div>
+    <hr style="margin:14px 0;border:none;border-top:1px solid #e2e8f0;">
+    <h3 style="margin-bottom:8px;">${act.prompt}</h3>
+    <div class="visual-box">
+      <div class="visual-icon">${act.icon}</div>
+      <div>
+        <div style="font-size:1.35rem;font-weight:800;color:#065f46;">${act.clue}</div>
+        <button type="button" class="btn btn-a" style="margin-top:6px;padding:6px 12px;font-size:0.85rem;" onclick="speak('${escapeAttr(act.target)}')">🔊 Escuchar pista</button>
+      </div>
+    </div>
+    <div class="opts">
+      ${act.opts.map(o => `<button type="button" class="opt-btn" onclick="checkAns('${escapeAttr(o)}')">${o}</button>`).join('')}
+    </div>
+    <div id="fbBox" class="fb"></div>
+    <div class="doc-bar" style="display:${staff ? 'flex' : 'none'};">
+      <button type="button" class="btn btn-o" onclick="skipDocente()">⏭️ Siguiente (Docente)</button>
+    </div>
+  `;
+}
+
+function checkAns(val) {
+  const B = BLENDS[curIdx];
+  const act = B.acts[actStep];
+  const fb = document.getElementById('fbBox');
+  if (val === act.target) {
+    fb.className = 'fb ok';
+    fb.textContent = '✅ ¡Excelente! Respuesta correcta.';
+    speak('¡Excelente!');
+    const prev = progress[STAGE_ID][B.id] || 0;
+    if (actStep + 1 > prev) {
+      progress[STAGE_ID][B.id] = actStep + 1;
+      saveProgress();
+    }
+    setTimeout(() => { actStep++; renderStage(); }, 950);
+  } else {
+    fb.className = 'fb err';
+    fb.textContent = '❌ Inténtalo de nuevo.';
+    speak('Inténtalo de nuevo');
+  }
+}
+
+function skipDocente() {
+  const B = BLENDS[curIdx];
+  const prev = progress[STAGE_ID][B.id] || 0;
+  if (actStep + 1 > prev) {
+    progress[STAGE_ID][B.id] = Math.min(B.acts.length, actStep + 1);
+    saveProgress();
+  }
+  actStep++;
+  renderStage();
+}
+
+function openEvalModal() {
+  document.getElementById('evalModal').style.display = 'flex';
+}
+
+function closeEvalModal() {
+  document.getElementById('evalModal').style.display = 'none';
+}
+
+function printEval(mode) {
+  closeEvalModal();
+  const st = localStorage.getItem('av_current_student') || '_______________________';
+  const pa = document.getElementById('printArea');
+  const titleTag = mode === 'teacher' ? ' (CLAVE DOCENTE)' : '';
+  const nameLine = mode === 'teacher' ? 'CLAVE DE RESPUESTAS · DOCENTE' : (mode === 'student' ? st : '___________________________');
+
+  pa.style.display = 'block';
+  pa.innerHTML = `
+    <div style="border:2px solid #059669;padding:16px;border-radius:12px;">
+      <h2 style="text-align:center;color:#065f46;">EVALUACIÓN · SÍLABAS TRABADAS${titleTag}</h2>
+      <p style="margin-top:8px;"><b>Estudiante:</b> ${nameLine} &nbsp;&nbsp; <b>Fecha:</b> ____/____/2026</p>
+      <div style="background:#ecfdf5;padding:10px;border-radius:8px;margin:10px 0;border-left:4px solid #059669;font-size:0.92rem;">
+        <b>INDICACIONES GENERALES:</b> Observa cada dibujo con atención, lee las opciones de sílabas trabadas y escribe o encierra la sílaba correcta que completa el nombre de cada imagen.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+        ${BLENDS.map((B, idx) => {
+          const a = B.acts[1];
+          const done = (progress[STAGE_ID][B.id] || 0) >= 2;
+          const showAns = mode === 'teacher' || (mode === 'student' && done);
+          return `
+            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:8px;display:flex;align-items:center;gap:10px;">
+              <div style="font-size:2.2rem;">${B.evalIcon}</div>
+              <div style="font-size:0.9rem;">
+                <div><b>${idx + 1}. (${B.id})</b> <span style="font-size:1.05rem;font-weight:800;">${B.evalClue}</span></div>
+                <div style="color:#475569;">Opciones: ( ${a.opts.join(' / ')} )</div>
+                <div>Respuesta: <b style="color:${showAns ? '#059669' : '#000'};">${showAns ? a.target : '________'}</b></div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  const hidePrint = () => { pa.style.display = 'none'; };
+  window.onafterprint = hidePrint;
+  window.print();
+  setTimeout(hidePrint, 600);
+}
+
+initHeader();
+renderTabs();
+selectBlend(0);
+/* === CONTROL DE ACCESO DEMO Y BLOQUEO DE DESCARGA/IMPRESIÓN === */
+(function() {
+  const VALID_CODES = ['DOC2026', 'ADMIN1234', 'DIEGOGO'];
+  const code = (localStorage.getItem('av_auth_code') || '').trim().toUpperCase();
+  const isAuth = VALID_CODES.includes(code);
+
+  if (!isAuth) {
+    // 1. Bloqueo de impresión / descarga de fichas
+    const originalPrint = window.print;
+    window.print = function() {
+      const input = prompt('🔐 Función exclusiva para docentes autorizados.\nIngresa tu código de acceso:');
+      if (input && VALID_CODES.includes(input.trim().toUpperCase())) {
+        localStorage.setItem('av_auth_code', input.trim().toUpperCase());
+        originalPrint.call(window);
+      } else {
+        alert('❌ Código incorrecto. En modo demostración no se permite imprimir ni descargar material.');
+      }
+    };
+
+    // 2. Forzar modo demostración (Estudiante 1) y bloquear alta de alumnos
+    document.addEventListener('DOMContentLoaded', () => {
+      const sel = document.getElementById('studentSelect');
+      if (sel) {
+        sel.innerHTML = '<option value="demo">Estudiante 1 (Demo)</option>';
+        sel.disabled = true;
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const txt = (btn.textContent || '').toLowerCase();
+      if (txt.includes('agregar') || txt.includes('nuevo') || txt.includes('registrar') || txt.includes('imprimir') || txt.includes('descargar') || txt.includes('pdf')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert('🔒 Modo Demostración (Estudiante 1): solicita tu código docente autorizado para registrar alumnos o descargar fichas.');
+      }
+    }, true);
+  }
+})();
+
+</script>
+</body>
+</html>

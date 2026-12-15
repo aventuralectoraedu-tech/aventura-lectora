@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Cuaderno de Logros y Portafolio - Aventura Lectora</title>
+  <style>
+    :root {
+      --bg: #fefce8;
+      --card: #ffffff;
+      --primary: #d97706;
+      --primary-dark: #92400e;
+      --secondary: #0284c7;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --border: #fde68a;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    .topbar {
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      color: #fff;
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.14);
+    }
+    .topbar h1 { margin: 0; font-size: 1.15rem; }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-home { background: rgba(255,255,255,0.22); color: #fff; }
+    .btn-rec { background: var(--danger); color: #fff; }
+    .btn-stop { background: #334155; color: #fff; }
+    .btn-save { background: var(--success); color: #fff; }
+    .btn-blue { background: var(--secondary); color: #fff; }
+
+    .container { max-width: 960px; margin: 18px auto; padding: 0 14px 44px; }
+
+    .role-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .r-tab {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid #fcd34d;
+      background: #fff;
+      font-weight: 800;
+      color: #92400e;
+      cursor: pointer;
+    }
+    .r-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .profile-banner {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.08);
+    }
+    .avatar-circle {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: #fef3c7; border: 3px solid #f59e0b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+    }
+    .total-stars {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 16px;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .badge-card {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      transition: transform 0.15s;
+    }
+    .badge-card.unlocked {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.14);
+    }
+    .badge-card.locked { opacity: 0.55; filter: grayscale(0.8); }
+    .badge-icon { font-size: 2.6rem; margin-bottom: 6px; }
+    .badge-name { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+    .badge-desc { font-size: 0.8rem; color: #64748b; }
+
+    .recorder-card, .reflection-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .reading-sample {
+      background: #f8fafc;
+      border-left: 4px solid var(--secondary);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .rec-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .rec-status {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #475569;
+    }
+    .audio-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .audio-item {
+      background: #f1f5f9;
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.95rem;
+      resize: vertical;
+      min-height: 75px;
+      margin-bottom: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 0.88rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 9px 10px; text-align: center; }
+    th { background: #fef3c7; color: #78350f; font-weight: 800; }
+    td.left { text-align: left; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>🏆 Mi Cuaderno de Logros y Portafolio</h1>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-home" onclick="hablarResumen()">🔊 Escuchar mis Logros</button>
+      <a href="index.html" class="btn btn-home">🏠 Inicio</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="role-tabs">
+      <button class="r-tab active" onclick="cambiarVista('estudiante', this)">🎒 Portafolio del Estudiante</button>
+      <button class="r-tab" onclick="cambiarVista('docente', this)">👩‍🏫 Vista Docente (Resumen del Aula)</button>
+    </div>
+
+    <section id="vista-estudiante" class="panel active">
+      <div class="profile-banner">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="avatar-circle">🦁</div>
+          <div>
+            <div style="font-size:0.8rem; font-weight:700; color:#b45309; text-transform:uppercase;">Estudiante Activo</div>
+            <h2 style="margin:2px 0; font-size:1.35rem;" id="nombreAlumno">Explorador</h2>
+            <div style="font-size:0.85rem; color:#475569;" id="detallePuntos">Vocales: 0 pts · Ortografía: 0 pts</div>
+          </div>
+        </div>
+        <div class="total-stars">
+          <div style="font-size:0.78rem; text-transform:uppercase;">Total Acumulado</div>
+          <div style="font-size:1.6rem;">⭐ <span id="estrellasTotales">0</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">🏅 Mis Insignias Desbloqueadas</div>
+      <div class="badges-grid" id="gridInsignias"></div>
+
+      <div class="recorder-card">
+        <div class="section-title" style="margin-top:0;">🎙️ Mi Grabadora de Lectura en Voz Alta</div>
+        <p style="font-size:0.88rem; color:#475569; margin-top:0;">
+          Lee en voz alta esta frase y grábate para escuchar cómo vas mejorando tu lectura:
+        </p>
+        <div class="reading-sample" id="textoMuestraLectura">
+          "Sofía y Mateo corren felices por el parque mientras el sol brilla en el cielo."
+        </div>
+        <div class="rec-controls">
+          <button class="btn btn-blue" onclick="cambiarFraseLectura()">🔄 Otra frase</button>
+          <button class="btn btn-rec" id="btnGrabar" onclick="iniciarGrabacion()">🔴 Grabar mi voz</button>
+          <button class="btn btn-stop" id="btnDetener" onclick="detenerGrabacion()" disabled>⏹️ Detener</button>
+          <span class="rec-status" id="estadoGrabadora">Listo para grabar</span>
+        </div>
+        <div class="audio-list" id="listaAudios"></div>
+      </div>
+
+      <div class="reflection-card">
+        <div class="section-title" style="margin-top:0;">✏️ Mi Bitácora de Aprendizaje (¿Qué aprendí hoy?)</div>
+        <textarea id="txtBitacora" placeholder="Escribe aquí una palabra nueva, una oración o lo que más te gustó aprender hoy..."></textarea>
+        <button class="btn btn-save" onclick="guardarBitacora()">💾 Guardar en mi Cuaderno</button>
+        <div id="historialBitacora" style="margin-top:12px; font-size:0.88rem;"></div>
+      </div>
+    </section>
+
+    <section id="vista-docente" class="panel">
+      <div class="recorder-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0; font-size:1.15rem; color:#92400e;">📊 Seguimiento Individual por Estudiante</h2>
+            <p style="margin:4px 0 0; font-size:0.85rem; color:#475569;">
+              Consolida automáticamente los avances de Vocales, Ortografía y Bitácora de los alumnos registrados.
+            </p>
+          </div>
+          <a href="libro-docente.html" class="btn btn-blue">📘 Ir al Libro Oficial</a>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>N.º</th>
+                <th>Nombre del Estudiante</th>
+                <th>🎯 Vocales</th>
+                <th>🔍 Ortografía</th>
+                <th>⭐ Total</th>
+                <th>Nivel de Avance</th>
+                <th>Última Nota en Bitácora</th>
+              </tr>
+            </thead>
+            <tbody id="tablaDocenteBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const estActivo = localStorage.getItem('av_active_student') || localStorage.getItem('av_current_student') || localStorage.getItem('estudianteActivo') || localStorage.getItem('alumnoActivo') || 'Explorador';
+    document.getElementById('nombreAlumno').textContent = estActivo;
+
+    function hablar(texto) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'es-ES';
+      u.rate = 0.94;
+      window.speechSynthesis.speak(u);
+    }
+
+    function cambiarVista(vista, btn) {
+      document.querySelectorAll('.r-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('vista-' + vista).classList.add('active');
+      if (vista === 'docente') renderTablaDocente();
+    }
+
+    function obtenerProgreso(nombre) {
+      const pVocales = parseInt(localStorage.getItem('progreso_vocales_' + nombre) || '0', 10);
+      const pOrtografia = parseInt(localStorage.getItem('progreso_ortografia_' + nombre) || '0', 10);
+      const total = pVocales + pOrtografia;
+      return { vocales: pVocales, ortografia: pOrtografia, total };
+    }
+
+    function cargarPortafolioEstudiante() {
+      const prog = obtenerProgreso(estActivo);
+      document.getElementById('detallePuntos').textContent = `Vocales: ${prog.vocales} pts · Ortografía: ${prog.ortografia} pts`;
+      document.getElementById('estrellasTotales').textContent = prog.total;
+
+      const insignias = [
+        { icon: '🌟', nombre: 'Primer Paso', desc: 'Iniciaste tu aventura en la plataforma.', ok: true },
+        { icon: '🎯', nombre: 'Cazador de Vocales', desc: 'Consigue 30 puntos en Juegos de Vocales.', ok: prog.vocales >= 30 },
+        { icon: '🔍', nombre: 'Detective de Palabras', desc: 'Consigue 30 puntos en Taller de Ortografía.', ok: prog.ortografia >= 30 },
+        { icon: '👑', nombre: 'Maestro Lector', desc: 'Supera los 100 puntos totales.', ok: prog.total >= 100 }
+      ];
+
+      document.getElementById('gridInsignias').innerHTML = insignias.map(b => `
+        <div class="badge-card ${b.ok ? 'unlocked' : 'locked'}">
+          <div class="badge-icon">${b.icon}</div>
+          <div class="badge-name">${b.nombre}</div>
+          <div class="badge-desc">${b.desc}</div>
+          <div style="margin-top:6px; font-size:0.75rem; font-weight:800; color:${b.ok ? '#16a34a' : '#64748b'};">
+            ${b.ok ? '✅ DESBLOQUEADA' : '🔒 POR LOGRAR'}
+          </div>
+        </div>
+      `).join('');
+
+      renderBitacora();
+    }
+
+    function hablarResumen() {
+      const prog = obtenerProgreso(estActivo);
+      hablar(`Hola ${estActivo}. Llevas ${prog.total} puntos acumulados: ${prog.vocales} en juegos de vocales y ${prog.ortografia} en el taller de ortografía. ¡Sigue adelante!`);
+    }
+
+    const FRASES_LECTURA = [
+      '"Sofía y Mateo corren felices por el parque mientras el sol brilla en el cielo."',
+      '"Don Carlos hornea pan calientito todas las mañanas en su panadería."',
+      '"La tortuga lenta descansa sobre una piedra junto a la laguna azul."',
+      '"Mi escuela es un lugar alegre donde aprendo a leer, contar y compartir."'
+    ];
+    let idxFrase = 0;
+    function cambiarFraseLectura() {
+      idxFrase = (idxFrase + 1) % FRASES_LECTURA.length;
+      document.getElementById('textoMuestraLectura').textContent = FRASES_LECTURA[idxFrase];
+    }
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    async function iniciarGrabacion() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Tu navegador no permite usar el micrófono en este modo.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          const item = document.createElement('div');
+          item.className = 'audio-item';
+          const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          item.innerHTML = `
+            <span style="font-weight:700; font-size:0.85rem;">🎧 Lectura de ${estActivo} (${hora})</span>
+            <audio controls src="${url}" style="height:34px;"></audio>
+          `;
+          document.getElementById('listaAudios').prepend(item);
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        document.getElementById('btnGrabar').disabled = true;
+        document.getElementById('btnDetener').disabled = false;
+        document.getElementById('estadoGrabadora').textContent = '🔴 Grabando... ¡Lee en voz alta!';
+        document.getElementById('estadoGrabadora').style.color = '#dc2626';
+      } catch (err) {
+        alert('No se pudo activar el micrófono. Verifica los permisos en tu celular o navegador.');
+      }
+    }
+
+    function detenerGrabacion() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        document.getElementById('btnGrabar').disabled = false;
+        document.getElementById('btnDetener').disabled = true;
+        document.getElementById('estadoGrabadora').textContent = '✅ Grabación lista. ¡Escúchate abajo!';
+        document.getElementById('estadoGrabadora').style.color = '#16a34a';
+      }
+    }
+
+    function guardarBitacora() {
+      const txt = document.getElementById('txtBitacora').value.trim();
+      if (!txt) return;
+      const key = 'bitacora_' + estActivo;
+      const lista = JSON.parse(localStorage.getItem(key) || '[]');
+      lista.unshift({ fecha: new Date().toLocaleDateString(), texto: txt });
+      localStorage.setItem(key, JSON.stringify(lista));
+      document.getElementById('txtBitacora').value = '';
+      renderBitacora();
+      hablar('Guardado en tu cuaderno de logros.');
+    }
+
+    function renderBitacora() {
+      const lista = JSON.parse(localStorage.getItem('bitacora_' + estActivo) || '[]');
+      const cont = document.getElementById('historialBitacora');
+      if (!lista.length) {
+        cont.innerHTML = '<span style="color:#64748b;">Aún no has escrito notas en tu bitácora.</span>';
+        return;
+      }
+      cont.innerHTML = lista.map(n => `
+        <div style="background:#fefce8; border:1px solid #fde68a; padding:8px 10px; border-radius:8px; margin-bottom:6px;">
+          <strong style="color:#b45309;">[${n.fecha}]</strong> ${n.texto}
+        </div>
+      `).join('');
+    }
+
+    function renderTablaDocente() {
+      let nombres = new Set([estActivo]);
+      try {
+        const listaApp = JSON.parse(localStorage.getItem('estudiantes') || localStorage.getItem('alumnos') || '[]');
+        listaApp.forEach(x => {
+          const n = typeof x === 'string' ? x : (x.nombre || '');
+          if (n) nombres.add(n);
+        });
+        const libro = JSON.parse(localStorage.getItem('libro_mineducyt_v2') || 'null');
+        if (libro && Array.isArray(libro.estudiantes)) {
+          libro.estudiantes.forEach(e => {
+            const full = `${e.nombres} ${e.apellidos}`.trim();
+            if (full) nombres.add(full);
+          });
+        }
+      } catch (e) {}
+
+      const tbody = document.getElementById('tablaDocenteBody');
+      let idx = 1;
+      tbody.innerHTML = Array.from(nombres).map(nombre => {
+        const p = obtenerProgreso(nombre);
+        const notas = JSON.parse(localStorage.getItem('bitacora_' + nombre) || '[]');
+        const ultima = notas.length ? notas[0].texto : '—';
+        let nivel = 'Iniciado (I)';
+        if (p.total >= 80) nivel = 'Logrado (✓)';
+        else if (p.total >= 20) nivel = 'En Proceso (/)';
+
+        return `<tr>
+          <td><strong>${idx++}</strong></td>
+          <td class="left">${nombre}</td>
+          <td>${p.vocales} pts</td>
+          <td>${p.ortografia} pts</td>
+          <td><strong>⭐ ${p.total}</strong></td>
+          <td>${nivel}</td>
+          <td style="text-align:left; font-size:0.8rem;">${ultima}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    cargarPortafolioEstudiante();
+  </script>
+</body>
+</html>

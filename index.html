@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" type="image/jpeg" href="icon.jpg">
+  <link rel="apple-touch-icon" href="icon.jpg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6a1b9a">
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aventura Lectora · Inicio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #1e293b; padding-bottom: 40px; }
+    header { background: linear-gradient(135deg, #be185d, #4f46e5); color: #fff; padding: 22px 16px; text-align: center; }
+    header h1 { font-size: 1.6rem; margin-bottom: 4px; }
+    header p { opacity: 0.92; font-size: 0.92rem; }
+    main { max-width: 920px; margin: 16px auto; padding: 0 12px; }
+    .panel { background: #fff; border-radius: 16px; padding: 16px; border: 1px solid #e2e8f0; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .panel h2 { font-size: 1.05rem; margin-bottom: 10px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+    .about-card { background: linear-gradient(135deg, #fdf2f8, #eef2ff); border: 1.5px solid #c7d2fe; }
+    .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+    .about-item { background: rgba(255,255,255,0.85); border-radius: 12px; padding: 10px 12px; border: 1px solid #e0e7ff; font-size: 0.85rem; line-height: 1.4; }
+    .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    input, textarea, select { border: 2px solid #cbd5e1; border-radius: 12px; padding: 8px 12px; font-weight: 700; font-size: 0.95rem; }
+    .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stage-card { background: #fff; border-radius: 16px; padding: 16px; border: 2px solid #e2e8f0; display: flex; flex-direction: column; justify-content: space-between; }
+    .stage-card h3 { font-size: 1.08rem; margin-bottom: 6px; }
+    .stage-card p { font-size: 0.85rem; color: #475569; margin-bottom: 10px; line-height: 1.35; }
+    .prog-bar { background: #e2e8f0; height: 9px; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+    .prog-fill { height: 100%; transition: 0.3s; }
+    .btn { padding: 9px 14px; border-radius: 11px; border: none; font-weight: 800; cursor: pointer; font-size: 0.88rem; }
+    .btn-1 { background: #db2777; color: #fff; width: 100%; }
+    .btn-2 { background: #2563eb; color: #fff; width: 100%; }
+    .btn-3 { background: #059669; color: #fff; width: 100%; }
+    .btn-4 { background: #7c3aed; color: #fff; width: 100%; }
+    .btn-5 { background: #0f766e; color: #fff; width: 100%; }
+    .btn-a { background: #f59e0b; color: #fff; }
+    .btn-dark { background: #1e293b; color: #38bdf8; }
+    .btn-s { background: #16a34a; color: #fff; }
+    .btn-o { background: #fff; border: 1.5px solid #cbd5e1; color: #1e293b; }
+    .role-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; background: #e0f2fe; color: #0369a1; }
+    .role-badge.staff { background: #dcfce7; color: #15803d; }
+    .hint-lock { font-size: 0.78rem; color: #64748b; margin-top: 4px; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+    th { background: #f8fafc; }
+    .rank-1 { background: #fef9c3; font-weight: 800; }
+    .rank-2 { background: #f1f5f9; font-weight: 700; }
+    .rank-3 { background: #ffedd5; font-weight: 700; }
+    @media print {
+      body * { display: none !important; }
+      body::before { content: "🔒 Impresión o descarga protegida. Inicia sesión con código docente autorizado."; display: block; padding: 30px; font-weight: 800; font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Aventura Lectora</h1>
+  <p>Aprende a leer paso a paso con voz, juegos, evaluaciones y cuentos</p>
+</header>
+
+<main>
+  <!-- PRESENTACIÓN DE LA PLATAFORMA -->
+  <div class="panel about-card">
+    <h2>✨ ¿Por qué Aventura Lectora transforma el aprendizaje de la lectura?</h2>
+    <p style="font-size:0.88rem;color:#334155;line-height:1.45;">
+      <strong>Aventura Lectora</strong> es una plataforma pedagógica interactiva diseñada para acompañar paso a paso el proceso de alfabetización inicial: desde los primeros juegos de escucha y conciencia fonológica hasta la lectura fluida y comprensiva.
+    </p>
+    <div class="about-grid">
+      <div class="about-item">
+        <strong>👩‍🏫 Para Docentes:</strong><br/>
+        Organiza el aprendizaje en 6 etapas progresivas con actividades guiadas por voz, evaluaciones integradas y seguimiento claro del avance de cada niño en el aula.
+      </div>
+      <div class="about-item">
+        <strong>👧👦 Para Estudiantes:</strong><br/>
+        Convierte el aprendizaje de letras, sílabas y cuentos en una experiencia lúdica, auditiva y motivadora donde cada logro se celebra con progreso visible.
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFIL Y ROL ACTIVO -->
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label for="stName" style="font-weight:800;display:block;margin-bottom:4px;">👧👦 Estudiante activo:</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <input type="text" id="stName" value="Estudiante 1" readonly />
+          <button type="button" class="btn btn-o" onclick="requestRegisterStudent()">➕ Registrar / Cambiar alumno</button>
+          <button type="button" class="btn btn-s" onclick="loginStudentByCode()">🔑 Entrar con clave de alumno</button>
+        </div>
+        <span id="studentLockHint" class="hint-lock">🔒 Modo exploración libre: para registrar alumnos nuevos se requiere código docente.</span>
+      </div>
+      <div>
+        <div id="roleStatus" class="role-badge">👧👦 Modo: Estudiante (Exploración)</div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-a" onclick="speakWelcome()">🔊 Bienvenida</button>
+          <button type="button" class="btn btn-o" onclick="downloadProtectedMaterial()">📥 Descargar Material / Reporte</button>
+          <button type="button" class="btn btn-dark" onclick="loginStaff()">🔑 Acceso Docente / Admin</button>
+          <button type="button" class="btn btn-o" id="btnLogout" style="display:none;" onclick="logoutStaff()">Salir de modo docente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL EXCLUSIVO PARA CAMBIAR CÓDIGO DOCENTE (VISIBLE SOLO PARA ADMIN) -->
+  <div class="panel" id="adminCodeManager" style="display:none;border:2px solid #16a34a;background:#f0fdf4;">
+    <h2>🔐 Administración de Código Docente y Seguridad</h2>
+    <p style="font-size:0.84rem;color:#166534;margin-bottom:10px;">
+      Como Administradora Principal, puedes actualizar en cualquier momento el código que autoriza registrar alumnos y descargar material:
+    </p>
+    <div class="row">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="newTeacherCodeInput" placeholder="Nuevo código docente (ej. AULA2026)" />
+        <button type="button" class="btn btn-s" onclick="updateDynamicTeacherCode()">💾 Guardar nuevo código docente</button>
+      </div>
+      <div style="font-size:0.84rem;font-weight:800;color:#15803d;">
+        Código docente vigente: <span id="currentTeacherCodeDisplay" style="background:#dcfce7;padding:3px 8px;border-radius:8px;"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ETAPAS DE APRENDIZAJE -->
+  <div class="stages" id="stagesGrid"></div>
+
+  <!-- TABLA DE PARTICIPACIÓN Y PUESTOS -->
+  <div class="panel">
+    <h2>🏆 Participación y Puestos (Avance de los Niños)</h2>
+    <p style="font-size:0.84rem;color:#475569;margin-bottom:8px;">Aquí pueden ver quién va más adelantado según las actividades completadas en toda la aventura:</p>
+    <div id="rankingBox"></div>
+  </div>
+
+  <!-- ESPACIO PARA SUGERENCIAS -->
+  <div class="panel">
+    <h2>💡 Buzón de Sugerencias</h2>
+    <p style="font-size:0.84rem;color:#475569;margin-bottom:8px;">¿Tienes alguna idea o comentario para mejorar Aventura Lectora? Escríbelo aquí:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="text" id="sugAuthor" placeholder="Tu nombre (opcional)" style="flex:1;min-width:160px;" />
+      <input type="text" id="sugText" placeholder="Escribe tu sugerencia aquí..." style="flex:2;min-width:240px;" />
+      <button type="button" class="btn btn-s" onclick="sendSuggestion()">📩 Enviar sugerencia</button>
+    </div>
+    <div id="sugList" style="margin-top:10px;font-size:0.85rem;"></div>
+  </div>
+
+  <!-- ACCESO DIRECTO PANEL ADMIN -->
+  <div style="text-align:center;margin-top:10px;">
+    <button type="button" class="btn btn-dark" onclick="openAdminPanel()">🛠️ Panel Administrador (Códigos de Docentes, Demostración y Sugerencias)</button>
+  </div>
+</main>
+
+<script>
+var ADMIN_CODE = 'ADMIN1234';
+var MASTER_KEYS = ['DIEGOGO'];
+var ADMIN_TARGET_PAGE = 'emergente.html';
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, function(ch) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+  });
+}
+
+function isTeacherRecordActive(t) {
+  if (!t || typeof t !== 'object') return false;
+  if (t.blocked || t.authorized === false) return false;
+  if (t.expiresAt !== undefined && t.expiresAt !== null && t.expiresAt !== '') {
+    var exp = Number(t.expiresAt);
+    if (!isNaN(exp) && Date.now() > exp) return false;
+  }
+  return true;
+}
+
+function getTeachers() {
+  try {
+    var raw = localStorage.getItem('av_teachers_v1');
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && typeof parsed === 'object') {
+        return Object.keys(parsed).map(function(k) {
+          var item = parsed[k];
+          if (item && typeof item === 'object' && !item.id) item.id = k;
+          return item;
+        }).filter(Boolean);
+      }
+    }
+  } catch(e) {}
+  return [];
+}
+
+function getDynamicTeacherCode() {
+  try {
+    var saved = localStorage.getItem('av_dynamic_teacher_code');
+    if (saved && saved.trim()) return saved.trim().toUpperCase();
+  } catch(e) {}
+  var teachers = getTeachers();
+  var activeTeacher = teachers.find(function(t) {
+    return t && t.code && String(t.code).trim() && isTeacherRecordActive(t);
+  });
+  return activeTeacher ? String(activeTeacher.code).trim().toUpperCase() : '';
+}
+
+function isMasterOrAdminCode(rawCode) {
+  if (typeof rawCode !== 'string') return false;
+  var clean = rawCode.trim().toUpperCase();
+  if (!clean) return false;
+  if (MASTER_KEYS.indexOf(clean) !== -1) return true;
+  if (typeof ADMIN_CODE === 'string' && clean === ADMIN_CODE.trim().toUpperCase()) return true;
+  return false;
+}
+
+function findAuthorizedTeacher(rawCode) {
+  if (typeof rawCode !== 'string') return null;
+  var clean = rawCode.trim().toUpperCase();
+  if (!clean) return null;
+  var teachers = getTeachers();
+  return teachers.find(function(t) {
+    return t && String(t.code || '').trim().toUpperCase() === clean;
+  }) || null;
+}
+
+function isValidAuthorizedCode(rawCode) {
+  if (typeof rawCode !== 'string') return false;
+  var clean = rawCode.trim().toUpperCase();
+  if (!clean) return false;
+  if (isMasterOrAdminCode(clean)) return true;
+  var found = findAuthorizedTeacher(clean);
+  if (found) return isTeacherRecordActive(found);
+  var dyn = getDynamicTeacherCode();
+  return !!(dyn && clean === dyn);
+}
+
+var MODULES = [
+  { title:'1. Etapa Emergente', desc:'Conciencia fonológica, rimas, canciones y juegos iniciales.', file:'emergente.html', key:'av_emergente_v1', letters:['E'], acts:28, btn:'btn-3', color:'#059669', icon:'🌱' },
+  { title:'2. Inicial 1 · M → F', desc:'Consonantes M, S, L, N, P, T, F y Evaluación.', file:'inicial1.html', key:'av_ini1_v6', letters:['M','S','L','N','P','T','F'], acts:9, btn:'btn-1', color:'#db2777', icon:'🍎' },
+  { title:'3. Inicial 2 · B → C', desc:'Consonantes B, V, D, R, K, Q, C y Evaluación.', file:'inicial2.html', key:'av_ini2_v2', letters:['B','V','D','R','K','Q','C'], acts:9, btn:'btn-2', color:'#2563eb', icon:'🐳' },
+  { title:'4. Inicial 3 · G → W', desc:'Letras G, J, H, CH, LL, Ñ, Y, Z, X, W y Evaluación.', file:'inicial3.html', key:'av_ini3_v1', letters:['G','J','H','CH','LL','Ñ','Y','Z','X','W'], acts:9, btn:'btn-3', color:'#10b981', icon:'🦒' },
+  { title:'5. Sílabas Trabadas', desc:'Grupos consonánticos BL, BR, PL, PR, CL, CR, GL, GR, FL, FR, TR, DR.', file:'silabastrabadas.html', key:'av_trabadas_v1', letters:['BL','BR','PL','PR','CL','CR','GL','GR','FL','FR','TR','DR'], acts:9, btn:'btn-5', color:'#0f766e', icon:'🔤' },
+  { title:'6. Lectura Consolidada', desc:'Lectura fluida, comprensión y diploma de cierre.', file:'lectura_consolidada.html', key:'av_cons_v2', letters:['BL','BR','PL','PR','CL','CR','GL','GR','FL','FR','TR','DR'], acts:9, btn:'btn-4', color:'#7c3aed', icon:'🏆' },
+  { title:'Mundo de Matemáticas · 1.º Grado', desc:'Números, sumas, restas, geometría, medida y reloj interactivo.', file:'matematicas/index.html', key:'aventura_mate_v2', letters:['M'], acts:34, btn:'btn-2', color:'#2563eb', icon:'🧮' },
+  { title:'🎯 Zona de Juegos: Vocales', desc:'Tiro al blanco por sonido inicial, atrapa-vocales por color y rompecabezas.', file:'juegos-vocales.html', key:'av_vocales_v1', letters:[], acts:0, btn:'btn-2', color:'#ea580c', icon:'🎯' },
+  { title:'🔍 Taller de Ortografía', desc:'Señala palabras, mayúsculas, nombres propios, oraciones y párrafos.', file:'ortografia.html', key:'av_ortografia_v1', letters:[], acts:0, btn:'btn-3', color:'#7e22ce', icon:'🔍' },
+  { title:'🏆 Mi Cuaderno de Logros', desc:'Insignias, grabadora de lectura en voz alta, bitácora y vista docente.', file:'portafolio.html', key:'av_portafolio_v1', letters:[], acts:0, btn:'btn-1', color:'#d97706', icon:'🏆' },
+  { title:'📘 Libro Docente y Evaluación', desc:'Nómina oficial, asistencia mensual y matriz de descriptores por trimestre.', file:'libro-docente.html', key:'av_libro_v1', letters:[], acts:0, btn:'btn-3', color:'#0284c7', icon:'📘' }
+];
+
+(function init() {
+  try {
+    var saved = localStorage.getItem('av_active_student') || localStorage.getItem('av_current_student');
+    if (saved) document.getElementById('stName').value = saved;
+  } catch(e) {}
+  updateRoleUI();
+  renderAll();
+})();
+
+function getStaffSession() {
+  try { return JSON.parse(localStorage.getItem('av_staff_session') || 'null'); } catch(e) { return null; }
+}
+
+function hasAuthorizedAccess() {
+  var sess = getStaffSession();
+  if (!sess) return false;
+  if (sess.role === 'Administrador') return true;
+  if (sess.role === 'Docente') {
+    if (sess.expiresAt !== undefined && sess.expiresAt !== null && sess.expiresAt !== '') {
+      var exp = Number(sess.expiresAt);
+      if (!isNaN(exp) && Date.now() > exp) return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+function saveStudent() {
+  var n = (document.getElementById('stName').value || 'Estudiante 1').trim();
+  try {
+    localStorage.setItem('av_active_student', n);
+    localStorage.setItem('av_current_student', n);
+  } catch(e) {}
+  renderAll();
+}
+
+function requestRegisterStudent() {
+  if (!hasAuthorizedAccess()) {
+    var code = prompt('🔒 Ingresa el código de autorización docente para registrar o cambiar de estudiante:');
+    if (code === null) return;
+    if (!isValidAuthorizedCode(code)) {
+      alert('❌ Código incorrecto o vencido. Puedes explorar y jugar todas las etapas en modo demostración, pero solo un docente con código vigente puede registrar alumnos.');
+      return;
+    }
+  }
+  var current = document.getElementById('stName').value || 'Estudiante 1';
+  var newName = prompt('✍️ Escribe el nombre del estudiante a registrar o seleccionar:', current);
+  if (newName === null) return;
+  var cleanName = newName.trim();
+  if (!cleanName) {
+    alert('El nombre del estudiante no puede quedar vacío.');
+    return;
+  }
+  document.getElementById('stName').value = cleanName;
+  saveStudent();
+  alert('✅ Estudiante "' + cleanName + '" activado correctamente.');
+}
+
+function updateDynamicTeacherCode() {
+  var sess = getStaffSession();
+  if (!sess || sess.role !== 'Administrador') {
+    alert('❌ Solo el Administrador Principal puede cambiar el código docente.');
+    return;
+  }
+  var inp = document.getElementById('newTeacherCodeInput');
+  var val = (inp.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (val.length < 2) {
+    alert('Escribe un código válido.');
+    return;
+  }
+  try {
+    localStorage.setItem('av_dynamic_teacher_code', val);
+    fetch('https://aventura-lectora-db-822b0-default-rtdb.firebaseio.com/docentes/' + val + '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: val, name: 'Docente Autorizado', authorized: true, updatedAt: Date.now() })
+    }).catch(function() {});
+  } catch(e) {}
+  inp.value = '';
+  updateRoleUI();
+  alert('✅ Código docente actualizado en la nube a: ' + val);
+}
+
+function downloadProtectedMaterial() {
+  if (!hasAuthorizedAccess()) {
+    var code = prompt('📥 Descarga protegida: ingresa el código de autorización docente para descargar el material o reporte:');
+    if (code === null) return;
+    if (!isValidAuthorizedCode(code)) {
+      alert('❌ Código no válido o vencido. La descarga de materiales está habilitada únicamente con código docente vigente.');
+      return;
+    }
+  }
+  var student = (document.getElementById('stName').value || 'Estudiante 1').trim();
+  var lines = [
+    'REPORTE DE AVANCE - AVENTURA LECTORA',
+    'Fecha: ' + new Date().toLocaleDateString('es-ES'),
+    'Estudiante: ' + student,
+    '----------------------------------------'
+  ];
+  MODULES.forEach(function(m) {
+    var total = m.letters.length * m.acts;
+    var done = getModuleDoneCount(m, student);
+    var pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    lines.push(m.title + ': ' + done + '/' + total + ' (' + pct + '%)');
+  });
+  var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'Reporte_Aventura_Lectora_' + student.replace(/\s+/g, '_') + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'p' || e.key === 'P')) {
+    if (!hasAuthorizedAccess()) {
+      e.preventDefault();
+      alert('🔒 Descarga e impresión bloqueadas. Solicita el código docente al Administrador.');
+    }
+  }
+});
+
+function updateRoleUI() {
+  var sess = getStaffSession();
+  var badge = document.getElementById('roleStatus');
+  var outBtn = document.getElementById('btnLogout');
+  var adminBox = document.getElementById('adminCodeManager');
+  var lockHint = document.getElementById('studentLockHint');
+  var codeDisplay = document.getElementById('currentTeacherCodeDisplay');
+
+  if (codeDisplay) codeDisplay.innerText = getDynamicTeacherCode() || 'Sin asignar';
+
+  if (sess && sess.role) {
+    badge.className = 'role-badge staff';
+    badge.innerText = '🔓 Modo: ' + sess.role + ' (' + sess.name + ')';
+    outBtn.style.display = 'inline-block';
+    lockHint.innerText = '✅ Sesión autorizada: puedes registrar alumnos y descargar material.';
+    adminBox.style.display = (sess.role === 'Administrador') ? 'block' : 'none';
+  } else {
+    badge.className = 'role-badge';
+    badge.innerText = '👧👦 Modo: Estudiante (Exploración)';
+    outBtn.style.display = 'none';
+    adminBox.style.display = 'none';
+    lockHint.innerText = '🔒 Modo exploración libre: para registrar alumnos nuevos o descargar material se requiere código docente.';
+  }
+}
+
+function loginStaff() {
+  var code = prompt('Ingresa tu código de Docente o Administrador:\n(Si olvidaste tu código de docente, solicítalo al Administrador)');
+  if (code === null) return;
+  var cleanCode = code.trim().toUpperCase();
+  if (isMasterOrAdminCode(cleanCode)) {
+    try {
+      localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Administrador', name: 'Admin Principal' }));
+      localStorage.setItem('av_auth_code', cleanCode);
+    } catch(e) {}
+    updateRoleUI();
+    alert('✅ Sesión iniciada como Administrador. Puedes gestionar alumnos, descargas y cambiar el código docente.');
+    return;
+  }
+  var found = findAuthorizedTeacher(cleanCode);
+  if (found) {
+    if (found.blocked || found.authorized === false) {
+      alert('⛔ Tu acceso como docente está bloqueado o desautorizado. Contacta al Administrador.');
+      return;
+    }
+    if (found.expiresAt !== undefined && found.expiresAt !== null && found.expiresAt !== '' && Date.now() > Number(found.expiresAt)) {
+      alert('⏳ Tu periodo de acceso docente (' + (found.stayLabel || 'temporal') + ') ha vencido. Solicita renovación al Administrador.');
+      return;
+    }
+    try {
+      localStorage.setItem('av_staff_session', JSON.stringify({
+        role: 'Docente',
+        id: found.id || '',
+        name: found.name || 'Docente',
+        code: cleanCode,
+        expiresAt: found.expiresAt || null
+      }));
+      localStorage.setItem('av_auth_code', cleanCode);
+    } catch(e) {}
+    updateRoleUI();
+    alert('✅ Bienvenido/a ' + (found.name || '') + '.\nRegistro de estudiantes y descargas habilitados.');
+    return;
+  }
+  if (cleanCode && cleanCode === getDynamicTeacherCode()) {
+    try {
+      localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Docente', name: 'Docente', code: cleanCode }));
+      localStorage.setItem('av_auth_code', cleanCode);
+    } catch(e) {}
+    updateRoleUI();
+    alert('✅ Bienvenido/a. Registro de estudiantes y descargas habilitados.');
+  } else {
+    alert('❌ Código no válido. Si eres docente y perdiste tu código, solicítalo al Administrador.');
+  }
+}
+
+function logoutStaff() {
+  try {
+    localStorage.removeItem('av_staff_session');
+    localStorage.removeItem('av_auth_code');
+  } catch(e) {}
+  updateRoleUI();
+}
+
+function openAdminPanel() {
+  var sess = getStaffSession();
+  if (sess && sess.role === 'Administrador') {
+    window.location.href = ADMIN_TARGET_PAGE;
+    return;
+  }
+  var code = prompt('Ingresa el código de Administrador:');
+  if (code === null) return;
+  var cleanCode = code.trim().toUpperCase();
+  if (isMasterOrAdminCode(cleanCode)) {
+    try {
+      localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Administrador', name: 'Admin Principal' }));
+      localStorage.setItem('av_auth_code', cleanCode);
+    } catch(e) {}
+    window.location.href = ADMIN_TARGET_PAGE;
+  } else {
+    alert('❌ Solo el Administrador puede entrar aquí.');
+  }
+}
+
+function getModuleDoneCount(mod, student) {
+  try {
+    var raw = JSON.parse(localStorage.getItem(mod.key) || '{}');
+    var u = raw[student];
+    if (u && u.done) {
+      var count = 0;
+      mod.letters.forEach(function(L) {
+        for (var i = 0; i < mod.acts; i++) {
+          if (u.done[L + '_' + i]) count++;
+        }
+      });
+      if (count > 0) return count;
+    }
+    var unified = JSON.parse(localStorage.getItem('av_progress_v1') || '{}');
+    var stageMap = { 'inicial1.html': 'inicial1', 'inicial2.html': 'inicial2', 'inicial3.html': 'inicial3' };
+    var stKey = stageMap[mod.file];
+    if (stKey && unified[stKey]) {
+      var sum = 0;
+      mod.letters.forEach(function(L) {
+        var val = Number(unified[stKey][L] || 0);
+        sum += Math.min(mod.acts, val * 3);
+      });
+      return sum;
+    }
+    return 0;
+  } catch(e) { return 0; }
+}
+
+function renderAll() {
+  var student = (document.getElementById('stName').value || 'Estudiante 1').trim();
+  document.getElementById('stagesGrid').innerHTML = MODULES.map(function(m) {
+    var total = m.letters.length * m.acts;
+    var done = getModuleDoneCount(m, student);
+    var pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    return '<div class="stage-card"><div><h3>'+m.icon+' '+escapeHtml(m.title)+'</h3><p>'+escapeHtml(m.desc)+'</p></div>' +
+      '<div><div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;margin-bottom:4px;"><span>Avance</span><span>'+pct+'%</span></div>' +
+      '<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%;background:'+m.color+';"></div></div>' +
+      '<a href="'+m.file+'" onclick="saveStudent()" class="btn '+m.btn+'" style="display:block;text-align:center;text-decoration:none;">▶️ Entrar</a></div></div>';
+  }).join('');
+
+  var studentSet = {};
+  studentSet[student] = true;
+  MODULES.forEach(function(m) {
+    try {
+      var raw = JSON.parse(localStorage.getItem(m.key) || '{}');
+      Object.keys(raw).forEach(function(k) { if (k) studentSet[k] = true; });
+    } catch(e) {}
+  });
+
+  var totalGlobal = MODULES.reduce(function(acc, m) { return acc + (m.letters.length * m.acts); }, 0);
+  var ranking = Object.keys(studentSet).map(function(stName) {
+    var sum = 0;
+    MODULES.forEach(function(m) { sum += getModuleDoneCount(m, stName); });
+    var pctGlobal = totalGlobal > 0 ? Math.min(100, Math.round((sum / totalGlobal) * 100)) : 0;
+    return { name: stName, done: sum, pct: pctGlobal };
+  }).sort(function(a, b) { return b.done - a.done; });
+
+  var medals = ['🥇 1.º Puesto', '🥈 2.º Puesto', '🥉 3.º Puesto'];
+  document.getElementById('rankingBox').innerHTML = '<table><thead><tr><th>Puesto</th><th>Estudiante</th><th>Actividades Logradas</th><th>Avance Total</th></tr></thead><tbody>' +
+    ranking.map(function(r, idx) {
+      var cls = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
+      var posLabel = medals[idx] || ((idx + 1) + '.º Puesto');
+      return '<tr class="'+cls+'"><td>'+posLabel+'</td><td>'+escapeHtml(r.name)+(r.name===student?' (Tú)':'')+'</td><td>'+r.done+' / '+totalGlobal+'</td><td>'+r.pct+'%</td></tr>';
+    }).join('') + '</tbody></table>';
+
+  renderSuggestions();
+}
+
+function sendSuggestion() {
+  var author = (document.getElementById('sugAuthor').value || document.getElementById('stName').value || 'Anónimo').trim();
+  var text = (document.getElementById('sugText').value || '').trim();
+  if (!text) { alert('Escribe primero tu sugerencia.'); return; }
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem('av_suggestions_v1') || '[]'); } catch(e) {}
+  list.unshift({ author: author, text: text, date: new Date().toLocaleDateString('es-ES') });
+  try { localStorage.setItem('av_suggestions_v1', JSON.stringify(list)); } catch(e) {}
+  document.getElementById('sugText').value = '';
+  renderSuggestions();
+  alert('✅ ¡Gracias! Tu sugerencia fue enviada.');
+}
+
+function renderSuggestions() {
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem('av_suggestions_v1') || '[]'); } catch(e) {}
+  if (!list.length) {
+    document.getElementById('sugList').innerHTML = '<span style="color:#64748b;">Aún no hay sugerencias registradas.</span>';
+    return;
+  }
+  document.getElementById('sugList').innerHTML = list.slice(0, 5).map(function(s) {
+    return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin-top:6px;">' +
+      '<strong>' + escapeHtml(s.author) + '</strong> <small style="color:#64748b;">(' + escapeHtml(s.date) + ')</small>: ' + escapeHtml(s.text) +
+    '</div>';
+  }).join('');
+}
+
+function speakWelcome() {
+  var student = (document.getElementById('stName').value || 'Estudiante 1').trim();
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance('¡Hola ' + student + '! Bienvenido a Aventura Lectora. Explora las etapas de lectura y comienza cuando estés listo.');
+      u.lang = 'es-MX'; u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }
+  } catch(e) {}
+}
+</script>
+
+<script>
+(function() {
+  const FB_ROOT = 'https://aventura-lectora-db-822b0-default-rtdb.firebaseio.com';
+
+  function cleanKey(str) {
+    return String(str || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  }
+
+  async function fetchTeacherByCode(rawCode) {
+    const code = cleanKey(rawCode);
+    if (!code) return null;
+    try {
+      const res = await fetch(FB_ROOT + '/docentes/' + code + '.json');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          if (!data.code) data.code = code;
+          return data;
+        }
+      }
+    } catch (e) {}
+    return findAuthorizedTeacher(code);
+  }
+
+  async function fetchStudentByCode(rawCode) {
+    const code = cleanKey(rawCode);
+    if (!code) return null;
+    try {
+      const res = await fetch(FB_ROOT + '/estudiantes_emergente/' + code + '.json');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data === 'object') return data;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function saveStudentToCloud(studentObj) {
+    const code = cleanKey(studentObj.code);
+    if (!code) return false;
+    try {
+      const res = await fetch(FB_ROOT + '/estudiantes_emergente/' + code + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(studentObj)
+      });
+      return res.ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  window.requestRegisterStudent = async function() {
+    if (!hasAuthorizedAccess()) {
+      const code = prompt('🔒 Ingresa tu código de Docente para registrar un alumno en la nube:');
+      if (code === null) return;
+      const teacher = await fetchTeacherByCode(code);
+      if (!isMasterOrAdminCode(code) && (!teacher || !isTeacherRecordActive(teacher)) && cleanKey(code) !== getDynamicTeacherCode()) {
+        alert('❌ Código docente no válido o vencido.');
+        return;
+      }
+    }
+
+    const name = prompt('✍️ Nombre completo del estudiante:');
+    if (!name || !name.trim()) return;
+
+    const suggested = cleanKey(name.trim().split(/\s+/)[0]) + Math.floor(10 + Math.random() * 89);
+    const rawStudentCode = prompt('🔑 Asigna una CLAVE DE ACCESO para este estudiante (con esta clave podrá entrar desde cualquier teléfono):', suggested);
+    if (!rawStudentCode) return;
+
+    const studentCode = cleanKey(rawStudentCode);
+    if (studentCode.length < 3) {
+      alert('⚠️ La clave debe tener al menos 3 letras o números.');
+      return;
+    }
+
+    const sess = getStaffSession() || {};
+    const record = {
+      code: studentCode,
+      name: name.trim(),
+      teacherCode: sess.code || 'ADMIN',
+      updatedAt: Date.now(),
+      progress: {}
+    };
+
+    const ok = await saveStudentToCloud(record);
+    document.getElementById('stName').value = record.name;
+    try {
+      localStorage.setItem('av_active_student', record.name);
+      localStorage.setItem('av_current_student', record.name);
+      localStorage.setItem('av_student_code', studentCode);
+    } catch (e) {}
+    renderAll();
+
+    alert(ok
+      ? '✅ Estudiante "' + record.name + '" guardado en la nube.\n🔑 Su clave para entrar en cualquier teléfono es: ' + studentCode
+      : '⚠️ Guardado localmente (sin conexión a internet en este momento). Clave: ' + studentCode
+    );
+  };
+
+  window.loginStudentByCode = async function() {
+    const rawCode = prompt('👧👦 Escribe tu clave de estudiante (te la dio tu docente):');
+    if (!rawCode) return;
+    const code = cleanKey(rawCode);
+    const data = await fetchStudentByCode(code);
+
+    if (!data || !data.name) {
+      alert('❌ No encontramos ningún estudiante con la clave "' + code + '". Verifica con tu docente.');
+      return;
+    }
+
+    document.getElementById('stName').value = data.name;
+    try {
+      localStorage.setItem('av_active_student', data.name);
+      localStorage.setItem('av_current_student', data.name);
+      localStorage.setItem('av_student_code', code);
+
+      if (data.progress && typeof data.progress === 'object') {
+        Object.keys(data.progress).forEach(function(storageKey) {
+          const currentLocal = JSON.parse(localStorage.getItem(storageKey) || '{}');
+          currentLocal[data.name] = data.progress[storageKey];
+          localStorage.setItem(storageKey, JSON.stringify(currentLocal));
+        });
+      }
+    } catch (e) {}
+
+    renderAll();
+    alert('🎉 ¡Hola ' + data.name + '! Tu cuenta y tu avance se cargaron en este dispositivo.');
+  };
+
+  window.loginStaff = async function() {
+    const code = prompt('Ingresa tu código de Docente o Administrador:');
+    if (code === null) return;
+    const cleanCode = cleanKey(code);
+
+    if (isMasterOrAdminCode(cleanCode)) {
+      localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Administrador', name: 'Admin Principal' }));
+      localStorage.setItem('av_auth_code', cleanCode);
+      updateRoleUI();
+      alert('✅ Sesión iniciada como Administrador.');
+      return;
+    }
+
+    const found = await fetchTeacherByCode(cleanCode);
+    if (found && isTeacherRecordActive(found)) {
+      localStorage.setItem('av_staff_session', JSON.stringify({
+        role: 'Docente',
+        id: found.id || cleanCode,
+        name: found.name || 'Docente',
+        code: cleanCode,
+        expiresAt: found.expiresAt || null
+      }));
+      localStorage.setItem('av_auth_code', cleanCode);
+      updateRoleUI();
+      alert('✅ Bienvenido/a ' + (found.name || 'Docente') + '. Sesión cargada en este dispositivo.');
+    } else if (cleanCode && cleanCode === getDynamicTeacherCode()) {
+      localStorage.setItem('av_staff_session', JSON.stringify({
+        role: 'Docente',
+        name: 'Docente',
+        code: cleanCode
+      }));
+      localStorage.setItem('av_auth_code', cleanCode);
+      updateRoleUI();
+      alert('✅ Bienvenido/a Docente. Sesión cargada en este dispositivo.');
+    } else {
+      alert('❌ Código no válido o bloqueado.');
+    }
+  };
+
+  function injectChangeCodeButton() {
+    var existing = document.getElementById('btnChangeTeacherCode');
+    if (existing) existing.remove();
+    if (!hasAuthorizedAccess()) return;
+    var btn = document.createElement('button');
+    btn.id = 'btnChangeTeacherCode';
+    btn.type = 'button';
+    btn.textContent = '🔑 Cambiar código';
+    btn.onclick = loginStaff;
+    btn.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;background:#0f766e;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:0.85rem;box-shadow:0 4px 12px rgba(0,0,0,0.2);cursor:pointer;';
+    document.body.appendChild(btn);
+  }
+
+  if (typeof updateRoleUI === 'function') {
+    const _origUpdateRoleUI = updateRoleUI;
+    window.updateRoleUI = function() {
+      _origUpdateRoleUI.apply(this, arguments);
+      injectChangeCodeButton();
+    };
+  }
+  injectChangeCodeButton();
+})();
+</script>
+
+</body>
+</html>

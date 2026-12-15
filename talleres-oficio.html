@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talleres de Oficios, Arte y Cocina</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #fff7ed; color: #1e293b; user-select: none; }
+    .topbar { background: linear-gradient(135deg, #c2410c, #f97316); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .topbar h1 { margin: 0; font-size: 1.08rem; }
+    .btn { border: none; border-radius: 12px; padding: 9px 14px; font-weight: 800; cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .btn-home { background: rgba(255,255,255,0.22); color: #fff; }
+    .btn-voice { background: #0284c7; color: #fff; }
+    .btn-reset { background: #475569; color: #fff; }
+    .btn-next { background: #16a34a; color: #fff; }
+    .container { max-width: 920px; margin: 14px auto; padding: 0 12px 40px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .tab { background: #fff; border: 2px solid #fed7aa; border-radius: 12px; padding: 9px 13px; font-weight: 800; color: #9a3412; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: #ea580c; color: #fff; border-color: #ea580c; }
+    .pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pill { background: #ffedd5; border: 2px solid #fdba74; color: #7c2d12; padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
+    .pill.active { background: #16a34a; border-color: #15803d; color: #fff; }
+    .card { background: #fff; border: 2px solid #fed7aa; border-radius: 18px; padding: 16px; }
+    .inst { background: #fffbeb; border-left: 5px solid #f59e0b; border-radius: 10px; padding: 12px; margin: 12px 0; }
+    .inst ol { margin: 6px 0 0; padding-left: 20px; font-weight: 700; line-height: 1.6; }
+    .inst li.done { color: #16a34a; text-decoration: line-through; }
+
+    .bowl-zone {
+      background: radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%);
+      border: 4px dashed #ea580c;
+      border-radius: 24px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      transition: transform 0.18s, background 0.18s, border-color 0.18s;
+    }
+    .bowl-zone.drag-over {
+      transform: scale(1.03);
+      background: #ffedd5;
+      border-color: #16a34a;
+      box-shadow: 0 0 18px rgba(234, 88, 12, 0.35);
+    }
+    .bowl-graphic {
+      width: 126px; height: 126px; margin: 6px auto; border-radius: 50%;
+      background: #fff; border: 4px solid #fb923c;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.6rem; box-shadow: inset 0 -6px 14px rgba(0,0,0,0.08);
+    }
+    .slots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .slot { background: #fff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 8px; font-size: 0.82rem; font-weight: 800; color: #64748b; }
+    .slot.ok { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; }
+    .item {
+      background: #fff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 11px 8px;
+      cursor: grab; font-weight: 800; font-size: 0.88rem;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      touch-action: none; box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+    }
+    .item.used { opacity: 0.35; pointer-events: none; }
+    .drag-ghost {
+      position: fixed; z-index: 9999; pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.15);
+      background: #fffbeb; border: 3px solid #ea580c; border-radius: 16px;
+      padding: 10px 14px; font-weight: 800; text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .palette { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 12px 0; }
+    .swatch {
+      width: 44px; height: 44px; border-radius: 50%; border: 3px solid #cbd5e1;
+      cursor: pointer; transition: transform 0.12s; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .swatch.active { transform: scale(1.2); border-color: #0f172a; box-shadow: 0 0 0 3px #facc15; }
+    .canvas-wrap {
+      background: #fff; border: 3px solid #f59e0b; border-radius: 18px;
+      overflow: hidden; touch-action: none; max-width: 100%; margin: 0 auto;
+    }
+    canvas { display: block; width: 100%; height: 320px; cursor: crosshair; touch-action: none; }
+
+    .msg { margin-top: 12px; padding: 12px; border-radius: 12px; font-weight: 800; display: none; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .msg.ok { display: flex; background: #dcfce7; border: 2px solid #16a34a; color: #14532d; }
+    .msg.err { display: flex; background: #fee2e2; border: 2px solid #dc2626; color: #7f1d1d; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>🛠️ Talleres de Oficios, Arte y Cocina</h1>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="background:rgba(0,0,0,0.2);padding:5px 11px;border-radius:999px;font-weight:800;">⭐ <span id="pts">0</span> pts</span>
+      <a href="index.html" class="btn btn-home">🏠 Inicio</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs" id="tabs"></div>
+    <div class="pills" id="pills"></div>
+
+    <div class="card" id="cardSecuencia">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:1.15rem;color:#9a3412;" id="titProy"></h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-voice" onclick="leerOrden()">🔊 Escuchar Orden</button>
+          <button class="btn btn-reset" onclick="cargar()">🔄 Volver a empezar</button>
+        </div>
+      </div>
+
+      <div class="inst">
+        <div style="font-weight:800;color:#92400e;">📋 Sigue las instrucciones en orden (1° → 2° → 3° → 4°):</div>
+<ul id="pasosUl" style="list-style:none;padding-left:4px;margin:6px 0 0;font-weight:700;line-height:1.6;"></ul>
+
+      </div>
+
+      <div class="bowl-zone" id="bowlZone" ondragover="allowDrop(event)" ondragleave="leaveDrop()" ondrop="onDrop(event)">
+        <div style="font-size:0.84rem;font-weight:800;color:#9a3412;" id="estLbl">ARRASTRA AQUÍ</div>
+        <div class="bowl-graphic" id="estIco">🍲</div>
+        <div style="font-size:0.78rem;color:#475569;font-weight:700;" id="estAyuda">Arrastra cada imagen hasta adentro del círculo</div>
+        <div class="slots" id="slots"></div>
+      </div>
+
+      <div style="font-weight:800;margin-bottom:8px;">🖐️ Arrastra cada ingrediente o material en el orden correcto:</div>
+      <div class="grid" id="grid"></div>
+
+      <div class="msg" id="msgBox">
+        <span id="msgTxt"></span>
+        <button class="btn btn-next" id="btnSig" onclick="siguiente()" style="display:none;">➡️ Siguiente</button>
+      </div>
+    </div>
+
+    <div class="card" id="cardArte" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:1.15rem;color:#9a3412;">🎨 Taller de Arte: Pinta con tus Deditos</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-voice" onclick="hablar('Elige uno de los cinco paisajes, toca un color y píntalo con tus deditos.')">🔊 Ayuda</button>
+          <button class="btn btn-reset" onclick="limpiarLienzo()">🧽 Limpiar</button>
+          <button class="btn btn-next" onclick="terminarObra()">⭐ ¡Obra Lista!</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;" id="subArte">
+        <button class="pill active" onclick="elegirFondo('lluvioso', this)">🌧️ 1. Día Lluvioso</button>
+        <button class="pill" onclick="elegirFondo('soleado', this)">☀️ 2. Día Soleado</button>
+        <button class="pill" onclick="elegirFondo('mar', this)">🌊 3. El Mar</button>
+        <button class="pill" onclick="elegirFondo('lago', this)">🏞️ 4. Lago con Montañas</button>
+        <button class="pill" onclick="elegirFondo('arbol', this)">🌳 5. Árbol con Flores y Nubes</button>
+      </div>
+
+      <div style="text-align:center;font-weight:800;font-size:0.9rem;color:#475569;margin-top:10px;">
+        Color: <span id="nombreColor" style="color:#dc2626;">ROJO</span> ·
+        Pincel:
+        <button class="pill" onclick="grosor=8">Fino</button>
+        <button class="pill active" onclick="grosor=18">Dedo</button>
+        <button class="pill" onclick="grosor=32">Brocha</button>
+      </div>
+
+      <div class="palette" id="paletaColores"></div>
+
+      <div class="canvas-wrap">
+        <canvas id="lienzo"></canvas>
+      </div>
+
+      <div class="msg" id="msgArte">
+        <span id="txtArte"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const est = localStorage.getItem('av_active_student') || 'Explorador';
+    let pts = parseInt(localStorage.getItem('progreso_talleres_' + est) || '0', 10);
+    document.getElementById('pts').textContent = pts;
+
+    const DATA = [
+      {
+        nom: '🍳 Cocina',
+        proys: [
+          {
+            tit: '🍲 Sopa de Pollo', est: 'ARRASTRA CADA INGREDIENTE A LA OLLA', ini: '🫕', fin: '🍲',
+            ayuda: 'Arrastra los ingredientes hacia la olla en orden',
+            p: [
+              { id: '1', i: '💧', l: '1. Echar agua en la olla', c: 'Agua' },
+              { id: '2', i: '🥕', l: '2. Agregar papa y zanahoria', c: 'Papa y zanahoria' },
+              { id: '3', i: '🍗', l: '3. Poner el pollo y la sal', c: 'Pollo y sal' },
+              { id: '4', i: '🔥', l: '4. Tapar y hervir la sopa', c: 'Tapar y hervir' }
+            ],
+            d: [{ id: 'x1', i: '👟', c: 'Zapato' }, { id: 'x2', i: '🧼', c: 'Jabón' }]
+          },
+          {
+            tit: '🥪 Sándwich', est: 'ARRASTRA CADA INGREDIENTE AL PLATO', ini: '🍽️', fin: '🥪',
+            ayuda: 'Arrastra los ingredientes hacia el plato en orden',
+            p: [
+              { id: '1', i: '🍞', l: '1. Poner dos rebanadas de pan en el plato', c: 'Pan' },
+              { id: '2', i: '🧈', l: '2. Untar mantequilla o crema', c: 'Mantequilla' },
+              { id: '3', i: '🧀', l: '3. Colocar jamón y queso', c: 'Jamón y queso' },
+              { id: '4', i: '✨', l: '4. Cerrar el sándwich y servir', c: 'Cerrar y servir' }
+            ],
+            d: [{ id: 'x1', i: '🔨', c: 'Martillo' }, { id: 'x2', i: '⚽', c: 'Pelota' }]
+          },
+          {
+            tit: '🥗 Ensalada Fresca', est: 'ARRASTRA CADA INGREDIENTE AL BOL', ini: '🥣', fin: '🥗',
+            ayuda: 'Arrastra las verduras hacia el bol en orden',
+            p: [
+              { id: '1', i: '🥬', l: '1. Poner lechuga lavada en el bol', c: 'Lechuga' },
+              { id: '2', i: '🍅', l: '2. Agregar tomate en trozos', c: 'Tomate' },
+              { id: '3', i: '🥒', l: '3. Echar pepino y jugo de limón', c: 'Pepino y limón' },
+              { id: '4', i: '🥄', l: '4. Mezclar todo con cuchara', c: 'Mezclar bien' }
+            ],
+            d: [{ id: 'x1', i: '✂️', c: 'Tijera' }, { id: 'x2', i: '🪴', c: 'Maceta' }]
+          },
+          {
+            tit: '🍋 Fresco de Limón', est: 'ARRASTRA CADA INGREDIENTE A LA JARRA', ini: '🫗', fin: '🍹',
+            ayuda: 'Arrastra los ingredientes hacia la jarra en orden',
+            p: [
+              { id: '1', i: '💧', l: '1. Llenar la jarra con agua limpia', c: 'Agua limpia' },
+              { id: '2', i: '🍋', l: '2. Exprimir los limones en la jarra', c: 'Jugo de limón' },
+              { id: '3', i: '🧂', l: '3. Agregar azúcar al gusto', c: 'Azúcar' },
+              { id: '4', i: '🧊', l: '4. Revolver bien y poner hielo', c: 'Hielo y revolver' }
+            ],
+            d: [{ id: 'x1', i: '🌶️', c: 'Chile' }, { id: 'x2', i: '✏️', c: 'Lápiz' }]
+          },
+          {
+            tit: '🥖 Pan Dulce', est: 'ARRASTRA A LA MASA DE PANADERÍA', ini: '🫓', fin: '🥐',
+            ayuda: 'Arrastra los ingredientes hacia la masa en orden',
+            p: [
+              { id: '1', i: '🌾', l: '1. Mezclar harina, azúcar y levadura', c: 'Harina y azúcar' },
+              { id: '2', i: '💧', l: '2. Agregar agua y formar la masa', c: 'Agua y amasar' },
+              { id: '3', i: '🥯', l: '3. Dar forma a los panes dulces', c: 'Formar panes' },
+              { id: '4', i: '♨️', l: '4. Hornear hasta que doren', c: 'Hornear pan' }
+            ],
+            d: [{ id: 'x1', i: '🔩', c: 'Tornillo' }, { id: 'x2', i: '🚿', c: 'Regadera' }]
+          }
+        ]
+      },
+      {
+        nom: '👟 Zapatería',
+        proys: [
+          {
+            tit: '👟 Hacer Zapatos', est: 'ARRASTRA AL BANCO DEL ZAPATERO', ini: '👞', fin: '👟',
+            ayuda: 'Arrastra las herramientas al banco en orden',
+            p: [
+              { id: '1', i: '📏', l: '1. Medir el tamaño del pie', c: 'Medir pie' },
+              { id: '2', i: '✂️', l: '2. Cortar el cuero con molde', c: 'Cortar cuero' },
+              { id: '3', i: '🧵', l: '3. Coser y pegar la suela', c: 'Coser suela' },
+              { id: '4', i: '🎀', l: '4. Poner cordones y lustrar', c: 'Poner cordones' }
+            ],
+            d: [{ id: 'x1', i: '🍲', c: 'Sopa' }, { id: 'x2', i: '🐟', c: 'Pez' }]
+          },
+          {
+            tit: '🩴 Sandalias de Cuero', est: 'ARRASTRA A LA HORMA DE SANDALIAS', ini: '🪵', fin: '🩴',
+            ayuda: 'Arrastra los materiales a la horma en orden',
+            p: [
+              { id: '1', i: '🖍️', l: '1. Trazar la plantilla en el cuero', c: 'Trazar plantilla' },
+              { id: '2', i: '✂️', l: '2. Recortar las tiras y la base', c: 'Cortar tiras' },
+              { id: '3', i: '🔨', l: '3. Clavar y pegar las correas', c: 'Pegar correas' },
+              { id: '4', i: '📎', l: '4. Colocar hebilla y probar', c: 'Poner hebilla' }
+            ],
+            d: [{ id: 'x1', i: '🍅', c: 'Tomate' }, { id: 'x2', i: '🎣', c: 'Caña' }]
+          },
+          {
+            tit: '🥾 Botas de Trabajo', est: 'ARRASTRA AL YUNQUE DE ZAPATERO', ini: '⚒️', fin: '🥾',
+            ayuda: 'Arrastra las piezas al yunque en orden',
+            p: [
+              { id: '1', i: '🟫', l: '1. Escoger cuero grueso y resistente', c: 'Cuero grueso' },
+              { id: '2', i: '🪡', l: '2. Coser la caña alta de la bota', c: 'Coser caña' },
+              { id: '3', i: '⚙️', l: '3. Reforzar la suela antideslizante', c: 'Suela fuerte' },
+              { id: '4', i: '🧴', l: '4. Aplicar grasa protectora', c: 'Engrasar bota' }
+            ],
+            d: [{ id: 'x1', i: '🥬', c: 'Lechuga' }, { id: 'x2', i: '🍋', c: 'Limón' }]
+          },
+          {
+            tit: '🩹 Reparar Suela', est: 'ARRASTRA AL ZAPATO DESPEGADO', ini: '👟', fin: '✨',
+            ayuda: 'Arrastra las herramientas para reparar en orden',
+            p: [
+              { id: '1', i: '🧹', l: '1. Limpiar el polvo de la suela', c: 'Limpiar suela' },
+              { id: '2', i: '📄', l: '2. Lijar suavemente la superficie', c: 'Lijar base' },
+              { id: '3', i: '🧴', l: '3. Untar pegamento de zapatero', c: 'Poner pegamento' },
+              { id: '4', i: '🔨', l: '4. Prensar fuerte hasta que seque', c: 'Prensar suela' }
+            ],
+            d: [{ id: 'x1', i: '🥕', c: 'Zanahoria' }, { id: 'x2', i: '🍞', c: 'Pan' }]
+          },
+          {
+            tit: '🪥 Lustrar Zapatos', est: 'ARRASTRA AL CAJÓN DE LUSTRAR', ini: '👞', fin: '🌟',
+            ayuda: 'Arrastra los artículos de limpieza en orden',
+            p: [
+              { id: '1', i: '🧹', l: '1. Quitar el barro con cepillo', c: 'Cepillar polvo' },
+              { id: '2', i: '🥫', l: '2. Aplicar betún del mismo color', c: 'Aplicar betún' },
+              { id: '3', i: '🪥', l: '3. Frotar rápido con cepillo suave', c: 'Frotar cepillo' },
+              { id: '4', i: '🧣', l: '4. Sacar brillo con franela limpia', c: 'Sacar brillo' }
+            ],
+            d: [{ id: 'x1', i: '🍗', c: 'Pollo' }, { id: 'x2', i: '🌱', c: 'Semilla' }]
+          }
+        ]
+      },
+      {
+        nom: '🧵 Sastrería',
+        proys: [
+          {
+            tit: '👕 Coser Camisa', est: 'ARRASTRA A LA MESA DE COSTURA', ini: '🪡', fin: '👕',
+            ayuda: 'Arrastra los materiales a la mesa en orden',
+            p: [
+              { id: '1', i: '📐', l: '1. Tomar medidas con cinta', c: 'Tomar medidas' },
+              { id: '2', i: '🧣', l: '2. Cortar la tela del color pedido', c: 'Cortar tela' },
+              { id: '3', i: '🪡', l: '3. Coser mangas y cuello', c: 'Coser mangas' },
+              { id: '4', i: '🔘', l: '4. Pegar los 4 botones', c: 'Pegar botones' }
+            ],
+            d: [{ id: 'x1', i: '🍋', c: 'Limón' }, { id: 'x2', i: '🥕', c: 'Zanahoria' }]
+          },
+          {
+            tit: '👖 Hacer Pantalón', est: 'ARRASTRA A LA MÁQUINA DE COSER', ini: '🧵', fin: '👖',
+            ayuda: 'Arrastra los pasos hacia la máquina en orden',
+            p: [
+              { id: '1', i: '📏', l: '1. Medir cintura y largo de pierna', c: 'Medir largo' },
+              { id: '2', i: '✂️', l: '2. Cortar las dos piezas de tela', c: 'Cortar piezas' },
+              { id: '3', i: '🧵', l: '3. Unir costuras y poner cierre', c: 'Coser cierre' },
+              { id: '4', i: '♨️', l: '4. Hacer ruedo y planchar bien', c: 'Planchar ruedo' }
+            ],
+            d: [{ id: 'x1', i: '🐟', c: 'Pez' }, { id: 'x2', i: '🔨', c: 'Martillo' }]
+          },
+          {
+            tit: '👗 Coser Falda Escolar', est: 'ARRASTRA AL MANIQUÍ DE SASTRE', ini: '🧍', fin: '👗',
+            ayuda: 'Arrastra los materiales al maniquí en orden',
+            p: [
+              { id: '1', i: '🟦', l: '1. Doblar los pliegues en la tela azul', c: 'Hacer pliegues' },
+              { id: '2', i: '📌', l: '2. Sujetar con alfileres con cuidado', c: 'Poner alfileres' },
+              { id: '3', i: '🪡', l: '3. Coser la pretina de la cintura', c: 'Coser pretina' },
+              { id: '4', i: '✨', l: '4. Revisar costuras y entregar', c: 'Revisar falda' }
+            ],
+            d: [{ id: 'x1', i: '💧', c: 'Agua' }, { id: 'x2', i: '🥾', c: 'Bota' }]
+          },
+          {
+            tit: '🔘 Pegar Botones', est: 'ARRASTRA A LA PRENDA DE ROPA', ini: '🧥', fin: '🔘',
+            ayuda: 'Arrastra los materiales a la prenda en orden',
+            p: [
+              { id: '1', i: '🪡', l: '1. Enhebrar el hilo en la aguja', c: 'Enhebrar aguja' },
+              { id: '2', i: '📍', l: '2. Marcar dónde va cada botón', c: 'Marcar lugar' },
+              { id: '3', i: '🔘', l: '3. Pasar la aguja por los agujeros', c: 'Coser botón' },
+              { id: '4', i: '✂️', l: '4. Hacer nudo firme y cortar hilo', c: 'Nudo y cortar' }
+            ],
+            d: [{ id: 'x1', i: '🍅', c: 'Tomate' }, { id: 'x2', i: '🎣', c: 'Caña' }]
+          },
+          {
+            tit: '🌺 Bordar Pañuelo', est: 'ARRASTRA AL BASTIDOR DE BORDAR', ini: '⭕', fin: '🌺',
+            ayuda: 'Arrastra los materiales al bastidor en orden',
+            p: [
+              { id: '1', i: '⬜', l: '1. Estirar la tela blanca en el aro', c: 'Estirar tela' },
+              { id: '2', i: '✏️', l: '2. Dibujar una flor suave con lápiz', c: 'Dibujar flor' },
+              { id: '3', i: '🧶', l: '3. Bordar pétalos con hilos de color', c: 'Bordar colores' },
+              { id: '4', i: '🧼', l: '4. Lavar, planchar y doblar bonito', c: 'Planchar limpio' }
+            ],
+            d: [{ id: 'x1', i: '🍗', c: 'Pollo' }, { id: 'x2', i: '🪴', c: 'Maceta' }]
+          }
+        ]
+      },
+      {
+        nom: '🌻 Jardinería',
+        proys: [
+          {
+            tit: '🌻 Sembrar Girasol', est: 'ARRASTRA A LA MACETA', ini: '🪴', fin: '🌻',
+            ayuda: 'Arrastra cada elemento hacia la maceta en orden',
+            p: [
+              { id: '1', i: '🟤', l: '1. Llenar maceta con tierra abonada', c: 'Tierra abonada' },
+              { id: '2', i: '🌱', l: '2. Sembrar la semilla en el centro', c: 'Sembrar semilla' },
+              { id: '3', i: '💧', l: '3. Regar con agua limpia', c: 'Regar agua' },
+              { id: '4', i: '☀️', l: '4. Colocar la maceta al sol', c: 'Poner al sol' }
+            ],
+            d: [{ id: 'x1', i: '🍞', c: 'Pan' }, { id: 'x2', i: '👟', c: 'Zapato' }]
+          },
+          {
+            tit: '🌳 Plantar Árbol Frutal', est: 'ARRASTRA AL HOYO EN LA TIERRA', ini: '🕳️', fin: '🌳',
+            ayuda: 'Arrastra los pasos hacia el terreno en orden',
+            p: [
+              { id: '1', i: '⛏️', l: '1. Cavar un hoyo hondo con pala', c: 'Cavar hoyo' },
+              { id: '2', i: '🌿', l: '2. Colocar el arbolito con sus raíces', c: 'Poner arbolito' },
+              { id: '3', i: '🟤', l: '3. Cubrir con tierra y abono natural', c: 'Cubrir tierra' },
+              { id: '4', i: '🚿', l: '4. Regar abundante agua alrededor', c: 'Regar árbol' }
+            ],
+            d: [{ id: 'x1', i: '🧵', c: 'Hilo' }, { id: 'x2', i: '🧀', c: 'Queso' }]
+          },
+          {
+            tit: '🌹 Cuidar Rosal', est: 'ARRASTRA AL JARDÍN DE ROSAS', ini: '🥀', fin: '🌹',
+            ayuda: 'Arrastra los cuidados hacia el rosal en orden',
+            p: [
+              { id: '1', i: '🧤', l: '1. Ponerse guantes de jardinería', c: 'Usar guantes' },
+              { id: '2', i: '✂️', l: '2. Podar las hojas secas con tijera', c: 'Podar seco' },
+              { id: '3', i: '🍂', l: '3. Agregar abono orgánico a la raíz', c: 'Poner abono' },
+              { id: '4', i: '💧', l: '4. Regar suave por la mañana', c: 'Regar mañana' }
+            ],
+            d: [{ id: 'x1', i: '🐟', c: 'Pescado' }, { id: 'x2', i: '🍞', c: 'Pan' }]
+          },
+          {
+            tit: '🍅 Huerto de Tomates', est: 'ARRASTRA AL SURCO DEL HUERTO', ini: '🟫', fin: '🍅',
+            ayuda: 'Arrastra cada paso al surco del huerto en orden',
+            p: [
+              { id: '1', i: '🧹', l: '1. Limpiar maleza y aflojar tierra', c: 'Limpiar tierra' },
+              { id: '2', i: '🌱', l: '2. Trasplantar plantines de tomate', c: 'Poner plantines' },
+              { id: '3', i: '🎋', l: '3. Poner varas de apoyo para crecer', c: 'Poner varas' },
+              { id: '4', i: '🧺', l: '4. Regar y cosechar tomates rojos', c: 'Cosechar tomate' }
+            ],
+            d: [{ id: 'x1', i: '👞', c: 'Zapato' }, { id: 'x2', i: '🔘', c: 'Botón' }]
+          },
+          {
+            tit: '🌷 Regar y Limpiar Jardín', est: 'ARRASTRA AL CANTERO DE FLORES', ini: '🌼', fin: '💐',
+            ayuda: 'Arrastra las herramientas al jardín en orden',
+            p: [
+              { id: '1', i: '🍂', l: '1. Recoger hojas secas con rastrillo', c: 'Barrer hojas' },
+              { id: '2', i: '🗑️', l: '2. Depositar basura en el compost', c: 'Guardar hojas' },
+              { id: '3', i: '🚿', l: '3. Llenar la regadera con agua', c: 'Llenar regadera' },
+              { id: '4', i: '🌈', l: '4. Regar todas las flores con cariño', c: 'Regar flores' }
+            ],
+            d: [{ id: 'x1', i: '🍗', c: 'Pollo' }, { id: 'x2', i: '🔨', c: 'Martillo' }]
+          }
+        ]
+      },
+      {
+        nom: '🎣 Pesca',
+        proys: [
+          {
+            tit: '🐟 Pesca en el Río', est: 'ARRASTRA AL MUELLE / CANASTA', ini: '🚣', fin: '🧺',
+            ayuda: 'Arrastra las acciones hacia el río en orden',
+            p: [
+              { id: '1', i: '🎣', l: '1. Preparar caña y carnada', c: 'Preparar caña' },
+              { id: '2', i: '🌊', l: '2. Lanzar anzuelo al río', c: 'Lanzar al río' },
+              { id: '3', i: '🐟', l: '3. Sacar los peces grandes', c: 'Sacar pez' },
+              { id: '4', i: '🧺', l: '4. Guardar en la canasta', c: 'Guardar canasta' }
+            ],
+            d: [{ id: 'x1', i: '🔘', c: 'Botón' }, { id: 'x2', i: '🌾', c: 'Harina' }]
+          },
+          {
+            tit: '🕸️ Pesca con Atarraya', est: 'ARRASTRA A LA LANCHA PESQUERA', ini: '⛵', fin: '🐠',
+            ayuda: 'Arrastra los pasos hacia la lancha en orden',
+            p: [
+              { id: '1', i: '🦺', l: '1. Ponerse chaleco salvavidas', c: 'Chaleco seguro' },
+              { id: '2', i: '🚣', l: '2. Remar hacia aguas tranquilas', c: 'Remar lancha' },
+              { id: '3', i: '🕸️', l: '3. Lanzar la red abierta al agua', c: 'Lanzar red' },
+              { id: '4', i: '🧊', l: '4. Recoger peces y poner en hielo', c: 'Guardar en hielo' }
+            ],
+            d: [{ id: 'x1', i: '✂️', c: 'Tijera' }, { id: 'x2', i: '🥕', c: 'Zanahoria' }]
+          },
+          {
+            tit: '🪢 Reparar la Red', est: 'ARRASTRA A LA RED DE PESCA', ini: '🕸️', fin: '✅',
+            ayuda: 'Arrastra las herramientas a la red en orden',
+            p: [
+              { id: '1', i: '🧺', l: '1. Extender la red en la arena', c: 'Extender red' },
+              { id: '2', i: '🔍', l: '2. Buscar los agujeros rotos', c: 'Buscar roturas' },
+              { id: '3', i: '🧵', l: '3. Tejer con cuerda resistente', c: 'Tejer cuerda' },
+              { id: '4', i: '🌀', l: '4. Enrollar lista para mañana', c: 'Enrollar red' }
+            ],
+            d: [{ id: 'x1', i: '🍋', c: 'Limón' }, { id: 'x2', i: '👞', c: 'Zapato' }]
+          },
+          {
+            tit: '🔪 Limpiar el Pescado', est: 'ARRASTRA A LA MESA DE LIMPIEZA', ini: '🐟', fin: '🍽️',
+            ayuda: 'Arrastra cada paso a la mesa en orden',
+            p: [
+              { id: '1', i: '💧', l: '1. Lavar el pescado con agua fresca', c: 'Lavar pescado' },
+              { id: '2', i: '🥄', l: '2. Quitar las escamas con cuidado', c: 'Quitar escamas' },
+              { id: '3', i: '🍋', l: '3. Enjuagar con agua y limón', c: 'Lavar con limón' },
+              { id: '4', i: '❄️', l: '4. Guardar limpio en recipiente frío', c: 'Guardar frío' }
+            ],
+            d: [{ id: 'x1', i: '🌱', c: 'Semilla' }, { id: 'x2', i: '📐', c: 'Regla' }]
+          },
+          {
+            tit: '🏪 Llevar al Mercado', est: 'ARRASTRA AL PUESTO DE PESCADO', ini: '🧊', fin: '🏪',
+            ayuda: 'Arrastra los pasos al puesto en orden',
+            p: [
+              { id: '1', i: '🧊', l: '1. Llenar hielera con hielo limpio', c: 'Poner hielo' },
+              { id: '2', i: '⚖️', l: '2. Pesar los pescados en balanza', c: 'Pesar balanza' },
+              { id: '3', i: '🏷️', l: '3. Colocar rótulo con el precio', c: 'Poner precio' },
+              { id: '4', i: '🤝', l: '4. Atender con amabilidad al cliente', c: 'Atender cliente' }
+            ],
+            d: [{ id: 'x1', i: '🔨', c: 'Martillo' }, { id: 'x2', i: '🧣', c: 'Tela' }]
+          }
+        ]
+      },
+      { nom: '🎨 Arte', esArte: true }
+    ];
+
+    let tIdx = 0, pIdx = 0, paso = 0, ops = [], dragId = null, ghostEl = null;
+
+    function hablar(t) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'es-ES'; u.rate = 0.94;
+      window.speechSynthesis.speak(u);
+    }
+
+    function cargar() {
+      paso = 0;
+      const t = DATA[tIdx];
+      document.getElementById('tabs').innerHTML = DATA.map((x, i) => `<button class="tab ${i===tIdx?'active':''}" onclick="tIdx=${i};pIdx=0;cargar()">${x.nom}</button>`).join('');
+
+      if (t.esArte) {
+        document.getElementById('pills').innerHTML = '';
+        document.getElementById('cardSecuencia').style.display = 'none';
+        document.getElementById('cardArte').style.display = 'block';
+        iniciarArte();
+        return;
+      }
+
+      document.getElementById('cardArte').style.display = 'none';
+      document.getElementById('cardSecuencia').style.display = 'block';
+
+      const pr = t.proys[pIdx];
+      document.getElementById('pills').innerHTML = t.proys.map((x, j) => `<button class="pill ${j===pIdx?'active':''}" onclick="pIdx=${j};cargar()">${x.tit}</button>`).join('');
+      document.getElementById('titProy').textContent = pr.tit;
+      document.getElementById('estLbl').textContent = pr.est;
+      document.getElementById('estIco').textContent = pr.ini;
+      document.getElementById('estAyuda').textContent = pr.ayuda;
+      document.getElementById('msgBox').className = 'msg';
+      document.getElementById('btnSig').style.display = 'none';
+      ops = [...pr.p, ...pr.d].sort(() => Math.random() - 0.5);
+      pintar();
+    }
+
+    function pintar() {
+      const pr = DATA[tIdx].proys[pIdx];
+      document.getElementById('pasosUl').innerHTML = pr.p.map((x, i) => `<li class="${i<paso?'done':''}">${x.l}</li>`).join('');
+      document.getElementById('slots').innerHTML = pr.p.map((x, i) => i < paso
+        ? `<div class="slot ok"><div style="font-size:1.5rem;">${x.i}</div>${x.c}</div>`
+        : `<div class="slot">Paso ${i+1}<br><small>Vacío</small></div>`).join('');
+      const hechos = pr.p.slice(0, paso).map(x => x.id);
+      document.getElementById('grid').innerHTML = ops.map(o => `
+        <div class="item ${hechos.includes(o.id)?'used':''}"
+             draggable="true"
+             ondragstart="startDrag(event, '${o.id}')"
+             ontouchstart="touchStart(event, '${o.id}', '${o.i}', '${o.c}')"
+             ontouchmove="touchMove(event)"
+             ontouchend="touchEnd(event, '${o.id}')"
+             onclick="tocar('${o.id}')">
+          <span style="font-size:2.1rem;">${o.i}</span>
+          <span>${o.c}</span>
+        </div>`).join('');
+    }
+
+    function startDrag(e, id) { dragId = id; }
+    function allowDrop(e) { e.preventDefault(); document.getElementById('bowlZone').classList.add('drag-over'); }
+    function leaveDrop() { document.getElementById('bowlZone').classList.remove('drag-over'); }
+    function onDrop(e) { e.preventDefault(); leaveDrop(); if (dragId) { tocar(dragId); dragId = null; } }
+
+    let moved = false;
+    function touchStart(e, id, ico, lbl) {
+      dragId = id; moved = false;
+      const t = e.touches[0];
+      ghostEl = document.createElement('div');
+      ghostEl.className = 'drag-ghost';
+      ghostEl.innerHTML = `<div style="font-size:2rem;">${ico}</div><div style="font-size:0.8rem;">${lbl}</div>`;
+      ghostEl.style.left = t.clientX + 'px';
+      ghostEl.style.top = t.clientY + 'px';
+      document.body.appendChild(ghostEl);
+    }
+    function touchMove(e) {
+      if (!ghostEl) return;
+      moved = true;
+      const t = e.touches[0];
+      ghostEl.style.left = t.clientX + 'px';
+      ghostEl.style.top = t.clientY + 'px';
+      const rect = document.getElementById('bowlZone').getBoundingClientRect();
+      const inside = t.clientX >= rect.left && t.clientX <= rect.right && t.clientY >= rect.top && t.clientY <= rect.bottom;
+      document.getElementById('bowlZone').classList.toggle('drag-over', inside);
+    }
+    function touchEnd(e, id) {
+      if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+      const bowl = document.getElementById('bowlZone');
+      bowl.classList.remove('drag-over');
+      if (!moved) { tocar(id); return; }
+      const t = e.changedTouches[0];
+      const rect = bowl.getBoundingClientRect();
+      if (t.clientX >= rect.left && t.clientX <= rect.right && t.clientY >= rect.top && t.clientY <= rect.bottom) {
+        tocar(id);
+      }
+    }
+
+    function leerOrden() {
+      const pr = DATA[tIdx].proys[pIdx];
+      hablar(`${pr.tit}. Sigue este orden: ` + pr.p.map(x => x.l).join('. '));
+    }
+
+    function tocar(id) {
+      const pr = DATA[tIdx].proys[pIdx];
+      if (paso >= pr.p.length) return;
+      const box = document.getElementById('msgBox'), txt = document.getElementById('msgTxt');
+      if (id === pr.p[paso].id) {
+        paso++; pintar();
+        if (paso === pr.p.length) {
+          document.getElementById('estIco').textContent = pr.fin;
+          pts += 15; localStorage.setItem('progreso_talleres_' + est, pts);
+          document.getElementById('pts').textContent = pts;
+          box.className = 'msg ok';
+          txt.textContent = `🎉 ¡Muy bien! Terminaste "${pr.tit}" (+15 pts).`;
+          document.getElementById('btnSig').style.display = 'inline-flex';
+          hablar(`¡Excelente! Terminaste ${pr.tit} siguiendo todos los pasos en orden.`);
+        } else {
+          box.className = 'msg ok';
+          txt.textContent = `✅ ¡Correcto! Ahora sigue con el paso ${paso + 1}.`;
+        }
+      } else {
+        box.className = 'msg err';
+        txt.textContent = `⚠️ Ese no es el paso ${paso + 1}. Revisa el orden, escucha bien la indicación y vuelve a intentarlo.`;
+        hablar(`Revisa el orden, escucha bien la indicación y vuelve a intentarlo desde el paso ${paso + 1}.`);
+      }
+    }
+
+    function siguiente() {
+      if (pIdx + 1 < DATA[tIdx].proys.length) pIdx++;
+      else { tIdx = (tIdx + 1) % DATA.length; pIdx = 0; }
+      cargar();
+    }
+
+    /* --- TALLER DE ARTE: 5 PAISAJES PARA PINTAR CON LOS DEDITOS --- */
+    const COLORES = [
+      { nom: 'ROJO', hex: '#ef4444' },
+      { nom: 'AZUL', hex: '#3b82f6' },
+      { nom: 'AMARILLO', hex: '#facc15' },
+      { nom: 'VERDE', hex: '#22c55e' },
+      { nom: 'NARANJA', hex: '#f97316' },
+      { nom: 'MORADO', hex: '#a855f7' },
+      { nom: 'CAFÉ', hex: '#92400e' },
+      { nom: 'CELESTE', hex: '#38bdf8' },
+      { nom: 'ROSADO', hex: '#f472b6' },
+      { nom: 'BLANCO (BORRADOR)', hex: '#ffffff' }
+    ];
+    let colorAct = '#ef4444', grosor = 18, fondoAct = 'lluvioso', pintando = false, arteInit = false;
+
+    function iniciarArte() {
+      const pal = document.getElementById('paletaColores');
+      pal.innerHTML = COLORES.map(c => `
+        <button class="swatch ${c.hex===colorAct?'active':''}"
+                style="background:${c.hex};"
+                title="${c.nom}"
+                onclick="seleccionarColor('${c.hex}','${c.nom}',this)"></button>
+      `).join('');
+
+      const canvas = document.getElementById('lienzo');
+      canvas.width = canvas.offsetWidth || 600;
+      canvas.height = 320;
+      dibujarPlantilla();
+
+      if (!arteInit) {
+        arteInit = true;
+        const ctx = canvas.getContext('2d');
+        const pos = (e) => {
+          const r = canvas.getBoundingClientRect();
+          const p = e.touches ? e.touches[0] : e;
+          return {
+            x: (p.clientX - r.left) * (canvas.width / r.width),
+            y: (p.clientY - r.top) * (canvas.height / r.height)
+          };
+        };
+        const start = (e) => { pintando = true; const {x,y} = pos(e); ctx.beginPath(); ctx.moveTo(x,y); };
+        const move = (e) => {
+          if (!pintando) return;
+          e.preventDefault();
+          const {x,y} = pos(e);
+          ctx.lineWidth = grosor;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = colorAct;
+          ctx.lineTo(x,y);
+          ctx.stroke();
+        };
+        const end = () => { pintando = false; };
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+        canvas.addEventListener('touchstart', start, { passive: false });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        canvas.addEventListener('touchend', end);
+      }
+    }
+
+    function seleccionarColor(hex, nom, btn) {
+      colorAct = hex;
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      const lbl = document.getElementById('nombreColor');
+      lbl.textContent = nom;
+      lbl.style.color = hex === '#ffffff' ? '#475569' : hex;
+      hablar('Color ' + nom.toLowerCase());
+    }
+
+    function elegirFondo(tipo, btn) {
+      fondoAct = tipo;
+      document.querySelectorAll('#subArte .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      dibujarPlantilla();
+      const nombres = {
+        lluvioso: 'Día lluvioso',
+        soleado: 'Día soleado',
+        mar: 'El mar',
+        lago: 'Lago con montañas',
+        arbol: 'Árbol con flores y nubes'
+      };
+      hablar('Paisaje: ' + nombres[tipo]);
+    }
+
+    function limpiarLienzo() {
+      dibujarPlantilla();
+      document.getElementById('msgArte').className = 'msg';
+    }
+
+    function dibujarNube(ctx, cx, cy, esc) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18 * esc, 0, Math.PI * 2);
+      ctx.arc(cx + 20 * esc, cy - 6 * esc, 22 * esc, 0, Math.PI * 2);
+      ctx.arc(cx + 42 * esc, cy, 18 * esc, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function dibujarFlor(ctx, fx, fy) {
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy + 26); ctx.stroke();
+      for (let a = 0; a < 5; a++) {
+        const ang = (a * Math.PI * 2) / 5;
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(ang) * 8, fy + Math.sin(ang) * 8, 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function dibujarPlantilla() {
+      const canvas = document.getElementById('lienzo');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+
+      if (fondoAct === 'lluvioso') {
+        dibujarNube(ctx, w * 0.22, 55, 1.1);
+        dibujarNube(ctx, w * 0.62, 50, 1.2);
+        for (let i = 0; i < 14; i++) {
+          const gx = (w * 0.15) + (i * w * 0.055);
+          const gy = 95 + (i % 3) * 32;
+          ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 5, gy + 14); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(w * 0.5, 210, 48, Math.PI, 0); ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w * 0.5, 210); ctx.lineTo(w * 0.5, 265);
+        ctx.arc(w * 0.48, 265, 8, 0, Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(w * 0.5, 292, 95, 14, 0, 0, Math.PI * 2); ctx.stroke();
+
+      } else if (fondoAct === 'soleado') {
+        const sx = w * 0.8, sy = 60;
+        ctx.beginPath(); ctx.arc(sx, sy, 28, 0, Math.PI * 2); ctx.stroke();
+        for (let r = 0; r < 10; r++) {
+          const ang = (r * Math.PI * 2) / 10;
+          ctx.beginPath();
+          ctx.moveTo(sx + Math.cos(ang) * 34, sy + Math.sin(ang) * 34);
+          ctx.lineTo(sx + Math.cos(ang) * 46, sy + Math.sin(ang) * 46);
+          ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(0, 240); ctx.quadraticCurveTo(w * 0.4, 195, w, 245); ctx.stroke();
+        ctx.strokeRect(w * 0.25, 180, 90, 65);
+        ctx.beginPath(); ctx.moveTo(w * 0.23, 180); ctx.lineTo(w * 0.25 + 45, 140); ctx.lineTo(w * 0.25 + 98, 180); ctx.closePath(); ctx.stroke();
+        ctx.strokeRect(w * 0.25 + 34, 212, 22, 33);
+
+      } else if (fondoAct === 'mar') {
+        ctx.beginPath(); ctx.arc(w * 0.18, 52, 24, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(w * 0.42, 180); ctx.lineTo(w * 0.68, 180); ctx.lineTo(w * 0.63, 205); ctx.lineTo(w * 0.47, 205); ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w * 0.55, 180); ctx.lineTo(w * 0.55, 115); ctx.lineTo(w * 0.67, 170); ctx.lineTo(w * 0.55, 170); ctx.stroke();
+        for (let row = 0; row < 3; row++) {
+          const oy = 210 + row * 32;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 40) {
+            ctx.quadraticCurveTo(x + 10, oy - 10, x + 20, oy);
+            ctx.quadraticCurveTo(x + 30, oy + 10, x + 40, oy);
+          }
+          ctx.stroke();
+        }
+
+      } else if (fondoAct === 'lago') {
+        dibujarNube(ctx, w * 0.2, 48, 0.9);
+        ctx.beginPath();
+        ctx.moveTo(0, 195); ctx.lineTo(w * 0.26, 80); ctx.lineTo(w * 0.52, 195);
+        ctx.moveTo(w * 0.38, 195); ctx.lineTo(w * 0.68, 68); ctx.lineTo(w, 195);
+        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 195); ctx.lineTo(w, 195); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w * 0.2, 230); ctx.lineTo(w * 0.45, 230);
+        ctx.moveTo(w * 0.5, 260); ctx.lineTo(w * 0.8, 260);
+        ctx.moveTo(w * 0.15, 285); ctx.lineTo(w * 0.4, 285); ctx.stroke();
+
+      } else if (fondoAct === 'arbol') {
+        dibujarNube(ctx, w * 0.16, 48, 0.95);
+        dibujarNube(ctx, w * 0.72, 45, 1.0);
+        ctx.beginPath(); ctx.moveTo(0, 255); ctx.lineTo(w, 255); ctx.stroke();
+        ctx.strokeRect(w * 0.46, 165, 34, 90);
+        ctx.beginPath();
+        ctx.arc(w * 0.48, 135, 45, 0, Math.PI * 2);
+        ctx.arc(w * 0.42, 150, 34, 0, Math.PI * 2);
+        ctx.arc(w * 0.55, 150, 34, 0, Math.PI * 2);
+        ctx.stroke();
+        dibujarFlor(ctx, w * 0.18, 229);
+        dibujarFlor(ctx, w * 0.30, 229);
+        dibujarFlor(ctx, w * 0.68, 229);
+        dibujarFlor(ctx, w * 0.82, 229);
+      }
+    }
+
+    function terminarObra() {
+      pts += 15;
+      localStorage.setItem('progreso_talleres_' + est, pts);
+      document.getElementById('pts').textContent = pts;
+      const box = document.getElementById('msgArte');
+      box.className = 'msg ok';
+      document.getElementById('txtArte').textContent = '🎨 ¡Hermosa obra de arte! Ganaste +15 puntos por pintar tu paisaje con los deditos.';
+      hablar('¡Qué lindo paisaje pintaste! Ganaste quince puntos de artista.');
+    }
+
+    cargar();
+  </script>
+</body>
+</html>
+

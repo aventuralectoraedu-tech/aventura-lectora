@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación Inicial 1 · Aventura Lectora</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+  body { background:#f8fafc; color:#1e293b; padding:16px; max-width:850px; margin:0 auto; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#6366f1; color:#fff; padding:14px; border-radius:14px; margin-bottom:14px; }
+  .btn { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; font-size:0.95rem; }
+  .btn-w { background:#fff; color:#4338ca; }
+  .btn-d { background:#065f46; color:#fff; }
+  .btn-o { background:#e2e8f0; color:#1e293b; }
+  .sheet { background:#fff; border:2px solid #6366f1; border-radius:14px; padding:20px; }
+  .ind { background:#eef2ff; border-left:4px solid #6366f1; padding:10px; border-radius:8px; margin:10px 0 14px; font-size:0.92rem; }
+  .sec-title { background:#e0e7ff; color:#3730a3; padding:6px 10px; border-radius:8px; font-weight:800; margin:14px 0 10px; font-size:0.96rem; }
+  .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; text-align:center; }
+  .card-item { border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 6px; }
+  .ico { font-size:2.5rem; display:block; margin-bottom:6px; }
+  .bubbles { display:flex; justify-content:center; gap:5px; margin-top:6px; }
+  .bub { border:1.5px solid #64748b; border-radius:999px; padding:2px 8px; font-weight:800; font-size:0.88rem; }
+  .bub.ans { background:#10b981; color:#fff; border-color:#059669; }
+  .match-row { display:flex; justify-content:space-between; align-items:center; padding:8px 24px; border-bottom:1px dashed #e2e8f0; }
+  .match-row:last-child { border-bottom:none; }
+  @media print {
+    .toolbar { display:none !important; }
+    body { background:#fff; padding:0; }
+    .sheet { border:none; padding:6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div>
+    <h1 style="font-size:1.2rem;">🚀 Evaluación Inicial 1: M, S, L, N, P, T, F</h1>
+    <small>Vista previa e impresión (Encerrar, Completar y Unir con dibujos)</small>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-w" onclick="printMode(false)">🖨️ Imprimir en Blanco</button>
+    <button type="button" class="btn btn-d" onclick="printMode(true)">🔑 Clave Docente</button>
+    <button type="button" class="btn btn-o" onclick="location.href='index.html'">🏠 Menú</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetBox"></div>
+
+<script>
+const ACT1_ITEMS = [
+  { ico:'🍎', name:'manzana', opts:['ma','me','mi'], ans:'ma' },
+  { ico:'☀️', name:'sol', opts:['sa','so','su'], ans:'so' },
+  { ico:'🌙', name:'luna', opts:['la','le','lu'], ans:'lu' },
+  { ico:'👶', name:'nene', opts:['na','ne','ni'], ans:'ne' },
+  { ico:'🦆', name:'pato', opts:['pa','pe','po'], ans:'pa' }
+];
+
+const ACT2_ITEMS = [
+  { ico:'👩', rest:'má', ans:'ma' },
+  { ico:'🍲', rest:'pa', ans:'so' },
+  { ico:'✋', rest:'no', ans:'ma' },
+  { ico:'🍅', rest:'mate', ans:'to' },
+  { ico:'📸', rest:'to', ans:'fo' }
+];
+
+const MATCH_ITEMS = [
+  { ico:'🪑', word:'mesa', ans:'mesa' },
+  { ico:'🔋', word:'pila', ans:'pila' },
+  { ico:'💇', word:'pelo', ans:'pelo' },
+  { ico:'📸', word:'foto', ans:'foto' }
+];
+
+function renderSheet(isKey) {
+  const st = localStorage.getItem('av_current_student') || '___________________________';
+  document.getElementById('sheetBox').innerHTML = `
+    <h2 style="text-align:center;color:#4338ca;">EVALUACIÓN · INICIAL 1 (M, S, L, N, P, T, F)${isKey ? ' · CLAVE DOCENTE' : ''}</h2>
+    <p style="margin-top:8px;font-size:0.95rem;">
+      <b>Nombre:</b> ${isKey ? 'CLAVE DE RESPUESTAS · DOCENTE' : st} &nbsp;&nbsp; <b>Fecha:</b> ____/____/2026
+    </p>
+    <div class="ind">
+      <b>INDICACIONES GENERALES:</b> Observa cada dibujo con atención, pronuncia su nombre en voz alta y resuelve las tres actividades siguiendo el ejemplo de tu docente.
+    </div>
+
+    <div class="sec-title">I. Observa cada dibujo y encierra en un círculo ⭕ la sílaba con la que inicia:</div>
+    <div class="grid-5">
+      ${ACT1_ITEMS.map(it => `
+        <div class="card-item">
+          <span class="ico">${it.ico}</span>
+          <div class="bubbles">
+            ${it.opts.map(o => `<span class="bub ${isKey && o === it.ans ? 'ans' : ''}">${o}</span>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="sec-title">II. Escribe sobre la línea la sílaba que falta para completar el nombre del dibujo:</div>
+    <div class="grid-5">
+      ${ACT2_ITEMS.map(it => `
+        <div class="card-item">
+          <span class="ico">${it.ico}</span>
+          <div style="font-size:1.15rem;font-weight:800;margin-top:4px;">
+            <span style="border-bottom:2px solid #1e293b;padding:0 6px;color:${isKey ? '#059669' : '#000'};">${isKey ? it.ans : '&nbsp;&nbsp;&nbsp;'}</span>${it.rest}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="sec-title">III. Une con una línea de color cada dibujo con la palabra que le corresponde:</div>
+    <div style="border:1.5px solid #cbd5e1;border-radius:12px;padding:8px;">
+      ${MATCH_ITEMS.map(m => `
+        <div class="match-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:2rem;">${m.ico}</span>
+            <span>●</span>
+          </div>
+          <div style="font-size:0.88rem;color:#059669;font-weight:700;">
+            ${isKey ? `───────▶ [ ${m.ans} ]` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span>●</span>
+            <span style="font-weight:800;font-size:1.05rem;">${m.word}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function printMode(isKey) {
+  renderSheet(isKey);
+  window.print();
+  if (isKey) {
+    setTimeout(() => renderSheet(false), 300);
+  }
+}
+
+renderSheet(false);
+</script>
+</body>
+</html>

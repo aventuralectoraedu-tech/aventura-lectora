@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zona de Juegos: Vocales - Aventura Lectora</title>
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --primary: #0284c7;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --text: #0f172a;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    /* Barra superior */
+    .topbar {
+      background: linear-gradient(135deg, #0369a1, #0ea5e9);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    }
+    .topbar h1 { margin: 0; font-size: 1.15rem; }
+    .badge-user {
+      background: rgba(255,255,255,0.2);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-home { background: rgba(255,255,255,0.22); color: #fff; }
+    .btn-voice { background: #fef08a; color: #854d0e; }
+
+    .container { max-width: 960px; margin: 16px auto; padding: 0 14px 40px; }
+
+    /* Selector de los 3 Minijuegos */
+    .game-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .g-tab {
+      background: #fff;
+      border: 2.5px solid #bae6fd;
+      border-radius: 14px;
+      padding: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #0369a1;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .g-tab.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #0284c7;
+    }
+
+    .game-board {
+      display: none;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.1);
+      border: 2px solid #e0f2fe;
+    }
+    .game-board.active { display: block; }
+
+    .mission-bar {
+      background: #fef9c3;
+      border: 2px dashed #eab308;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .mission-text { font-size: 1.1rem; font-weight: 800; color: #713f12; }
+    .score-pill {
+      background: #16a34a;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    /* ================= JUEGO 1: TIRO AL BLANCO DE VOCALES ================= */
+    .target-stimulus {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      border: 2px solid #cbd5e1;
+    }
+    .big-emoji { font-size: 4.2rem; line-height: 1; }
+    .word-hint { font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; color: #1e293b; }
+
+    .shooting-arena {
+      position: relative;
+      height: 310px;
+      background: radial-gradient(circle at center, #e0f2fe 0%, #bae6fd 100%);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 3px solid #38bdf8;
+    }
+    .bubble-target {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #38bdf8);
+      border: 3px solid #0284c7;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #0f172a;
+      cursor: crosshair;
+      transition: transform 0.15s;
+    }
+    .bubble-target:active { transform: scale(1.25); }
+    .bubble-hit {
+      background: #22c55e !important;
+      color: #fff !important;
+      border-color: #15803d !important;
+      transform: scale(0);
+      transition: transform 0.25s ease-out;
+    }
+    .bubble-wrong {
+      background: #ef4444 !important;
+      color: #fff !important;
+      animation: shake 0.3s;
+    }
+
+    /* ================= JUEGO 2: ATRAPA-VOCALES POR COLOR ================= */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .color-chip {
+      height: 82px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    .color-chip:active { transform: translateY(3px); }
+    .chip-done { opacity: 0.22; pointer-events: none; transform: scale(0.9); }
+
+    /* ================= JUEGO 3: ROMPECABEZAS DE LA VOCAL ================= */
+    .vowel-selector {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .v-pill {
+      width: 48px; height: 48px; border-radius: 12px;
+      border: 2px solid #0284c7; background: #fff;
+      font-size: 1.4rem; font-weight: 900; color: #0284c7; cursor: pointer;
+    }
+    .v-pill.active { background: #0284c7; color: #fff; }
+
+    .puzzle-workspace {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      padding: 12px;
+    }
+    .puzzle-board {
+      display: grid;
+      grid-template-columns: repeat(2, 115px);
+      grid-template-rows: repeat(2, 115px);
+      gap: 4px;
+      background: #cbd5e1;
+      padding: 6px;
+      border-radius: 14px;
+      border: 3px dashed #64748b;
+    }
+    .drop-slot {
+      width: 115px;
+      height: 115px;
+      background: #f8fafc;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 700;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .puzzle-pieces {
+      display: grid;
+      grid-template-columns: repeat(2, 115px);
+      gap: 10px;
+    }
+    .piece-tile {
+      width: 115px;
+      height: 115px;
+      border-radius: 10px;
+      border: 3px solid #0284c7;
+      background: #fff;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+      transition: transform 0.15s;
+    }
+    .piece-tile.selected { border-color: #f59e0b; transform: scale(1.06); box-shadow: 0 0 0 4px #fef08a; }
+    .piece-tile.used { opacity: 0.25; pointer-events: none; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>🎯 Zona de Juegos: Vocales</h1>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span class="badge-user" id="lblEstudiante">👦 Estudiante</span>
+      <button class="btn btn-voice" onclick="repetirInstruccion()">🔊 Escuchar Voz</button>
+      <a href="index.html" class="btn btn-home">🏠 Inicio</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="game-tabs">
+      <button class="g-tab active" onclick="cambiarJuego('tiro', this)">🎯 1. Tiro al Blanco de Vocales</button>
+      <button class="g-tab" onclick="cambiarJuego('color', this)">🎨 2. Atrapa-Vocales por Color</button>
+      <button class="g-tab" onclick="cambiarJuego('puzzle', this)">🧩 3. Rompecabezas de la Vocal</button>
+    </div>
+
+    <!-- ==================== JUEGO 1: TIRO AL BLANCO ==================== -->
+    <section id="game-tiro" class="game-board active">
+      <div class="mission-bar">
+        <div class="mission-text" id="tiroInstruccion">Toca todas las burbujas de la vocal inicial</div>
+        <div class="score-pill">⭐ Puntos: <span id="puntosTiro">0</span></div>
+      </div>
+
+      <div class="target-stimulus">
+        <div class="big-emoji" id="tiroEmoji">🐘</div>
+        <div>
+          <div style="font-size:0.85rem; color:#64748b; font-weight:700;">¿Con qué vocal empieza?</div>
+          <div class="word-hint" id="tiroPalabra">_ L E F A N T E</div>
+        </div>
+        <button class="btn btn-voice" onclick="hablarPalabraTiro()">🔊 Oír palabra</button>
+      </div>
+
+      <div class="shooting-arena" id="arenaTiro"></div>
+    </section>
+
+    <!-- ==================== JUEGO 2: ATRAPA-VOCALES POR COLOR ==================== -->
+    <section id="game-color" class="game-board">
+      <div class="mission-bar">
+        <div class="mission-text" id="colorInstruccion">Atrapa todas las vocales...</div>
+        <div class="score-pill">⭐ Puntos: <span id="puntosColor">0</span></div>
+      </div>
+      <div class="color-grid" id="gridColor"></div>
+    </section>
+
+    <!-- ==================== JUEGO 3: ROMPECABEZAS DE LA VOCAL ==================== -->
+    <section id="game-puzzle" class="game-board">
+      <div class="mission-bar">
+        <div class="mission-text" id="puzzleInstruccion">Toca una pieza y luego toca su lugar en el tablero para armar la vocal</div>
+        <div class="score-pill">🧩 Armadas: <span id="puntosPuzzle">0</span></div>
+      </div>
+
+      <div class="vowel-selector">
+        <button class="v-pill active" onclick="iniciarPuzzle('A', this)">A</button>
+        <button class="v-pill" onclick="iniciarPuzzle('E', this)">E</button>
+        <button class="v-pill" onclick="iniciarPuzzle('I', this)">I</button>
+        <button class="v-pill" onclick="iniciarPuzzle('O', this)">O</button>
+        <button class="v-pill" onclick="iniciarPuzzle('U', this)">U</button>
+      </div>
+
+      <div class="puzzle-workspace">
+        <div>
+          <div style="text-align:center; font-weight:800; margin-bottom:6px; color:#475569;">Tablero</div>
+          <div class="puzzle-board" id="puzzleBoard"></div>
+        </div>
+        <div>
+          <div style="text-align:center; font-weight:800; margin-bottom:6px; color:#475569;">Piezas</div>
+          <div class="puzzle-pieces" id="puzzlePieces"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Mostrar estudiante activo
+    const estActivo = localStorage.getItem('estudianteActivo') || localStorage.getItem('alumnoActivo') || 'Explorador';
+    document.getElementById('lblEstudiante').textContent = '👦 ' + estActivo;
+
+    let ultimaVoz = '';
+    function hablar(texto) {
+      ultimaVoz = texto;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'es-ES';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }
+
+    function repetirInstruccion() {
+      if (ultimaVoz) hablar(ultimaVoz);
+    }
+
+    function registrarLogro(puntos) {
+      const key = 'progreso_vocales_' + estActivo;
+      const actual = parseInt(localStorage.getItem(key) || '0', 10);
+      localStorage.setItem(key, actual + puntos);
+    }
+
+    let juegoActual = 'tiro';
+    function cambiarJuego(id, btn) {
+      juegoActual = id;
+      document.querySelectorAll('.g-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.game-board').forEach(g => g.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('game-' + id).classList.add('active');
+
+      if (id === 'tiro') rondaTiro();
+      if (id === 'color') rondaColor();
+      if (id === 'puzzle') iniciarPuzzle(vocalPuzzleActual);
+    }
+
+    // ==================== LÓGICA JUEGO 1: TIRO AL BLANCO ====================
+    const BANCO_TIRO = [
+      { vocal: 'A', palabra: 'AVIÓN', pista: '_ V I Ó N', emoji: '✈️' },
+      { vocal: 'A', palabra: 'ABEJA', pista: '_ B E J A', emoji: '🐝' },
+      { vocal: 'A', palabra: 'ÁRBOL', pista: '_ R B O L', emoji: '🌳' },
+      { vocal: 'E', palabra: 'ELEFANTE', pista: '_ L E F A N T E', emoji: '🐘' },
+      { vocal: 'E', palabra: 'ESTRELLA', pista: '_ S T R E L L A', emoji: '⭐' },
+      { vocal: 'I', palabra: 'ISLA', pista: '_ S L A', emoji: '🏝️' },
+      { vocal: 'I', palabra: 'IGUANA', pista: '_ G U A N A', emoji: '🦎' },
+      { vocal: 'O', palabra: 'OSO', pista: '_ S O', emoji: '🐻' },
+      { vocal: 'O', palabra: 'OVEJA', pista: '_ V E J A', emoji: '🐑' },
+      { vocal: 'U', palabra: 'UVA', pista: '_ V A', emoji: '🍇' },
+      { vocal: 'U', palabra: 'UNICORNIO', pista: '_ N I C O R N I O', emoji: '🦄' }
+    ];
+
+    let retoTiro = null;
+    let restantesTiro = 0;
+    let puntosTiro = 0;
+    let animInterval = null;
+
+    function hablarPalabraTiro() {
+      if (!retoTiro) return;
+      hablar(`${retoTiro.palabra}. ¿Con qué vocal empieza ${retoTiro.palabra}? Dispara a todas las letras ${retoTiro.vocal}.`);
+    }
+
+    function rondaTiro() {
+      clearInterval(animInterval);
+      retoTiro = BANCO_TIRO[Math.floor(Math.random() * BANCO_TIRO.length)];
+      document.getElementById('tiroEmoji').textContent = retoTiro.emoji;
+      document.getElementById('tiroPalabra').textContent = retoTiro.pista;
+      document.getElementById('tiroInstruccion').textContent = `Dispara a todas las vocales "${retoTiro.vocal}" de ${retoTiro.palabra}`;
+      hablarPalabraTiro();
+
+      const arena = document.getElementById('arenaTiro');
+      arena.innerHTML = '';
+      const vocales = ['A', 'E', 'I', 'O', 'U'];
+      const distractores = vocales.filter(v => v !== retoTiro.vocal);
+
+      // 4 objetivos correctos + 6 distractores
+      let items = [retoTiro.vocal, retoTiro.vocal, retoTiro.vocal, retoTiro.vocal];
+      for (let i = 0; i < 6; i++) {
+        items.push(distractores[i % distractores.length]);
+      }
+      items.sort(() => Math.random() - 0.5);
+      restantesTiro = 4;
+
+      const burbujas = items.map((letra, idx) => {
+        const el = document.createElement('div');
+        el.className = 'bubble-target';
+        el.textContent = letra;
+        const x = 15 + (idx % 5) * 18 + Math.random() * 5;
+        const y = 12 + Math.floor(idx / 5) * 45 + Math.random() * 10;
+        el.style.left = x + '%';
+        el.style.top = y + '%';
+        el.dataset.vx = (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.35);
+        el.dataset.vy = (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.35);
+
+        el.onclick = () => {
+          if (el.classList.contains('bubble-hit')) return;
+          if (letra === retoTiro.vocal) {
+            el.classList.add('bubble-hit');
+            puntosTiro += 10;
+            restantesTiro--;
+            document.getElementById('puntosTiro').textContent = puntosTiro;
+            registrarLogro(10);
+            hablar('¡Muy bien! ' + letra);
+            if (restantesTiro === 0) {
+              document.getElementById('tiroPalabra').textContent = retoTiro.palabra;
+              hablar(`¡Excelente! ${retoTiro.palabra} empieza con ${retoTiro.vocal}.`);
+              setTimeout(rondaTiro, 1800);
+            }
+          } else {
+            el.classList.add('bubble-wrong');
+            hablar(`Esa es la ${letra}. Busca la ${retoTiro.vocal}.`);
+            setTimeout(() => el.classList.remove('bubble-wrong'), 350);
+          }
+        };
+        arena.appendChild(el);
+        return el;
+      });
+
+      // Movimiento suave de burbujas
+      animInterval = setInterval(() => {
+        burbujas.forEach(b => {
+          if (b.classList.contains('bubble-hit')) return;
+          let lx = parseFloat(b.style.left);
+          let ty = parseFloat(b.style.top);
+          let vx = parseFloat(b.dataset.vx);
+          let vy = parseFloat(b.dataset.vy);
+          lx += vx; ty += vy;
+          if (lx < 2 || lx > 84) b.dataset.vx = -vx;
+          if (ty < 4 || ty > 74) b.dataset.vy = -vy;
+          b.style.left = Math.max(2, Math.min(84, lx)) + '%';
+          b.style.top = Math.max(4, Math.min(74, ty)) + '%';
+        });
+      }, 45);
+    }
+
+    // ==================== LÓGICA JUEGO 2: ATRAPA POR COLOR ====================
+    const COLORES_JUEGO = [
+      { nombre: 'ROJAS', hex: '#ef4444' },
+      { nombre: 'AZULES', hex: '#2563eb' },
+      { nombre: 'VERDES', hex: '#16a34a' },
+      { nombre: 'MORADAS', hex: '#9333ea' }
+    ];
+    let puntosColor = 0;
+    let restantesColor = 0;
+
+    function rondaColor() {
+      const vocales = ['A', 'E', 'I', 'O', 'U'];
+      const vocalObj = vocales[Math.floor(Math.random() * vocales.length)];
+      const colorObj = COLORES_JUEGO[Math.floor(Math.random() * COLORES_JUEGO.length)];
+
+      const textoMision = `Atrapa todas las vocales "${vocalObj}" de color ${colorObj.nombre}`;
+      document.getElementById('colorInstruccion').textContent = textoMision;
+      hablar(textoMision);
+
+      // Crear 12 fichas (4 exactas + 8 distractores de vocal o color)
+      let fichas = [];
+      for (let i = 0; i < 4; i++) {
+        fichas.push({ v: vocalObj, c: colorObj, ok: true });
+      }
+      while (fichas.length < 12) {
+        const rv = vocales[Math.floor(Math.random() * vocales.length)];
+        const rc = COLORES_JUEGO[Math.floor(Math.random() * COLORES_JUEGO.length)];
+        if (rv === vocalObj && rc.nombre === colorObj.nombre) continue;
+        fichas.push({ v: rv, c: rc, ok: false });
+      }
+      fichas.sort(() => Math.random() - 0.5);
+      restantesColor = 4;
+
+      const grid = document.getElementById('gridColor');
+      grid.innerHTML = '';
+      fichas.forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'color-chip';
+        div.style.background = f.c.hex;
+        div.textContent = f.v;
+        div.onclick = () => {
+          if (f.ok) {
+            div.classList.add('chip-done');
+            puntosColor += 10;
+            restantesColor--;
+            document.getElementById('puntosColor').textContent = puntosColor;
+            registrarLogro(10);
+            if (restantesColor === 0) {
+              hablar('¡Lo lograste! Atrapaste todas.');
+              setTimeout(rondaColor, 1400);
+            }
+          } else {
+            hablar(`Esa es ${f.v} de otro color. Busca ${vocalObj} ${colorObj.nombre}.`);
+          }
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    // ==================== LÓGICA JUEGO 3: ROMPECABEZAS DE LA VOCAL ====================
+    let vocalPuzzleActual = 'A';
+    let piezaSeleccionada = null;
+    let piezasColocadas = 0;
+    let puzzlesCompletados = 0;
+
+    function generarSVGParte(vocal, cuadrante) {
+      // cuadrante 0: sup-izq, 1: sup-der, 2: inf-izq, 3: inf-der
+      const vx = cuadrante % 2 === 0 ? 0 : 115;
+      const vy = cuadrante < 2 ? 0 : 115;
+      return `<svg width="115" height="115" viewBox="${vx} ${vy} 115 115">
+        <rect x="0" y="0" width="230" height="230" fill="#e0f2fe"/>
+        <circle cx="115" cy="115" r="95" fill="#fef08a" stroke="#f59e0b" stroke-width="6"/>
+        <text x="115" y="168" text-anchor="middle" font-size="155" font-weight="900" font-family="Arial, sans-serif" fill="#0369a1">${vocal}</text>
+      </svg>`;
+    }
+
+    function iniciarPuzzle(vocal, btn) {
+      vocalPuzzleActual = vocal;
+      piezaSeleccionada = null;
+      piezasColocadas = 0;
+
+      if (btn) {
+        document.querySelectorAll('.v-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+
+      hablar(`Arma el rompecabezas de la vocal ${vocal}. Toca una pieza y luego toca su cuadro en el tablero.`);
+
+      const board = document.getElementById('puzzleBoard');
+      const pieces = document.getElementById('puzzlePieces');
+      board.innerHTML = '';
+      pieces.innerHTML = '';
+
+      // 4 espacios en el tablero
+      for (let slot = 0; slot < 4; slot++) {
+        const cell = document.createElement('div');
+        cell.className = 'drop-slot';
+        cell.textContent = `Parte ${slot + 1}`;
+        cell.onclick = () => {
+          if (piezaSeleccionada === null || cell.dataset.filled === '1') return;
+          if (piezaSeleccionada.idx === slot) {
+            cell.innerHTML = generarSVGParte(vocal, slot);
+            cell.dataset.filled = '1';
+            piezaSeleccionada.el.classList.add('used');
+            piezaSeleccionada.el.classList.remove('selected');
+            piezaSeleccionada = null;
+            piezasColocadas++;
+            hablar('¡Encajó perfecto!');
+            if (piezasColocadas === 4) {
+              puzzlesCompletados++;
+              document.getElementById('puntosPuzzle').textContent = puzzlesCompletados;
+              registrarLogro(20);
+              hablar(`¡Fantástico! Completaste la vocal ${vocal}.`);
+            }
+          } else {
+            hablar('Intenta en otro cuadro del tablero.');
+          }
+        };
+        board.appendChild(cell);
+      }
+
+      // 4 piezas desordenadas
+      const orden = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+      orden.forEach(idx => {
+        const tile = document.createElement('div');
+        tile.className = 'piece-tile';
+        tile.innerHTML = generarSVGParte(vocal, idx);
+        tile.onclick = () => {
+          document.querySelectorAll('.piece-tile').forEach(t => t.classList.remove('selected'));
+          tile.classList.add('selected');
+          piezaSeleccionada = { idx, el: tile };
+        };
+        pieces.appendChild(tile);
+      });
+    }
+
+    // Iniciar primer juego al cargar
+    rondaTiro();
+  </script>
+</body>
+</html>

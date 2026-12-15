@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inicial 2 · Aventura Lectora</title>
+<style>
+  :root { --p:#0284c7; --s:#10b981; --a:#f59e0b; --d:#ef4444; --bg:#f8fafc; --c:#ffffff; --t:#1e293b; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+  body { background:var(--bg); color:var(--t); padding:14px; max-width:850px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--p); color:#fff; padding:14px; border-radius:14px; margin-bottom:14px; }
+  h1 { font-size:1.25rem; }
+  .btn { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; font-size:0.95rem; transition:0.15s; }
+  .btn:active { transform:scale(0.97); }
+  .btn-p { background:var(--p); color:#fff; }
+  .btn-s { background:var(--s); color:#fff; }
+  .btn-a { background:var(--a); color:#fff; }
+  .btn-o { background:#e2e8f0; color:var(--t); }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px; }
+  .tab { padding:8px 14px; border-radius:10px; background:#e2e8f0; font-weight:700; cursor:pointer; white-space:nowrap; border:2px solid transparent; }
+  .tab.active { background:var(--p); color:#fff; }
+  .tab.done { border-color:var(--s); background:#d1fae5; color:#065f46; }
+  .card { background:var(--c); border-radius:16px; padding:18px; box-shadow:0 4px 12px rgba(0,0,0,0.06); margin-bottom:14px; }
+  .syl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(70px,1fr)); gap:8px; margin:12px 0; }
+  .syl-btn { background:#e0f2fe; color:var(--p); border:2px solid #bae6fd; border-radius:12px; padding:12px; font-size:1.25rem; font-weight:800; cursor:pointer; }
+  .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:12px; }
+  .opt-btn { background:#f1f5f9; border:2px solid #cbd5e1; border-radius:12px; padding:12px; font-size:1.1rem; font-weight:700; cursor:pointer; }
+  .fb { margin-top:12px; padding:12px; border-radius:10px; font-weight:700; text-align:center; display:none; }
+  .fb.ok { display:block; background:#d1fae5; color:#065f46; }
+  .fb.err { display:block; background:#fee2e2; color:#991b1b; }
+  .doc-bar { display:none; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1; }
+  @media print {
+    body * { visibility:hidden; }
+    #printArea, #printArea * { visibility:visible; }
+    #printArea { position:absolute; left:0; top:0; width:100%; padding:20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🌟 Inicial 2: B, V, D, R, K, Q, C</h1>
+    <small id="studentLabel">Estudiante: Invitado</small>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-a" onclick="openEvalModal()">🖨️ Evaluación</button>
+    <button type="button" class="btn btn-o" onclick="location.href='index.html'">🏠 Menú</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabsBar"></div>
+<div class="card" id="stageCard"></div>
+<div id="printArea" style="display:none;"></div>
+
+<script>
+const STAGE_ID = 'inicial2';
+const LETTERS = [
+  {
+    id:'B', title:'Letra B', syls:['ba','be','bi','bo','bu'],
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'bo', opts:['ba','bo','bu'] },
+      { type:'word', prompt:'Completa la palabra: ___ta', target:'bo', opts:['be','bi','bo'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'bebé', opts:['bebé','bobo','bata'] }
+    ]
+  },
+  {
+    id:'V', title:'Letra V', syls:['va','ve','vi','vo','vu'],
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'va', opts:['va','ve','vi'] },
+      { type:'word', prompt:'Completa la palabra: ___so', target:'va', opts:['va','vo','vu'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'vaca', opts:['vaca','vela','vino'] }
+    ]
+  },
+  {
+    id:'D', title:'Letra D', syls:['da','de','di','do','du'],
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'de', opts:['da','de','do'] },
+      { type:'word', prompt:'Completa la palabra: ___do', target:'de', opts:['de','di','du'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'dado', opts:['dado','dedo','duda'] }
+    ]
+  },
+  {
+    id:'R', title:'Letra R', syls:['ra','re','ri','ro','ru'],
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ro', opts:['ra','ri','ro'] },
+      { type:'word', prompt:'Completa la palabra: ___sa', target:'ro', opts:['re','ro','ru'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'ratón', opts:['ratón','rama','risa'] }
+    ]
+  },
+  {
+    id:'K', title:'Letra K', syls:['ka','ke','ki','ko','ku'],
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ki', opts:['ka','ki','ko'] },
+      { type:'word', prompt:'Completa la palabra: ___lo', target:'ki', opts:['ke','ki','ku'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'koala', opts:['koala','karate','kiosco'] }
+    ]
+  },
+  {
+    id:'Q', title:'Letra Q', syls:['que','qui'],
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'que', opts:['que','qui'] },
+      { type:'word', prompt:'Completa la palabra: ___so', target:'que', opts:['que','qui'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'paquete', opts:['paquete','mosquito','raqueta'] }
+    ]
+  },
+  {
+    id:'C', title:'Letra C', syls:['ca','co','cu','ce','ci'],
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ca', opts:['ca','co','cu'] },
+      { type:'word', prompt:'Completa la palabra: ___sa', target:'ca', opts:['ca','ce','ci'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'dulce', opts:['dulce','casa','cuna'] }
+    ]
+  }
+];
+
+let curIdx = 0;
+let actStep = 0;
+let progress = JSON.parse(localStorage.getItem('av_progress_v1') || '{}');
+if (!progress[STAGE_ID] || typeof progress[STAGE_ID] !== 'object') {
+  progress[STAGE_ID] = {};
+}
+
+function saveProgress() {
+  localStorage.setItem('av_progress_v1', JSON.stringify(progress));
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function speak(txt) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  const voices = window.speechSynthesis.getVoices();
+  const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+  if (esVoice) u.voice = esVoice;
+  u.lang = esVoice ? esVoice.lang : 'es-ES';
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+function isStaff() {
+  try {
+    const s = JSON.parse(localStorage.getItem('av_staff_session') || 'null');
+    return s && (s.role === 'Docente' || s.role === 'Administrador');
+  } catch (e) {
+    return false;
+  }
+}
+
+function initHeader() {
+  const st = localStorage.getItem('av_current_student') || 'Estudiante 1';
+  document.getElementById('studentLabel').textContent = 'Estudiante: ' + st;
+}
+
+function renderTabs() {
+  const bar = document.getElementById('tabsBar');
+  bar.innerHTML = LETTERS.map((L, i) => {
+    const saved = progress[STAGE_ID][L.id] || 0;
+    const done = saved >= L.acts.length;
+    return `<div class="tab ${i === curIdx ? 'active' : ''} ${done ? 'done' : ''}" onclick="selectLetter(${i})">${done ? '✅ ' : ''}${L.id}</div>`;
+  }).join('');
+}
+
+function selectLetter(i) {
+  curIdx = i;
+  const L = LETTERS[curIdx];
+  const saved = progress[STAGE_ID][L.id] || 0;
+  actStep = saved >= L.acts.length ? 0 : saved;
+  renderTabs();
+  renderStage();
+}
+
+function renderStage() {
+  const L = LETTERS[curIdx];
+  const card = document.getElementById('stageCard');
+  const staff = isStaff();
+
+  if (actStep >= L.acts.length) {
+    progress[STAGE_ID][L.id] = L.acts.length;
+    saveProgress();
+    renderTabs();
+    card.innerHTML = `
+      <div style="text-align:center;padding:20px;">
+        <h2 style="color:var(--s);font-size:1.5rem;">🎉 ¡Lotería! Completaste la ${L.title}</h2>
+        <p style="margin:10px 0;">Has dominado las sílabas y palabras con <b>${L.id}</b>.</p>
+        ${curIdx < LETTERS.length - 1
+          ? `<button type="button" class="btn btn-p" onclick="selectLetter(${curIdx + 1})">➡️ Siguiente letra (${LETTERS[curIdx + 1].id})</button>`
+          : `<button type="button" class="btn btn-s" onclick="location.href='inicial3.html'">🚀 Pasar a Inicial 3</button>`}
+      </div>`;
+    speak('¡Lotería! ¡Excelente trabajo!');
+    return;
+  }
+
+  const act = L.acts[actStep];
+  card.innerHTML = `
+    <h2>${L.title} · Paso ${actStep + 1} de ${L.acts.length}</h2>
+    <p style="font-size:0.9rem;color:#64748b;margin-top:4px;">Toca cada sílaba para escucharla:</p>
+    <div class="syl-grid">
+      ${L.syls.map(s => `<button type="button" class="syl-btn" onclick="speak('${escapeAttr(s)}')">🔊 ${s}</button>`).join('')}
+    </div>
+    <hr style="margin:14px 0;border:none;border-top:1px solid #e2e8f0;">
+    <h3 style="margin-bottom:8px;">${act.prompt}</h3>
+    <button type="button" class="btn btn-a" onclick="speak('${escapeAttr(act.target)}')">🔊 Escuchar pista</button>
+    <div class="opts">
+      ${act.opts.map(o => `<button type="button" class="opt-btn" onclick="checkAns('${escapeAttr(o)}')">${o}</button>`).join('')}
+    </div>
+    <div id="fbBox" class="fb"></div>
+    <div class="doc-bar" style="display:${staff ? 'flex' : 'none'};">
+      <button type="button" class="btn btn-o" onclick="skipDocente()">⏭️ Siguiente (Docente)</button>
+    </div>
+  `;
+}
+
+function checkAns(val) {
+  const L = LETTERS[curIdx];
+  const act = L.acts[actStep];
+  const fb = document.getElementById('fbBox');
+  if (val === act.target) {
+    fb.className = 'fb ok';
+    fb.textContent = '✅ ¡Excelente! Respuesta correcta.';
+    speak('¡Excelente!');
+    const prev = progress[STAGE_ID][L.id] || 0;
+    if (actStep + 1 > prev) {
+      progress[STAGE_ID][L.id] = actStep + 1;
+      saveProgress();
+    }
+    setTimeout(() => { actStep++; renderStage(); }, 950);
+  } else {
+    fb.className = 'fb err';
+    fb.textContent = '❌ Inténtalo de nuevo.';
+    speak('Inténtalo de nuevo');
+  }
+}
+
+function skipDocente() {
+  const L = LETTERS[curIdx];
+  const prev = progress[STAGE_ID][L.id] || 0;
+  if (actStep + 1 > prev) {
+    progress[STAGE_ID][L.id] = Math.min(L.acts.length, actStep + 1);
+    saveProgress();
+  }
+  actStep++;
+  renderStage();
+}
+
+function openEvalModal() {
+  const mode = confirm('¿Deseas imprimir la evaluación RESUELTA por el estudiante?\n\nAceptar = Resuelta con sus avances\nCancelar = En blanco para imprimir');
+  const st = localStorage.getItem('av_current_student') || '_______________________';
+  const pa = document.getElementById('printArea');
+  pa.style.display = 'block';
+  pa.innerHTML = `
+    <h2>Evaluación · Aventura Lectora (Inicial 2: B, V, D, R, K, Q, C)</h2>
+    <p><b>Estudiante:</b> ${mode ? st : '_______________________'} &nbsp;&nbsp; <b>Fecha:</b> ____/____/2026</p>
+    <hr style="margin:10px 0;">
+    <ol style="line-height:2;padding-left:20px;">
+      ${LETTERS.map(L => {
+        const a = L.acts[2];
+        const done = (progress[STAGE_ID][L.id] || 0) >= L.acts.length;
+        return `<li><b>${L.title}:</b> ${a.prompt} (${a.opts.join(' / ')}) → Respuesta: <b>${mode && done ? a.target : '__________'}</b></li>`;
+      }).join('')}
+    </ol>
+  `;
+  const hidePrint = () => { pa.style.display = 'none'; };
+  window.onafterprint = hidePrint;
+  window.print();
+  setTimeout(hidePrint, 600);
+}
+
+initHeader();
+renderTabs();
+selectLetter(0/* === CONTROL DE ACCESO DEMO Y BLOQUEO DE DESCARGA/IMPRESIÓN === */
+(function() {
+  const VALID_CODES = ['DOC2026', 'ADMIN1234', 'DIEGOGO'];
+  const code = (localStorage.getItem('av_auth_code') || '').trim().toUpperCase();
+  const isAuth = VALID_CODES.includes(code);
+
+  if (!isAuth) {
+    // 1. Bloqueo de impresión / descarga de fichas
+    const originalPrint = window.print;
+    window.print = function() {
+      const input = prompt('🔐 Función exclusiva para docentes autorizados.\nIngresa tu código de acceso:');
+      if (input && VALID_CODES.includes(input.trim().toUpperCase())) {
+        localStorage.setItem('av_auth_code', input.trim().toUpperCase());
+        originalPrint.call(window);
+      } else {
+        alert('❌ Código incorrecto. En modo demostración no se permite imprimir ni descargar material.');
+      }
+    };
+
+    // 2. Forzar modo demostración (Estudiante 1) y bloquear alta de alumnos
+    document.addEventListener('DOMContentLoaded', () => {
+      const sel = document.getElementById('studentSelect');
+      if (sel) {
+        sel.innerHTML = '<option value="demo">Estudiante 1 (Demo)</option>';
+        sel.disabled = true;
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const txt = (btn.textContent || '').toLowerCase();
+      if (txt.includes('agregar') || txt.includes('nuevo') || txt.includes('registrar') || txt.includes('imprimir') || txt.includes('descargar') || txt.includes('pdf')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert('🔒 Modo Demostración (Estudiante 1): solicita tu código docente autorizado para registrar alumnos o descargar fichas.');
+      }
+    }, true);
+  }
+})();
+
+
+</script>
+</body>
+</html>

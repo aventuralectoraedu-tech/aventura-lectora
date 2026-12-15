@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matemáticas - Sumas, Restas y Piedras</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #f0fdf4; color: #1e293b; user-select: none; }
+    .top { background: #16a34a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .top h1 { margin: 0; font-size: 1rem; }
+    .btn { border: none; border-radius: 10px; padding: 8px 12px; font-weight: 800; cursor: pointer; text-decoration: none; font-size: 0.88rem; }
+    .wrap { max-width: 900px; margin: 12px auto; padding: 0 12px 36px; }
+    .bar { background: #fff; border: 2px solid #bbf7d0; border-radius: 14px; padding: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+    .tab { background: #fff; border: 2px solid #bbf7d0; border-radius: 10px; padding: 9px 12px; font-weight: 800; color: #166534; cursor: pointer; white-space: nowrap; }
+    .tab.on { background: #16a34a; color: #fff; }
+    .card { background: #fff; border: 2px solid #bbf7d0; border-radius: 16px; padding: 14px; }
+    .guia { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.88rem; color: #78350f; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .park { background: linear-gradient(180deg, #7dd3fc, #0284c7); border-radius: 14px; padding: 10px; margin: 10px 0; }
+    .lane { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .tag { width: 82px; background: rgba(0,0,0,0.45); color: #fff; border-radius: 8px; padding: 4px; font-size: 0.8rem; font-weight: 800; text-align: center; }
+    .track { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+    .rock { height: 38px; background: #e2e8f0; border-bottom: 4px solid #475569; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; }
+    .rock.goal { background: #fef08a; border-color: #ca8a04; }
+    .eq { background: #fef9c3; border: 3px solid #facc15; border-radius: 14px; padding: 12px; text-align: center; font-size: 1.8rem; font-weight: 900; margin: 10px 0; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .op { background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 12px 4px; font-size: 1.3rem; font-weight: 900; cursor: pointer; }
+    .vis { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 14px; padding: 12px; font-size: 1.5rem; margin-bottom: 10px; }
+    .msg { margin-top: 10px; padding: 10px; border-radius: 10px; background: #dcfce7; border: 2px solid #16a34a; font-weight: 800; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>🔢 Matemáticas: Sumas, Restas y Piedras</h1>
+    <a href="index.html" class="btn" style="background:rgba(255,255,255,0.25);color:#fff;">🏠 Inicio</a>
+  </div>
+  <div class="wrap">
+    <div class="bar">
+      <div>Nivel: <select id="niv" onchange="initAll()" style="padding:5px;border-radius:8px;font-weight:800;"><option value="10">Hasta 10</option><option value="20">Hasta 20</option><option value="50">Hasta 50</option></select>
+      Jugadores: <select id="nJug" onchange="initPiedras()" style="padding:5px;border-radius:8px;font-weight:800;"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select></div>
+      <div id="ptsLbl" style="font-weight:900;color:#854d0e;">⭐ Puntos: 0</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" id="b0" onclick="ver(0)">🐸 1. Carrera de Piedras</button>
+      <button class="tab" id="b1" onclick="ver(1)">🍎 2. Suma Visual</button>
+      <button class="tab" id="b2" onclick="ver(2)">🎈 3. Resta Visual</button>
+      <button class="tab" id="b3" onclick="ver(3)">⚖️ 4. Número Perdido</button>
+    </div>
+
+    <div class="card" id="p0">
+      <div class="guia"><span><strong>Reglas:</strong> Resuelve la suma o resta para saltar hasta la Piedra 8 🏆. ¡2 aciertos seguidos = Salto Doble ⚡!</span><button class="btn" style="background:#0284c7;color:#fff;" onclick="hablar(eqP)">🔊 Voz</button></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong id="turnLbl">Turno: 🐸 Rojo</strong><button class="btn" style="background:#16a34a;color:#fff;" onclick="initPiedras()">🔄 Reiniciar</button></div>
+      <div class="park" id="park"></div>
+      <div class="eq" id="eq0"></div>
+      <div class="grid" id="ops0"></div>
+      <div class="msg" id="m0">¡Elige la respuesta correcta para saltar!</div>
+    </div>
+
+    <div class="card" id="p1" style="display:none;">
+      <div class="guia"><span><strong>Reglas:</strong> Cuenta los dos grupos y toca el total.</span><button class="btn" style="background:#0284c7;color:#fff;" onclick="hablar(eqS)">🔊 Voz</button></div>
+      <div class="vis" id="visS"></div>
+      <div class="eq" id="eq1"></div>
+      <div class="grid" id="ops1"></div>
+      <div class="msg" id="m1">¡Suma ambos grupos!</div>
+    </div>
+
+    <div class="card" id="p2" style="display:none;">
+      <div class="guia"><span><strong>Reglas:</strong> Mira cuántos había y cuántos se tacharon. Toca cuántos quedan.</span><button class="btn" style="background:#0284c7;color:#fff;" onclick="hablar(eqR)">🔊 Voz</button></div>
+      <div class="vis" id="visR"></div>
+      <div class="eq" id="eq2"></div>
+      <div class="grid" id="ops2"></div>
+      <div class="msg" id="m2">¡Cuenta los que quedan sin tachar!</div>
+    </div>
+
+    <div class="card" id="p3" style="display:none;">
+      <div class="guia"><span><strong>Reglas:</strong> Encuentra el número escondido en [ ? ].</span><button class="btn" style="background:#0284c7;color:#fff;" onclick="hablar(eqB)">🔊 Voz</button></div>
+      <div class="eq" id="eq3"></div>
+      <div class="grid" id="ops3"></div>
+      <div class="msg" id="m3">¡Completa la operación!</div>
+    </div>
+  </div>
+
+  <script>
+    let pts = 0, max = 10, tab = 0;
+    const JUGS = [{n:'🔴 Rojo',i:'🐸'},{n:'🔵 Azul',i:'🐰'},{n:'🟢 Verde',i:'🦊'},{n:'🟡 Amarillo',i:'🐢'}];
+    let nJ = 4, pos = [1,1,1,1], racha = [0,0,0,0], turno = 0, respP = 0, eqP = '', eqS = '', eqR = '', eqB = '';
+
+    function hablar(t) { if ('speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; speechSynthesis.speak(u); } }
+    function ver(i) { tab = i; [0,1,2,3].forEach(x => { document.getElementById('p'+x).style.display = x===i?'block':'none'; document.getElementById('b'+x).classList.toggle('on', x===i); }); }
+    function opsArr(ok) { const s = new Set([ok]); while(s.size<4){ const c = ok + Math.floor(Math.random()*5)-2; if(c>=0) s.add(c); } return [...s].sort(()=>Math.random()-0.5); }
+    function addPts() { pts += 10; document.getElementById('ptsLbl').textContent = '⭐ Puntos: ' + pts; }
+
+    function initPiedras() { nJ = +document.getElementById('nJug').value; pos = [1,1,1,1]; racha = [0,0,0,0]; turno = 0; nextP(); drawP(); }
+    function drawP() {
+      document.getElementById('turnLbl').textContent = 'Turno: ' + JUGS[turno].i + ' ' + JUGS[turno].n;
+      document.getElementById('park').innerHTML = JUGS.slice(0, nJ).map((j, idx) => {
+        let r = '';
+        for (let k=1; k<=8; k++) r += `<div class="rock ${k===8?'goal':''}">${pos[idx]===k ? j.i : (k===8?'🏆':k)}</div>`;
+        return `<div class="lane"><div class="tag">${j.n}</div><div class="track">${r}</div></div>`;
+      }).join('');
+    }
+    function nextP() {
+      const sum = Math.random() > 0.45;
+      const a = Math.floor(Math.random() * Math.floor(max/2)) + 1;
+      const b = Math.floor(Math.random() * Math.floor(max/2)) + 1;
+      if (sum) { respP = a + b; eqP = `${a} + ${b} = ?`; }
+      else { const tot = a + b; respP = a; eqP = `${tot} - ${b} = ?`; }
+      document.getElementById('eq0').textContent = eqP;
+      document.getElementById('ops0').innerHTML = opsArr(respP).map(v => `<button class="op" onclick="jump(${v})">${v}</button>`).join('');
+    }
+    function jump(v) {
+      const m = document.getElementById('m0');
+      if (v === respP) {
+        racha[turno]++; const paso = racha[turno] >= 2 ? 2 : 1;
+        pos[turno] = Math.min(8, pos[turno] + paso); addPts(); drawP();
+        if (pos[turno] >= 8) { m.textContent = `🏆 ¡${JUGS[turno].n} ganó la carrera!`; hablar('¡Ganaste!'); setTimeout(initPiedras, 2200); return; }
+        m.textContent = paso===2 ? `⚡ ¡Salto doble de ${JUGS[turno].n}!` : `🐸 ¡Bien! ${JUGS[turno].n} avanzó.`;
+      } else { racha[turno] = 0; pos[turno] = Math.max(1, pos[turno]-1); drawP(); m.textContent = `💦 Resbalón, era ${respP}.`; }
+      turno = (turno + 1) % nJ; nextP();
+    }
+
+    function nextS() {
+      const a = Math.floor(Math.random()*8)+1, b = Math.floor(Math.random()*8)+1, ok = a+b;
+      eqS = `${a} + ${b} = ?`;
+      document.getElementById('visS').innerHTML = `<span>${'🍎'.repeat(a)}</span> <b>+</b> <span>${'🍎'.repeat(b)}</span>`;
+      document.getElementById('eq1').textContent = eqS;
+      document.getElementById('ops1').innerHTML = opsArr(ok).map(v => `<button class="op" onclick="chk(${v===ok},'m1',nextS)">${v}</button>`).join('');
+    }
+    function nextR() {
+      const tot = Math.floor(Math.random()*8)+3, q = Math.floor(Math.random()*(tot-1))+1, ok = tot-q;
+      eqR = `${tot} - ${q} = ?`;
+      document.getElementById('visR').innerHTML = `${'🎈'.repeat(ok)}<span style="opacity:0.3;text-decoration:line-through;">${'🎈'.repeat(q)}</span>`;
+      document.getElementById('eq2').textContent = eqR;
+      document.getElementById('ops2').innerHTML = opsArr(ok).map(v => `<button class="op" onclick="chk(${v===ok},'m2',nextR)">${v}</button>`).join('');
+    }
+    function nextB() {
+      const a = Math.floor(Math.random()*Math.floor(max/2))+1, ok = Math.floor(Math.random()*Math.floor(max/2))+1;
+      eqB = `${a} + [ ? ] = ${a+ok}`;
+      document.getElementById('eq3').textContent = eqB;
+      document.getElementById('ops3').innerHTML = opsArr(ok).map(v => `<button class="op" onclick="chk(${v===ok},'m3',nextB)">${v}</button>`).join('');
+    }
+    function chk(ok, id, fn) {
+      const m = document.getElementById(id);
+      if (ok) { addPts(); m.textContent = '🎉 ¡Correcto! +10 pts'; hablar('¡Muy bien!'); setTimeout(fn, 800); }
+      else { m.textContent = '❌ Intenta de nuevo'; }
+    }
+    function initAll() { max = +document.getElementById('niv').value; initPiedras(); nextS(); nextR(); nextB(); }
+    initAll();
+  </script>
+</body>
+</html>

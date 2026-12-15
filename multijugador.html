@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juegos en Movimiento con Guía y Teclas - Aventura Lectora</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #eff6ff; color: #1e293b; user-select: none; overflow-x: hidden; }
+    .topbar { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .topbar h1 { margin: 0; font-size: 1.05rem; }
+    .btn { border: none; border-radius: 12px; padding: 8px 13px; font-weight: 800; cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .btn-home { background: rgba(255,255,255,0.22); color: #fff; }
+    .btn-voice { background: #0284c7; color: #fff; }
+    .btn-help { background: #f59e0b; color: #fff; }
+    .btn-main { background: #16a34a; color: #fff; }
+    .container { max-width: 980px; margin: 12px auto; padding: 0 12px 44px; }
+
+    .config-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; background: #fff; border: 2px solid #bfdbfe; border-radius: 16px; padding: 10px 12px; margin-bottom: 12px; }
+    .p-badge { padding: 5px 11px; border-radius: 999px; font-weight: 800; color: #fff; font-size: 0.82rem; }
+    .p0 { background: #ef4444; }
+    .p1 { background: #2563eb; }
+    .p2 { background: #16a34a; }
+    .p3 { background: #eab308; color: #1e293b; }
+
+    /* Panel de Indicaciones y Teclas */
+    .guide-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+    .guide-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .guide-title { font-weight: 900; color: #92400e; font-size: 1rem; }
+    .guide-text { margin: 4px 0 8px; font-size: 0.92rem; line-height: 1.45; color: #451a03; }
+    .keys-strip { display: flex; gap: 8px; flex-wrap: wrap; }
+    .key-pill { background: #fff; border: 2px solid #cbd5e1; border-bottom-width: 4px; border-radius: 10px; padding: 5px 10px; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+    kbd { background: #1e293b; color: #fff; padding: 2px 7px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .tab { background: #fff; border: 2px solid #bfdbfe; border-radius: 12px; padding: 10px 14px; font-weight: 800; color: #1e40af; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    .card { background: #fff; border: 2px solid #bfdbfe; border-radius: 18px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .reto-box { background: #fef9c3; border: 3px solid #facc15; border-radius: 16px; padding: 10px 12px; text-align: center; margin-bottom: 10px; }
+    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-weight: 800; background: #dcfce7; border: 2px solid #16a34a; color: #14532d; text-align: center; }
+
+    /* JUEGO 1: CARRERA AL MURO */
+    .wall-target { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .brick { background: #fed7aa; border: 2px dashed #ea580c; border-radius: 10px; padding: 5px 12px; font-weight: 900; color: #9a3412; min-width: 60px; }
+    .brick.filled { background: #ea580c; border-style: solid; color: #fff; transform: scale(1.06); }
+    .conveyor { position: relative; height: 68px; background: linear-gradient(90deg, #334155, #475569); border-radius: 14px; border: 3px solid #0f172a; overflow: hidden; margin: 10px 0; }
+    .belt-zone { position: absolute; left: 22%; width: 46%; height: 100%; border-left: 3px dashed #facc15; border-right: 3px dashed #facc15; background: rgba(250, 204, 21, 0.12); pointer-events: none; }
+    .belt-item { position: absolute; top: 10px; padding: 10px 16px; border-radius: 12px; font-weight: 900; font-size: 1.05rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.35); white-space: nowrap; }
+    .belt-word { background: #fef08a; color: #1e293b; border: 2px solid #ca8a04; }
+    .belt-rock { background: #dc2626; color: #fff; border: 2px solid #7f1d1d; }
+    .track { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; background: #f1f5f9; padding: 10px; border-radius: 14px; border: 2px solid #cbd5e1; }
+    .lane { display: flex; align-items: center; gap: 8px; }
+    .lane-road { flex: 1; height: 34px; background: #e2e8f0; border-radius: 999px; position: relative; border: 2px solid #94a3b8; overflow: hidden; }
+    .runner { position: absolute; top: 2px; font-size: 1.45rem; transition: left 0.3s ease; }
+    .pads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    .catch-btn { border: none; border-radius: 14px; padding: 12px 8px; color: #fff; font-weight: 900; font-size: 0.92rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+    .catch-btn:active { transform: translateY(3px); }
+
+    /* JUEGO 2: SALTO DEL RÍO */
+    .river-arena { position: relative; height: 290px; background: linear-gradient(180deg, #86efac 0%, #86efac 14%, #0284c7 15%, #0369a1 85%, #fde047 86%, #fde047 100%); border-radius: 18px; border: 3px solid #0369a1; overflow: hidden; margin: 10px 0; }
+    .bank-top { position: absolute; top: 6px; width: 100%; text-align: center; font-weight: 900; color: #14532d; font-size: 0.9rem; }
+    .bank-bot { position: absolute; bottom: 6px; width: 100%; display: flex; justify-content: space-around; font-weight: 900; color: #713f12; font-size: 0.85rem; }
+    .floating-log { position: absolute; padding: 9px 16px; border-radius: 999px; font-weight: 900; font-size: 1rem; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,0.28); white-space: nowrap; }
+    .log-wood { background: #b45309; color: #fff; border: 3px solid #fde68a; }
+    .log-whirl { background: #1e1b4b; color: #93c5fd; border: 3px dashed #38bdf8; }
+    .log-life { background: #ef4444; color: #fff; border: 3px solid #fff; animation: pulse 0.7s infinite alternate; }
+    @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.08); } }
+    .jumper { position: absolute; font-size: 1.8rem; transition: all 0.35s ease; z-index: 5; pointer-events: none; }
+
+    /* JUEGO 3: GLOBOS VOLADORES */
+    .sky { position: relative; height: 320px; background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 75%, #bbf7d0 100%); border-radius: 18px; border: 3px solid #0284c7; overflow: hidden; margin: 10px 0; }
+    .balloon { position: absolute; width: 86px; height: 96px; border-radius: 50% 50% 48% 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 1rem; color: #fff; box-shadow: inset -6px -8px 0 rgba(0,0,0,0.15), 0 6px 12px rgba(0,0,0,0.15); text-align: center; padding: 4px; cursor: pointer; }
+    .balloon small { background: rgba(0,0,0,0.35); padding: 1px 6px; border-radius: 6px; font-size: 0.72rem; margin-top: 2px; }
+    .balloon::after { content: "〰️"; position: absolute; bottom: -18px; font-size: 1rem; color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>⚡ Juegos en Movimiento (Con Guía de Reglas y Teclado)</h1>
+    <a href="index.html" class="btn btn-home">🏠 Inicio</a>
+  </header>
+
+  <div class="container">
+    <div class="config-bar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <label style="font-weight:800;">📚 Materia:
+          <select id="materiaSel" onchange="cambiarConfig()" style="padding:6px 10px;border-radius:10px;font-weight:800;border:2px solid #93c5fd;">
+            <option value="lecto" selected>📖 Lectoescritura</option>
+            <option value="mate">🔢 Matemáticas</option>
+          </select>
+        </label>
+        <label style="font-weight:800;">👥 Jugadores:
+          <select id="numJug" onchange="cambiarConfig()" style="padding:6px 10px;border-radius:10px;font-weight:800;border:2px solid #93c5fd;">
+            <option value="2">2 Jugadores</option>
+            <option value="3">3 Jugadores</option>
+            <option value="4" selected>4 Jugadores</option>
+          </select>
+        </label>
+      </div>
+      <div id="marcadorTop" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="t0" onclick="verJuego(0)">🧱 1. Carrera al Muro</button>
+      <button class="tab" id="t1" onclick="verJuego(1)">🐊 2. El Salto del Río</button>
+      <button class="tab" id="t2" onclick="verJuego(2)">🎈 3. Globos Voladores</button>
+    </div>
+
+    <!-- CAJA DINÁMICA DE INDICACIONES, REGLAS Y TECLAS -->
+    <div class="guide-box">
+      <div class="guide-header">
+        <span class="guide-title" id="guiaTitulo">📖 ¿De qué se trata y cómo se juega?</span>
+        <button class="btn btn-help" onclick="leerGuia()">🔊 Escuchar Indicaciones</button>
+      </div>
+      <p class="guide-text" id="guiaTexto"></p>
+      <div class="keys-strip" id="guiaTeclas"></div>
+    </div>
+
+    <!-- JUEGO 1: CARRERA AL MURO -->
+    <div class="card" id="j0">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:1.05rem;color:#1e40af;">🧱 Carrera al Muro Constructor</h2>
+        <button class="btn btn-voice" onclick="leerMuro()">🔊 Escuchar Meta</button>
+      </div>
+      <div class="reto-box">
+        <div style="font-weight:800;color:#854d0e;" id="muroTitulo">Construye en el muro:</div>
+        <div style="font-size:1.25rem;font-weight:900;color:#1e293b;" id="muroObjetivo">"La niña lee mucho"</div>
+        <div class="wall-target" id="muroLadrillos"></div>
+      </div>
+
+      <div class="conveyor" id="cintaMuro"></div>
+      <div class="pads-grid" id="padsMuro"></div>
+      <div class="track" id="pistaMuro"></div>
+      <div class="msg" id="msgMuro">¡Espera a que la pieza correcta entre en la zona amarilla y presiona tu botón o tecla!</div>
+    </div>
+
+    <!-- JUEGO 2: EL SALTO DEL RÍO -->
+    <div class="card" id="j1" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:1.05rem;color:#1e40af;">🐊 El Salto del Río en Troncos Flotantes</h2>
+        <span id="turnoRioLbl" style="font-weight:900;background:#dbeafe;padding:6px 12px;border-radius:999px;">Salta: 🔴 Rojo</span>
+      </div>
+      <div class="reto-box">
+        <div style="font-size:1.18rem;font-weight:900;" id="rioPreg">Salta al tronco correcto</div>
+      </div>
+      <div class="river-arena" id="arenaRio">
+        <div class="bank-top">🏝️ ORILLA META (3 saltos para ganar) 🏝️</div>
+        <div id="troncosCapa"></div>
+        <div class="jumper" id="saltadorIco" style="left:46%;bottom:28px;">🏃</div>
+        <div class="bank-bot" id="orillaJugadores"></div>
+      </div>
+      <div class="msg" id="msgRio">Toca el tronco en movimiento o presiona el número del tronco [1, 2, 3, 4] en el teclado.</div>
+    </div>
+
+    <!-- JUEGO 3: GLOBOS VOLADORES -->
+    <div class="card" id="j2" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:1.05rem;color:#1e40af;">🎈 Revienta los Globos que Escapan</h2>
+        <span id="turnoGloboLbl" style="font-weight:900;background:#fef08a;padding:6px 12px;border-radius:999px;">Turno: 🔴 Rojo</span>
+      </div>
+      <div class="reto-box">
+        <div style="font-size:1.2rem;font-weight:900;" id="globoConsigna">Revienta el globo con...</div>
+      </div>
+      <div class="sky" id="cieloGlobos"></div>
+      <div class="msg" id="msgGlobos">Toca el globo volador o presiona su tecla [1, 2, 3, 4] antes de que escape.</div>
+    </div>
+  </div>
+
+  <script>
+    const EQUIPOS = [
+      { nom: '🔴 Rojo', tecla: 'A', alt: '1', ico: '🏃', cls: 'p0', bg: '#ef4444' },
+      { nom: '🔵 Azul', tecla: 'G', alt: '2', ico: '🏃‍♂️', cls: 'p1', bg: '#2563eb' },
+      { nom: '🟢 Verde', tecla: 'L', alt: '3', ico: '🏃‍♀️', cls: 'p2', bg: '#16a34a' },
+      { nom: '🟡 Amarillo', tecla: 'Enter', alt: '4', ico: '⚡', cls: 'p3', bg: '#ca8a04' }
+    ];
+    let nJug = 4, materia = 'lecto', pts = [0, 0, 0, 0];
+    let loopPrincipal = null, juegoActivo = 0;
+
+    const GUIAS = [
+      {
+        titulo: '📖 Juego 1: Carrera al Muro — ¿De qué se trata y cómo jugar?',
+        texto: '<strong>Objetivo:</strong> Llevar en orden las palabras (o números) hasta el muro para completar la oración u operación antes que los demás.<br><strong>Cómo se juega:</strong> Las piezas pasan moviéndose por la cinta oscura. Cuando la pieza correcta entre en la <b>zona amarilla del centro</b>, presiona tu botón o tu tecla para atraparla, avanzar y ganar insignias (⭐🏅🚀). Si atrapas una roca (🚧) o una palabra equivocada, retrocedes.',
+        teclas: `
+          <span class="key-pill">📱 Pantalla táctil: Toca tu botón de color</span>
+          <span class="key-pill">🔴 Rojo: <kbd>A</kbd></span>
+          <span class="key-pill">🔵 Azul: <kbd>G</kbd></span>
+          <span class="key-pill">🟢 Verde: <kbd>L</kbd></span>
+          <span class="key-pill">🟡 Amarillo: <kbd>Enter</kbd></span>
+        `
+      },
+      {
+        titulo: '📖 Juego 2: El Salto del Río — ¿De qué se trata y cómo jugar?',
+        texto: '<strong>Objetivo:</strong> Cruzar el río dando 3 saltos sobre los troncos flotantes hasta llegar a la isla.<br><strong>Cómo se juega:</strong> Por turnos, cada jugador lee la pregunta y salta encima del tronco en movimiento que lleva la respuesta correcta. Si cae al agua o en un remolino (🌀), queda atrapado y en su siguiente turno deberá atrapar el <b>Salvavidas flotante (🛟)</b> para volver a jugar.',
+        teclas: `
+          <span class="key-pill">📱 Pantalla táctil: Toca el tronco que se mueve</span>
+          <span class="key-pill">⌨️ Teclado: Presiona <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> o <kbd>4</kbd> según el número del tronco</span>
+          <span class="key-pill">🛟 Salir del obstáculo: Toca el Salvavidas o tecla <kbd>1</kbd></span>
+        `
+      },
+      {
+        titulo: '📖 Juego 3: Globos Voladores — ¿De qué se trata y cómo jugar?',
+        texto: '<strong>Objetivo:</strong> Bajar y reventar el globo que tiene la respuesta correcta antes de que suba y escape por las nubes.<br><strong>Cómo se juega:</strong> Los globos suben flotando en zig-zag con palabras o resultados matemáticos. El equipo en turno debe tocar directamente el globo correcto en la pantalla o presionar su número en el teclado.',
+        teclas: `
+          <span class="key-pill">📱 Pantalla táctil / Proyector: Toca directo el globo volador</span>
+          <span class="key-pill">⌨️ Teclado: Presiona <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> o <kbd>4</kbd> según la etiqueta del globo</span>
+        `
+      }
+    ];
+
+    function actualizarGuia() {
+      const g = GUIAS[juegoActivo];
+      document.getElementById('guiaTitulo').textContent = g.titulo;
+      document.getElementById('guiaTexto').innerHTML = g.texto;
+      document.getElementById('guiaTeclas').innerHTML = g.teclas;
+    }
+
+    function leerGuia() {
+      const g = GUIAS[juegoActivo];
+      const limpio = g.texto.replace(/<[^>]*>/g, ' ');
+      hablar(g.titulo + '. ' + limpio);
+    }
+
+    function hablar(t) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'es-ES'; u.rate = 0.98;
+      window.speechSynthesis.speak(u);
+    }
+
+    function actualizarMarcador() {
+      document.getElementById('marcadorTop').innerHTML = EQUIPOS.slice(0, nJug).map((e, i) =>
+        `<span class="p-badge ${e.cls}">${e.nom}: ${pts[i]} pts</span>`
+      ).join('');
+    }
+
+    function cambiarConfig() {
+      materia = document.getElementById('materiaSel').value;
+      nJug = parseInt(document.getElementById('numJug').value, 10);
+      pts = [0, 0, 0, 0];
+      actualizarMarcador();
+      iniciarMuro();
+      iniciarRio();
+      iniciarGlobos();
+    }
+
+    function verJuego(idx) {
+      juegoActivo = idx;
+      [0, 1, 2].forEach(i => {
+        document.getElementById('j' + i).style.display = i === idx ? 'block' : 'none';
+        document.getElementById('t' + i).classList.toggle('active', i === idx);
+      });
+      actualizarGuia();
+      if (idx === 0) iniciarMuro();
+      if (idx === 1) iniciarRio();
+      if (idx === 2) iniciarGlobos();
+    }
+
+    /* ============================================================
+       SOPORTE DE TECLADO FÍSICO PARA LOS 3 JUEGOS
+       ============================================================ */
+    document.addEventListener('keydown', (ev) => {
+      const k = ev.key.toLowerCase();
+      if (juegoActivo === 0) {
+        if (k === 'a') capturarCinta(0);
+        if (k === 'g' && nJug >= 2) capturarCinta(1);
+        if (k === 'l' && nJug >= 3) capturarCinta(2);
+        if (k === 'enter' && nJug >= 4) { ev.preventDefault(); capturarCinta(3); }
+      } else if (juegoActivo === 1) {
+        if (['1', '2', '3', '4'].includes(k)) {
+          const idx = parseInt(k, 10) - 1;
+          if (troncos[idx]) saltarATronco(idx);
+        }
+      } else if (juegoActivo === 2) {
+        if (['1', '2', '3', '4'].includes(k)) {
+          const idx = parseInt(k, 10) - 1;
+          if (globos[idx]) reventarGlobo(idx);
+        }
+      }
+    });
+
+    /* ============================================================
+       JUEGO 1: CARRERA AL MURO CON CINTA EN MOVIMIENTO
+       ============================================================ */
+    const RETOS_MURO = {
+      lecto: [
+        { meta: 'La niña lee mucho', piezas: ['La', 'niña', 'lee', 'mucho'], falsas: ['perro', 'azul'] },
+        { meta: 'El sol sale hoy', piezas: ['El', 'sol', 'sale', 'hoy'], falsas: ['luna', 'come'] },
+        { meta: 'Mi mamá me ama', piezas: ['Mi', 'mamá', 'me', 'ama'], falsas: ['sopa', 'dos'] }
+      ],
+      mate: [
+        { meta: '5 + 3 = 8', piezas: ['5', '+', '3', '=', '8'], falsas: ['9', '-'] },
+        { meta: '10 - 4 = 6', piezas: ['10', '-', '4', '=', '6'], falsas: ['2', '+'] },
+        { meta: '7 + 2 = 9', piezas: ['7', '+', '2', '=', '9'], falsas: ['5', '1'] }
+      ]
+    };
+    let idxMuro = 0, pasoMuro = 0, posMuro = [0, 0, 0, 0], insignias = [[], [], [], []], itemsCinta = [];
+
+    function iniciarMuro() {
+      pasoMuro = 0; posMuro = [0, 0, 0, 0]; insignias = [[], [], [], []];
+      cargarCintaMuro();
+      pintarMuro();
+    }
+
+    function cargarCintaMuro() {
+      const r = RETOS_MURO[materia][idxMuro % RETOS_MURO[materia].length];
+      const ok = r.piezas[pasoMuro];
+      itemsCinta = [
+        { txt: ok, tipo: 'ok', x: 5 },
+        { txt: '🚧 ROCA', tipo: 'rock', x: 32 },
+        { txt: r.falsas[0], tipo: 'bad', x: 58 },
+        { txt: r.falsas[1], tipo: 'bad', x: 82 }
+      ];
+    }
+
+    function pintarMuro() {
+      const r = RETOS_MURO[materia][idxMuro % RETOS_MURO[materia].length];
+      document.getElementById('muroTitulo').textContent = materia === 'lecto'
+        ? '🧱 Atrapa en la cinta las palabras para formar:' : '🧱 Atrapa en la cinta los números para formar:';
+      document.getElementById('muroObjetivo').textContent = r.meta;
+
+      document.getElementById('muroLadrillos').innerHTML = r.piezas.map((p, i) =>
+        `<div class="brick ${i < pasoMuro ? 'filled' : ''}">${i < pasoMuro ? p : '❓'}</div>`
+      ).join('');
+
+      document.getElementById('padsMuro').innerHTML = EQUIPOS.slice(0, nJug).map((e, i) => `
+        <button class="catch-btn" style="background:${e.bg};" onclick="capturarCinta(${i})">
+          ⚡ ${e.nom} [Tecla ${e.tecla}]
+        </button>
+      `).join('');
+
+      document.getElementById('pistaMuro').innerHTML = EQUIPOS.slice(0, nJug).map((e, i) => `
+        <div class="lane">
+          <strong style="width:84px;font-size:0.82rem;">${e.nom}</strong>
+          <div class="lane-road">
+            <div class="runner" style="left:calc(${Math.min(posMuro[i], r.piezas.length) * (82 / r.piezas.length)}% + 4px);">${e.ico}</div>
+          </div>
+          <div style="min-width:52px;text-align:right;">${insignias[i].join('') || '▫️'}</div>
+          <span>🧱</span>
+        </div>
+      `).join('');
+    }
+
+    function moverCinta() {
+      const cinta = document.getElementById('cintaMuro');
+      if (!cinta) return;
+      itemsCinta.forEach(it => {
+        it.x += 1.3;
+        if (it.x > 102) it.x = -18;
+      });
+      cinta.innerHTML = '<div class="belt-zone"></div>' + itemsCinta.map((it) =>
+        `<div class="belt-item ${it.tipo === 'rock' ? 'belt-rock' : 'belt-word'}" style="left:${it.x}%;" onclick="capturarCinta(pasoMuro % nJug)">${it.txt}</div>`
+      ).join('');
+    }
+
+    function capturarCinta(jug) {
+      const enCentro = itemsCinta.find(it => it.x >= 18 && it.x <= 68);
+      const msg = document.getElementById('msgMuro');
+      if (!enCentro) {
+        msg.textContent = `💨 ${EQUIPOS[jug].nom} atrapó aire. ¡Espera a que la pieza pase por la zona amarilla!`;
+        return;
+      }
+      if (enCentro.tipo === 'ok') {
+        posMuro[jug]++;
+        pasoMuro++;
+        pts[jug] += 10;
+        const premios = ['⭐', '🏅', '🚀', '🛡️'];
+        if (insignias[jug].length < 3) insignias[jug].push(premios[insignias[jug].length]);
+        actualizarMarcador();
+        const r = RETOS_MURO[materia][idxMuro % RETOS_MURO[materia].length];
+        if (pasoMuro >= r.piezas.length) {
+          pintarMuro();
+          msg.textContent = `🏆 ¡Muro completado! ${EQUIPOS[jug].nom} puso la última pieza y ganó insignia!`;
+          hablar('¡Muro completado!');
+          setTimeout(() => { idxMuro++; iniciarMuro(); }, 2000);
+        } else {
+          msg.textContent = `🏅 ¡Excelente ${EQUIPOS[jug].nom}! Atrapó "${enCentro.txt}" en movimiento.`;
+          cargarCintaMuro();
+          pintarMuro();
+        }
+      } else {
+        posMuro[jug] = Math.max(0, posMuro[jug] - 1);
+        pintarMuro();
+        msg.textContent = `🚧 ¡Obstáculo! ${EQUIPOS[jug].nom} atrapó "${enCentro.txt}" y retrocedió.`;
+        hablar('¡Obstáculo!');
+      }
+    }
+
+    function leerMuro() {
+      const r = RETOS_MURO[materia][idxMuro % RETOS_MURO[materia].length];
+      hablar((materia === 'lecto' ? 'Forma la oración: ' : 'Forma la operación: ') + r.meta);
+    }
+
+    /* ============================================================
+       JUEGO 2: EL SALTO DEL RÍO EN TRONCOS FLOTANTES
+       ============================================================ */
+    const RETOS_RIO = {
+      lecto: [
+        { q: 'Salta al tronco con un NOMBRE PROPIO:', ok: 'Sofía', malas: ['mesa', 'perro'] },
+        { q: 'Salta al tronco que completa: "El sol ____"', ok: 'brilla', malas: ['nada', 'duerme'] },
+        { q: 'Salta al tronco con 3 sílabas:', ok: 'Pe-lo-ta', malas: ['Sol', 'Pan'] }
+      ],
+      mate: [
+        { q: 'Salta al tronco con el resultado de: 7 + 6', ok: '13', malas: ['11', '14'] },
+        { q: 'Salta al tronco con el resultado de: 15 - 8', ok: '7', malas: ['9', '6'] },
+        { q: 'Salta al tronco con un NÚMERO PAR:', ok: '12', malas: ['9', '15'] }
+      ]
+    };
+    let pasoRio = [0, 0, 0, 0], atrapadoRio = [false, false, false, false], turnoRio = 0, troncos = [];
+
+    function iniciarRio() {
+      pasoRio = [0, 0, 0, 0]; atrapadoRio = [false, false, false, false]; turnoRio = 0;
+      cargarTroncosRio();
+      actualizarOrillaRio();
+    }
+
+    function cargarTroncosRio() {
+      document.getElementById('turnoRioLbl').textContent = 'Salta: ' + EQUIPOS[turnoRio].nom;
+      document.getElementById('saltadorIco').textContent = EQUIPOS[turnoRio].ico;
+      document.getElementById('saltadorIco').style.bottom = (28 + pasoRio[turnoRio] * 55) + 'px';
+
+      if (atrapadoRio[turnoRio]) {
+        document.getElementById('rioPreg').textContent = '🌀 ¡ATRAPADO! Toca el Salvavidas 🛟 o presiona [1] para salir';
+        troncos = [
+          { txt: '[1] 🛟 SALVAVIDAS', tipo: 'life', x: 10, y: 120, vx: 1.7 },
+          { txt: '[2] 🌀 Remolino', tipo: 'whirl', x: 55, y: 120, vx: -1.4 }
+        ];
+        return;
+      }
+
+      const lista = RETOS_RIO[materia];
+      const r = lista[Math.floor(Math.random() * lista.length)];
+      document.getElementById('rioPreg').textContent = r.q;
+
+      const opciones = [
+        { txt: r.ok, tipo: 'ok' },
+        { txt: r.malas[0], tipo: 'bad' },
+        { txt: '🌀 Remolino', tipo: 'whirl' },
+        { txt: r.malas[1], tipo: 'bad' }
+      ].sort(() => Math.random() - 0.5);
+
+      troncos = opciones.map((op, i) => ({
+        txt: `[${i + 1}] ${op.txt}`,
+        tipo: op.tipo,
+        x: 8 + i * 20,
+        y: 62 + (i % 3) * 58,
+        vx: (i % 2 === 0 ? 1.25 : -1.35)
+      }));
+    }
+
+    function moverTroncos() {
+      const capa = document.getElementById('troncosCapa');
+      if (!capa) return;
+      troncos.forEach(t => {
+        t.x += t.vx;
+        if (t.x > 76 || t.x < 2) t.vx *= -1;
+      });
+      capa.innerHTML = troncos.map((t, i) => `
+        <div class="floating-log ${t.tipo === 'whirl' ? 'log-whirl' : (t.tipo === 'life' ? 'log-life' : 'log-wood')}"
+             style="left:${t.x}%;top:${t.y}px;" onclick="saltarATronco(${i})">${t.txt}</div>
+      `).join('');
+    }
+
+    function saltarATronco(idx) {
+      const t = troncos[idx];
+      const msg = document.getElementById('msgRio');
+      const saltador = document.getElementById('saltadorIco');
+      saltador.style.left = t.x + '%';
+      saltador.style.top = t.y + 'px';
+
+      if (t.tipo === 'life') {
+        atrapadoRio[turnoRio] = false;
+        msg.textContent = `🛟 ¡${EQUIPOS[turnoRio].nom} atrapó el salvavidas y salió del remolino!`;
+        hablar('¡Salvavidas atrapado!');
+      } else if (t.tipo === 'ok') {
+        pasoRio[turnoRio]++;
+        pts[turnoRio] += 10;
+        actualizarMarcador();
+        if (pasoRio[turnoRio] >= 3) {
+          msg.textContent = `🏆 ¡${EQUIPOS[turnoRio].nom} cruzó el río saltando los troncos!`;
+          hablar('¡Cruzaste el río!');
+          setTimeout(iniciarRio, 2200);
+          return;
+        }
+        msg.textContent = `🐸 ¡Salto perfecto de ${EQUIPOS[turnoRio].nom}! (${pasoRio[turnoRio]}/3 saltos)`;
+      } else {
+        atrapadoRio[turnoRio] = true;
+        msg.textContent = `🌊 ¡Splash! ${EQUIPOS[turnoRio].nom} cayó al agua. En su próximo turno debe atrapar el salvavidas.`;
+        hablar('¡Al agua!');
+      }
+
+      setTimeout(() => {
+        turnoRio = (turnoRio + 1) % nJug;
+        actualizarOrillaRio();
+        cargarTroncosRio();
+      }, 850);
+    }
+
+    function actualizarOrillaRio() {
+      document.getElementById('orillaJugadores').innerHTML = EQUIPOS.slice(0, nJug).map((e, i) =>
+        `<span>${e.nom}: ${pasoRio[i]}/3 ${atrapadoRio[i] ? '🌀' : ''}</span>`
+      ).join('');
+    }
+
+    /* ============================================================
+       JUEGO 3: GLOBOS VOLADORES EN ZIG-ZAG
+       ============================================================ */
+    const RETOS_GLOBOS = {
+      lecto: [
+        { q: 'Revienta el globo que empieza con M:', ok: 'Manzana', ops: ['Manzana', 'Perro', 'Sol', 'Gato'] },
+        { q: 'Revienta el globo con un NOMBRE PROPIO:', ok: 'Mateo', ops: ['Mateo', 'silla', 'nube', 'flor'] },
+        { q: 'Revienta el globo que rima con GATO:', ok: 'Pato', ops: ['Pato', 'Mesa', 'Tren', 'Luz'] }
+      ],
+      mate: [
+        { q: 'Revienta el globo que da: 9 + 6', ok: '15', ops: ['15', '13', '16', '12'] },
+        { q: 'Revienta el globo que da: 18 - 9', ok: '9', ops: ['9', '8', '10', '7'] },
+        { q: 'Revienta el globo con un CÍRCULO:', ok: '🔴', ops: ['🔴', '🔺', '🟦', '⭐'] }
+      ]
+    };
+    let idxGlobo = 0, turnoGlobo = 0, globos = [];
+
+    function iniciarGlobos() {
+      const lista = RETOS_GLOBOS[materia];
+      const r = lista[idxGlobo % lista.length];
+      document.getElementById('turnoGloboLbl').textContent = 'Turno: ' + EQUIPOS[turnoGlobo].nom;
+      document.getElementById('globoConsigna').textContent = r.q;
+
+      const colores = ['#ef4444', '#2563eb', '#16a34a', '#d97706'];
+      const mezclados = [...r.ops].sort(() => Math.random() - 0.5);
+      globos = mezclados.map((txt, i) => ({
+        txt,
+        num: i + 1,
+        ok: txt === r.ok,
+        x: 12 + i * 21,
+        y: 230 + (i % 2) * 35,
+        vy: 0.85 + Math.random() * 0.5,
+        fase: i * 1.5,
+        col: colores[i % colores.length]
+      }));
+    }
+
+    function moverGlobos() {
+      const cielo = document.getElementById('cieloGlobos');
+      if (!cielo) return;
+      let escapo = false;
+      globos.forEach(g => {
+        g.y -= g.vy;
+        g.fase += 0.08;
+        g.x += Math.sin(g.fase) * 0.45;
+        if (g.y < -95) escapo = true;
+      });
+      if (escapo) {
+        document.getElementById('msgGlobos').textContent = '☁️ ¡Se escaparon! Nuevos globos en el aire...';
+        idxGlobo++;
+        turnoGlobo = (turnoGlobo + 1) % nJug;
+        iniciarGlobos();
+        return;
+      }
+      cielo.innerHTML = globos.map((g, i) => `
+        <div class="balloon" style="left:${g.x}%;top:${g.y}px;background:${g.col};" onclick="reventarGlobo(${i})">
+          <span>${g.txt}</span>
+          <small>Tecla ${g.num}</small>
+        </div>
+      `).join('');
+    }
+
+    function reventarGlobo(idx) {
+      const g = globos[idx];
+      const msg = document.getElementById('msgGlobos');
+      if (g.ok) {
+        pts[turnoGlobo] += 10;
+        actualizarMarcador();
+        msg.textContent = `💥 ¡PUM! ${EQUIPOS[turnoGlobo].nom} reventó el globo correcto "${g.txt}" (+10 pts)`;
+        hablar('¡Muy bien!');
+        idxGlobo++;
+        turnoGlobo = (turnoGlobo + 1) % nJug;
+        iniciarGlobos();
+      } else {
+        msg.textContent = `🎈 Ese globo decía "${g.txt}". ¡Busca el correcto antes de que escape!`;
+        hablar('Intenta otro globo');
+      }
+    }
+
+    loopPrincipal = setInterval(() => {
+      if (juegoActivo === 0) moverCinta();
+      if (juegoActivo === 1) moverTroncos();
+      if (juegoActivo === 2) moverGlobos();
+    }, 55);
+
+    actualizarMarcador();
+    actualizarGuia();
+    iniciarMuro();
+  </script>
+</body>
+</html>

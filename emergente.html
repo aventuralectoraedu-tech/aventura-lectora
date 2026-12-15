@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" type="image/jpeg" href="icon.jpg">
+  <link rel="apple-touch-icon" href="icon.jpg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0284c7">
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aventura Lectora - Etapa Emergente</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%); color: #1e293b; min-height: 100vh; padding: 12px; }
+    .app-container { max-width: 820px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #fff; padding: 12px 16px; border-radius: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
+    .brand { font-size: 1.25rem; font-weight: 900; color: #0284c7; display: flex; align-items: center; gap: 6px; }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn { border: none; padding: 8px 14px; border-radius: 99px; font-weight: 800; font-size: 0.85rem; cursor: pointer; background: #e2e8f0; color: #334155; transition: 0.15s; }
+    .nav-btn.active { background: #facc15; color: #1e293b; box-shadow: 0 2px 6px rgba(250,204,21,0.45); }
+    .btn-sound-test { background: #dbeafe; color: #0369a1; border: 1.5px solid #7dd3fc; }
+    .card { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); margin-bottom: 14px; }
+    .section-title { text-align: center; font-size: 1.15rem; font-weight: 900; color: #0369a1; margin-bottom: 12px; }
+    .login-box { border: 2px dashed #7dd3fc; border-radius: 18px; padding: 14px; background: #f0f9ff; }
+    .input-field { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid #cbd5e1; font-size: 0.98rem; font-weight: 700; text-align: center; margin-bottom: 10px; background: #fff; }
+    .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+    .avatar-opt { background: #fff; border: 2px solid #e2e8f0; border-radius: 14px; padding: 10px; font-size: 1.7rem; text-align: center; cursor: pointer; transition: 0.15s; }
+    .avatar-opt.selected { border-color: #f59e0b; background: #fef3c7; transform: scale(1.04); }
+    .btn-primary { width: 100%; background: #0284c7; color: #fff; border: none; padding: 13px; border-radius: 14px; font-size: 1.05rem; font-weight: 900; cursor: pointer; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-sm { border: none; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-gray { background: #e2e8f0; color: #1e293b; }
+    .saved-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+    .chip { background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc; border-radius: 99px; padding: 6px 12px; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+    .modules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .mod-card { border-radius: 16px; padding: 14px; cursor: pointer; transition: 0.15s; border: 2px solid transparent; }
+    .mod-card:active { transform: scale(0.97); }
+    .mod-circulo { background: #dbeafe; color: #1e40af; }
+    .mod-adquisicion { background: #ffedd5; color: #9a3412; border: 2px dashed #fdba74; }
+    .mod-canciones { background: #ccfbf1; color: #115e59; border: 2px solid #5eead4; grid-column: span 2; }
+    .mod-vocales { background: #fce7f3; color: #9d174d; }
+    .mod-cuaderno { background: #dcfce7; color: #166534; }
+    .mod-escritura { background: #f3e8ff; color: #6b21a8; }
+    .mod-eval { background: #fef3c7; color: #92400e; grid-column: span 2; }
+    .mod-locked { opacity: 0.65; filter: grayscale(0.45); border: 2px dashed #94a3b8; }
+    .mod-done { border: 3px solid #22c55e; }
+    .mod-status-badge { display: inline-block; font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; margin-bottom: 4px; background: rgba(255,255,255,0.85); font-weight: 800; }
+    .mod-title { font-weight: 900; font-size: 0.98rem; margin-bottom: 2px; }
+    .mod-sub { font-size: 0.78rem; opacity: 0.88; }
+    .podium-box { border: 2px dashed #fcd34d; border-radius: 14px; padding: 12px; background: #fffbeb; }
+    .podium-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1px solid #fef3c7; font-size: 0.88rem; font-weight: 700; }
+    .podium-row:last-child { border-bottom: none; }
+    .hidden { display: none !important; }
+    .act-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+    .prog-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+    .prog-bar { height: 100%; background: #22c55e; transition: 0.25s; }
+    .prompt-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 12px; }
+    .big-emoji { font-size: 3.4rem; margin: 8px 0; cursor: pointer; user-select: none; }
+    .opts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 14px; }
+    .opt-wrap { display: flex; align-items: stretch; border: 2px solid #cbd5e1; border-radius: 14px; background: #fff; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .opt-listen { background: #fef3c7; border: none; border-right: 2px solid #fde68a; padding: 0 12px; font-size: 1.25rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .opt-listen:active { background: #fde047; }
+    .opt-card { flex: 1; background: #fff; border: none; padding: 13px 10px; font-size: 1.05rem; font-weight: 800; cursor: pointer; text-align: center; color: #1e293b; }
+    .opt-card:active { background: #e0f2fe; }
+    .fb-msg { margin-top: 12px; padding: 10px; border-radius: 12px; font-weight: 800; text-align: center; }
+    .fb-ok { background: #dcfce7; color: #166534; }
+    .fb-err { background: #fee2e2; color: #991b1b; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    th { background: #f1f5f9; }
+    .song-item { background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="top-bar">
+    <div class="brand">🌈 Aventura Lectora</div>
+    <div class="nav-tabs">
+      <button type="button" class="nav-btn btn-sound-test" onclick="testAudioSystem()">🔊 Probar voz</button>
+      <button type="button" class="nav-btn active" id="tabNinos" onclick="switchMainView('ninos')">👦 Niños</button>
+      <button type="button" class="nav-btn" id="tabDocente" onclick="switchMainView('docente')">👩‍🏫 Docente</button>
+      <button type="button" class="nav-btn" id="tabKeseli" onclick="switchMainView('keseli')">👑 Keseli</button>
+      <a href="index.html" class="nav-btn" style="text-decoration:none;display:inline-flex;align-items:center;">🏠 Inicio</a>
+    </div>
+  </div>
+
+  <!-- VISTA NIÑOS (LOBBY) -->
+  <div id="viewNinos">
+    <div class="card">
+      <div class="section-title">1. ¿Quién va a jugar ahora?</div>
+      <div class="login-box">
+        <input type="text" id="studentNameInput" class="input-field" placeholder="Escribe tu nombre (ej. 1 Leo Duran)" />
+        <input type="text" id="studentTeacherCodeInput" class="input-field" placeholder="Código de tu docente (ej. KIW567) · Opcional para explorar" />
+        <div style="text-align:center;font-size:0.85rem;font-weight:800;color:#0369a1;">Elige tu personaje:</div>
+        <div class="avatar-grid" id="avatarGrid">
+          <div class="avatar-opt selected" data-av="🦁" onclick="selectAvatar(this)">🦁</div>
+          <div class="avatar-opt" data-av="🐰" onclick="selectAvatar(this)">🐰</div>
+          <div class="avatar-opt" data-av="🐼" onclick="selectAvatar(this)">🐼</div>
+          <div class="avatar-opt" data-av="🦊" onclick="selectAvatar(this)">🦊</div>
+          <div class="avatar-opt" data-av="🐸" onclick="selectAvatar(this)">🐸</div>
+          <div class="avatar-opt" data-av="🦋" onclick="selectAvatar(this)">🦋</div>
+          <div class="avatar-opt" data-av="🐶" onclick="selectAvatar(this)">🐶</div>
+          <div class="avatar-opt" data-av="🐱" onclick="selectAvatar(this)">🐱</div>
+        </div>
+        <button type="button" class="btn-primary" onclick="enterStudent()">🙋 Entrar a jugar</button>
+      </div>
+      <div style="text-align:center;font-size:0.82rem;font-weight:700;color:#475569;margin-top:10px;">O toca tu nombre guardado:</div>
+      <div class="saved-chips" id="savedStudentsList"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">2. Elige tu cuadernillo por etapa</div>
+      <div id="activeStudentBanner" style="text-align:center;font-size:0.85rem;font-weight:800;color:#0284c7;margin-bottom:10px;"></div>
+      <div class="modules-grid" id="modulesGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🏆 Podio del Salón</div>
+      <div class="podium-box" id="podiumList"></div>
+    </div>
+  </div>
+
+  <!-- VISTA ACTIVIDAD / CUADERNILLO -->
+  <div id="viewActivity" class="hidden">
+    <div class="card">
+      <div class="act-header">
+        <button type="button" class="btn-sm btn-gray" onclick="backToLobby()">⬅️ Volver a cuadernillos</button>
+        <div id="actTitleBadge" style="font-weight:900;color:#0369a1;"></div>
+        <div id="actCounter" style="font-weight:800;font-size:0.85rem;color:#475569;"></div>
+      </div>
+      <div class="prog-track"><div class="prog-bar" id="actProgBar" style="width:0%;"></div></div>
+      <div id="actBody"></div>
+    </div>
+  </div>
+
+  <!-- VISTA DOCENTE -->
+  <div id="viewDocente" class="hidden">
+    <div class="card" id="docenteLoginBox">
+      <div class="section-title">👩‍🏫 Acceso Exclusivo para Docentes</div>
+      <p style="font-size:0.86rem;color:#475569;text-align:center;margin-bottom:12px;">
+        Ingresa tu código docente para ver tus notificaciones de ingreso, aceptar alumnos en tu aula y descargar reportes.
+      </p>
+      <input type="text" id="docenteCodeInput" class="input-field" placeholder="Ingresa tu código docente (ej. KIW567)" />
+      <button type="button" class="btn-primary" onclick="verifyDocenteAccess()">🔓 Entrar al Panel Docente</button>
+    </div>
+
+    <div class="card hidden" id="docenteDashboard">
+      <div class="act-header">
+        <div class="section-title" style="margin:0;">📊 Control de mi Aula y Reportes</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-sm btn-green" onclick="exportDocenteReport()">📥 Descargar Reporte CSV</button>
+          <button type="button" class="btn-sm btn-gray" onclick="logoutDocente()">Cerrar sesión</button>
+          <button type="button" class="btn-sm btn-amber" onclick="window.print()">🖨️ Imprimir</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;" id="docenteStudentsTable"></div>
+    </div>
+  </div>
+
+  <!-- VISTA KESELI (ADMIN PRINCIPAL) -->
+  <div id="viewKeseli" class="hidden">
+    <div class="card" id="keseliLoginBox">
+      <div class="section-title">👑 Panel de Administración Keseli</div>
+      <input type="password" id="keseliCodeInput" class="input-field" placeholder="Contraseña maestra Keseli" />
+      <button type="button" class="btn-primary" onclick="verifyKeseliAccess()">👑 Desbloquear Panel Keseli</button>
+    </div>
+
+    <div class="card hidden" id="keseliDashboard">
+      <div class="act-header">
+        <div class="section-title" style="margin:0;">👑 Administración General (Keseli)</div>
+        <button type="button" class="btn-sm btn-gray" onclick="logoutDocente()">Salir</button>
+      </div>
+      <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:14px;padding:12px;margin-bottom:12px;">
+        <strong>Registrar o Autorizar Nuevo Docente:</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <input type="text" id="newDocName" placeholder="Nombre del docente" style="flex:1;padding:8px;border-radius:10px;border:1.5px solid #cbd5e1;" />
+          <input type="text" id="newDocCode" placeholder="Código (ej. PROFE01)" style="width:140px;padding:8px;border-radius:10px;border:1.5px solid #cbd5e1;" />
+          <button type="button" class="btn-sm btn-green" onclick="addTeacherKeseli()">➕ Agregar</button>
+        </div>
+        <div id="keseliTeachersList" style="margin-top:10px;"></div>
+      </div>
+      <div>
+        <strong>Vista Global de Todos los Estudiantes:</strong>
+        <div style="overflow-x:auto;" id="keseliStudentsTable"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FB_BASE = 'https://aventura-lectora-db-822b0-default-rtdb.firebaseio.com';
+const STORAGE_STUDENTS = 'aventura_students_v16';
+const STORAGE_REQUESTS = 'aventura_join_requests_v1';
+const ADMIN_MASTER_CODES = ['ADMIN1234', 'DIEGOGO', 'KESELI2026'];
+
+let selectedAvatar = '🦁';
+let currentStudentId = null;
+let currentModuleKey = null;
+let currentStepIdx = 0;
+let activeAudioPlayer = null;
+let audioCtx = null;
+const ttsBlobCache = {};
+
+const MODULES_META = {
+  circulo: { title: '🔵 Círculo Mágico', sub: 'Sonidos, rimas y escucha', css: 'mod-circulo' },
+  adquisicion: { title: '🟠 Conciencia Fonológica', sub: 'Sílabas iniciales y juegos', css: 'mod-adquisicion' },
+  canciones: { title: '🎵 Canciones y Rimas', sub: 'Canta, escucha y repite', css: 'mod-canciones' },
+  vocales: { title: '🔤 Vocales', sub: 'Amigos y Vocales (A, E, I, O, U)', css: 'mod-vocales' },
+  cuaderno: { title: '🔺 Cuaderno', sub: 'Fiesta, Parque y Trazos', css: 'mod-cuaderno' },
+  escritura: { title: '✏️ Expresión Escrita', sub: 'Vocales, Oraciones y Nombre', css: 'mod-escritura' },
+  eval: { title: '⭐ Evaluación Final', sub: 'Reto Diagnóstico Completo (10 Retos)', css: 'mod-eval' }
+};
+
+const ACTIVITIES = {
+  circulo: [
+    {
+      emoji: '🐶',
+      prompt: 'El perro le hace...',
+      speak: 'El perro le hace... Toca la bocina de cada opción para escuchar.',
+      winSpeak: '¡Muy bien! El perro le hace ¡guau, guau!',
+      target: 'Guau guau',
+      opts: ['Guau guau', 'Miau miau', 'Pío pío']
+    },
+    {
+      emoji: '🐱',
+      prompt: 'El gato le hace...',
+      speak: 'El gato le hace... Escucha las opciones y elige la correcta.',
+      winSpeak: '¡Excelente! El gato le hace ¡miau, miau!',
+      target: 'Miau miau',
+      opts: ['Muuu', 'Miau miau', 'Cuac cuac']
+    },
+    {
+      emoji: '🐄',
+      prompt: 'La vaca le hace...',
+      speak: 'La vaca le hace... Escucha cada sonido y toca el de la vaca.',
+      winSpeak: '¡Muy bien! La vaca le hace ¡muuu!',
+      target: 'Muuu',
+      opts: ['Pío pío', 'Muuu', 'Guau guau']
+    },
+    {
+      emoji: '🐥',
+      prompt: 'El pollito le hace...',
+      speak: 'El pollito le hace... Escucha y elige el sonido del pollito.',
+      winSpeak: '¡Genial! El pollito le hace ¡pío, pío!',
+      target: 'Pío pío',
+      opts: ['Pío pío', 'Miau miau', 'Din don']
+    },
+    {
+      emoji: '🔔',
+      prompt: 'La campana le hace "din don". ¿Cuál es?',
+      speak: 'La campana le hace din don. ¿Cuál dibujo suena din don?',
+      winSpeak: '¡Muy bien! La campana hace din don.',
+      target: 'Campana',
+      opts: ['Campana', 'Pelota', 'Lápiz']
+    },
+    {
+      emoji: '🌧️',
+      prompt: '¿Qué suena "plas, plas" cuando caen gotas del cielo?',
+      speak: '¿Qué suena plas, plas cuando caen gotas del cielo?',
+      winSpeak: '¡Correcto! La lluvia cae del cielo.',
+      target: 'Lluvia',
+      opts: ['Lluvia', 'Mesa', 'Zapato']
+    }
+  ],
+  adquisicion: [
+    { emoji: '🍎', prompt: '¿Con qué sonido empieza MANZANA?', speak: '¿Con qué sonido empieza manzana?', winSpeak: '¡Muy bien! Manzana empieza con MA.', target: 'MA', opts: ['MA', 'SO', 'LU'] },
+    { emoji: '☀️', prompt: '¿Con qué sonido empieza SOL?', speak: '¿Con qué sonido empieza sol?', winSpeak: '¡Muy bien! Sol empieza con SO.', target: 'SO', opts: ['PA', 'SO', 'TE'] },
+    { emoji: '🌙', prompt: '¿Con qué sonido empieza LUNA?', speak: '¿Con qué sonido empieza luna?', winSpeak: '¡Muy bien! Luna empieza con LU.', target: 'LU', opts: ['LU', 'MI', 'FA'] },
+    { emoji: '🦆', prompt: '¿Con qué sonido empieza PATO?', speak: '¿Con qué sonido empieza pato?', winSpeak: '¡Muy bien! Pato empieza con PA.', target: 'PA', opts: ['NO', 'PA', 'SE'] }
+  ],
+  vocales: [
+    { emoji: '🐝', prompt: '¿Con qué vocal empieza ABEJA?', speak: '¿Con qué vocal empieza abeja?', winSpeak: '¡Muy bien! Abeja empieza con la vocal A.', target: 'A', opts: ['A', 'E', 'O'] },
+    { emoji: '🐘', prompt: '¿Con qué vocal empieza ELEFANTE?', speak: '¿Con qué vocal empieza elefante?', winSpeak: '¡Muy bien! Elefante empieza con la vocal E.', target: 'E', opts: ['I', 'E', 'U'] },
+    { emoji: '🏝️', prompt: '¿Con qué vocal empieza ISLA?', speak: '¿Con qué vocal empieza isla?', winSpeak: '¡Muy bien! Isla empieza con la vocal I.', target: 'I', opts: ['A', 'O', 'I'] },
+    { emoji: '🐻', prompt: '¿Con qué vocal empieza OSO?', speak: '¿Con qué vocal empieza oso?', winSpeak: '¡Muy bien! Oso empieza con la vocal O.', target: 'O', opts: ['O', 'U', 'E'] },
+    { emoji: '🍇', prompt: '¿Con qué vocal empieza UVAS?', speak: '¿Con qué vocal empieza uvas?', winSpeak: '¡Muy bien! Uvas empieza con la vocal U.', target: 'U', opts: ['I', 'A', 'U'] }
+  ],
+  cuaderno: [
+    { emoji: '🎈', prompt: 'En la FIESTA hay globos. ¿Cuál palabra dice GLOBO?', speak: 'En la fiesta hay globos. ¿Cuál palabra dice globo?', winSpeak: '¡Muy bien! Ahí dice globo.', target: 'GLOBO', opts: ['GLOBO', 'SILLA', 'NUBE'] },
+    { emoji: '🌳', prompt: 'En el PARQUE jugamos bajo un...', speak: 'En el parque jugamos bajo un...', winSpeak: '¡Muy bien! Bajo un árbol.', target: 'ÁRBOL', opts: ['ÁRBOL', 'PLATO', 'RELOJ'] },
+    { emoji: '🖍️', prompt: '¿Con qué dibujamos trazos de colores?', speak: '¿Con qué dibujamos trazos de colores?', winSpeak: '¡Muy bien! Con crayón.', target: 'CRAYÓN', opts: ['CRAYÓN', 'CUCHARA', 'ZAPATO'] },
+    { emoji: '🪁', prompt: 'Vuela alto en el cielo del parque:', speak: 'Vuela alto en el cielo del parque', winSpeak: '¡Muy bien! La cometa vuela alto.', target: 'COMETA', opts: ['COMETA', 'CAMA', 'VASO'] }
+  ],
+  escritura: [
+    { emoji: '👧', prompt: 'Ordena las vocales: A - E - I - O - ___', speak: 'Ordena las vocales: A, E, I, O, ¿cuál sigue?', winSpeak: '¡Muy bien! Sigue la vocal U.', target: 'U', opts: ['U', 'A', 'E'] },
+    { emoji: '🏠', prompt: 'Completa la palabra: C A S ___', speak: 'Completa la palabra casa', winSpeak: '¡Muy bien! Dice casa.', target: 'A', opts: ['A', 'O', 'I'] },
+    { emoji: '🌞', prompt: 'El sol es amarillo. ¿Cuál oración es correcta?', speak: 'El sol es amarillo. Toca la oración correcta.', winSpeak: '¡Muy bien! El sol brilla.', target: 'El sol brilla', opts: ['El sol brilla', 'El sol nada', 'El sol ladra'] },
+    { emoji: '📛', prompt: 'Los nombres propios empiezan con letra...', speak: 'Los nombres propios empiezan con letra...', winSpeak: '¡Muy bien! Empiezan con mayúscula.', target: 'Mayúscula', opts: ['Mayúscula', 'Número', 'Dibujo'] }
+  ],
+  eval: [
+    { emoji: '🐝', prompt: 'Reto 1: Vocal inicial de ABEJA', speak: 'Reto 1: Vocal inicial de abeja', winSpeak: '¡Muy bien! Abeja empieza con A.', target: 'A', opts: ['A', 'E', 'I'] },
+    { emoji: '🐘', prompt: 'Reto 2: Vocal inicial de ELEFANTE', speak: 'Reto 2: Vocal inicial de elefante', winSpeak: '¡Muy bien! Elefante empieza con E.', target: 'E', opts: ['O', 'E', 'U'] },
+    { emoji: '🏝️', prompt: 'Reto 3: Vocal inicial de IGLÚ', speak: 'Reto 3: Vocal inicial de iglú', winSpeak: '¡Muy bien! Iglú empieza con I.', target: 'I', opts: ['I', 'A', 'O'] },
+    { emoji: '🐻', prompt: 'Reto 4: Vocal inicial de OJO', speak: 'Reto 4: Vocal inicial de ojo', winSpeak: '¡Muy bien! Ojo empieza con O.', target: 'O', opts: ['U', 'O', 'E'] },
+    { emoji: '🍇', prompt: 'Reto 5: Vocal inicial de UNO', speak: 'Reto 5: Vocal inicial de uno', winSpeak: '¡Muy bien! Uno empieza con U.', target: 'U', opts: ['A', 'I', 'U'] },
+    { emoji: '🍎', prompt: 'Reto 6: Empieza igual que MANO:', speak: 'Reto 6: Empieza igual que mano', winSpeak: '¡Muy bien! Mano y mesa empiezan igual.', target: 'MESA', opts: ['MESA', 'SOL', 'PATO'] },
+    { emoji: '🌙', prompt: 'Reto 7: Empieza igual que LUNA:', speak: 'Reto 7: Empieza igual que luna', winSpeak: '¡Muy bien! Luna y lápiz empiezan igual.', target: 'LÁPIZ', opts: ['GATO', 'LÁPIZ', 'DADO'] },
+    { emoji: '🐱', prompt: 'Reto 8: Rima con GATO:', speak: 'Reto 8: Rima con gato', winSpeak: '¡Muy bien! Gato rima con pato.', target: 'PATO', opts: ['PATO', 'FLOR', 'TREN'] },
+    { emoji: '🏠', prompt: 'Reto 9: Rima con CASA:', speak: 'Reto 9: Rima con casa', winSpeak: '¡Muy bien! Casa rima con taza.', target: 'TAZA', opts: ['PERRO', 'TAZA', 'SOL'] },
+    { emoji: '⭐', prompt: 'Reto 10: ¡Ya sabes leer las vocales!', speak: 'Reto 10: Toca todas las vocales juntas', winSpeak: '¡Felicidades! Leíste todas las vocales.', target: 'A E I O U', opts: ['A E I O U', '1 2 3 4 5', 'B C D F G'] }
+  ]
+};
+
+const SONGS_DATA = [
+  { title: '🎵 La Ronda de las Vocales', text: 'Salió la A, salió la A, no sé a dónde va... Salió la E, salió la E, no sé a dónde fue...' },
+  { title: '🎵 Sol Solecito', text: 'Sol solecito, caliéntame un poquito, por hoy, por mañana, por toda la semana.' },
+  { title: '🎵 Cinco Ratones', text: 'Cinco ratoncitos de colita gris, mueven las orejas, mueven la nariz.' }
+];
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function playTone(isOk) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = isOk ? 'sine' : 'triangle';
+    const now = audioCtx.currentTime;
+    if (isOk) {
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.1);
+      osc.frequency.setValueAtTime(783.99, now + 0.2);
+    } else {
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.setValueAtTime(190, now + 0.14);
+    }
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.start(now);
+    osc.stop(now + 0.36);
+  } catch (e) {}
+}
+
+function unlockSpeech() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx && !audioCtx) audioCtx = new Ctx();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.resume();
+    } catch (e) {}
+  }
+}
+
+function speakNativeFallback(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+  try {
+    const synth = window.speechSynthesis;
+    synth.resume();
+    const u = new SpeechSynthesisUtterance(String(text));
+    const voices = synth.getVoices();
+    const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+    if (esVoice) u.voice = esVoice;
+    u.lang = esVoice ? esVoice.lang : 'es-ES';
+    u.rate = 0.9;
+    u.volume = 1;
+    synth.speak(u);
+  } catch (e) {}
+}
+
+async function speak(text) {
+  if (!text) return;
+  unlockSpeech();
+  const cleanText = String(text).trim().slice(0, 180);
+
+  if (activeAudioPlayer) {
+    try {
+      activeAudioPlayer.pause();
+      activeAudioPlayer.currentTime = 0;
+    } catch (e) {}
+  }
+
+  if (ttsBlobCache[cleanText]) {
+    const cachedPlayer = new Audio(ttsBlobCache[cleanText]);
+    activeAudioPlayer = cachedPlayer;
+    cachedPlayer.play().catch(() => speakNativeFallback(cleanText));
+    return;
+  }
+
+  const urls = [
+    'https://api.streamelements.com/kappa/v2/speech?voice=Mia&text=' + encodeURIComponent(cleanText),
+    'https://dict.youdao.com/dictvoice?le=es&audio=' + encodeURIComponent(cleanText)
+  ];
+
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { referrerPolicy: 'no-referrer' });
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      if (!blob || blob.size < 200) continue;
+      const blobUrl = URL.createObjectURL(blob);
+      ttsBlobCache[cleanText] = blobUrl;
+      const player = new Audio(blobUrl);
+      activeAudioPlayer = player;
+      await player.play();
+      return;
+    } catch (e) {}
+  }
+
+  speakNativeFallback(cleanText);
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+function testAudioSystem() {
+  unlockSpeech();
+  speak('¡Hola! El sonido de Aventura Lectora está funcionando.');
+}
+
+function getStudents() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_STUDENTS) || '{}'); } catch(e) { return {}; }
+}
+function saveStudents(obj) {
+  try { localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(obj)); } catch(e) {}
+  syncHomeProgress(obj);
+  try {
+    fetch(FB_BASE + '/estudiantes_emergente.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(obj)
+    }).catch(() => {});
+  } catch(e) {}
+}
+
+async function syncStudentsFromCloud() {
+  try {
+    const res = await fetch(FB_BASE + '/estudiantes_emergente.json');
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      const merged = Object.assign({}, getStudents(), data);
+      localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(merged));
+      return merged;
+    }
+  } catch(e) {}
+  return getStudents();
+}
+
+function syncHomeProgress(studentsObj) {
+  try {
+    const homeMap = {};
+    Object.values(studentsObj).forEach(st => {
+      if (!st || !st.name) return;
+      const doneMap = {};
+      let idx = 0;
+      Object.keys(MODULES_META).forEach(mKey => {
+        const count = (st.progress && st.progress[mKey]) || 0;
+        for (let i = 0; i < count; i++) {
+          doneMap['E_' + idx] = true;
+          idx++;
+        }
+      });
+      homeMap[st.name] = { done: doneMap };
+    });
+    localStorage.setItem('av_emergente_v1', JSON.stringify(homeMap));
+  } catch(e) {}
+}
+
+function getJoinRequests() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_REQUESTS) || '[]'); } catch(e) { return []; }
+}
+function saveJoinRequests(list) {
+  try { localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(list)); } catch(e) {}
+  try {
+    fetch(FB_BASE + '/solicitudes_aula.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(list)
+    }).catch(() => {});
+  } catch(e) {}
+}
+
+async function syncRequestsFromCloud() {
+  try {
+    const res = await fetch(FB_BASE + '/solicitudes_aula.json');
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(data));
+      return data;
+    }
+  } catch(e) {}
+  return getJoinRequests();
+}
+
+async function syncTeachersFromCloud() {
+  try {
+    const res = await fetch(FB_BASE + '/docentes.json');
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      const arr = Array.isArray(data)
+        ? data.filter(Boolean)
+        : Object.keys(data).map(k => {
+            const item = data[k];
+            if (item && typeof item === 'object' && !item.code) item.code = k;
+            return item;
+          }).filter(Boolean);
+      if (arr.length) localStorage.setItem('av_teachers_v1', JSON.stringify(arr));
+      return arr;
+    }
+  } catch(e) {}
+  return getAllTeachers();
+}
+
+function selectAvatar(el) {
+  unlockSpeech();
+  document.querySelectorAll('.avatar-opt').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAvatar = el.dataset.av || '🦁';
+}
+
+function hasAcceptedRequest(reqs, st, codeToCheck) {
+  const normCode = String(codeToCheck || st.teacherCode || '').trim().toUpperCase();
+  return reqs.some(r =>
+    r.status === 'accepted' &&
+    (
+      r.studentId === st.id ||
+      String(r.studentName || '').trim().toLowerCase() === String(st.name || '').trim().toLowerCase()
+    ) &&
+    (!normCode || !r.teacherCode || String(r.teacherCode).trim().toUpperCase() === normCode)
+  );
+}
+
+async function enterStudent(existingId, autoOpenKey) {
+  unlockSpeech();
+  const students = getStudents();
+  let st = null;
+
+  if (existingId && students[existingId]) {
+    st = students[existingId];
+  } else {
+    const rawName = (document.getElementById('studentNameInput').value || '').trim();
+    const rawDocCode = (document.getElementById('studentTeacherCodeInput').value || '').trim().toUpperCase();
+
+    if (!rawName) {
+      alert('✍️ Escribe tu nombre para empezar a jugar.');
+      return null;
+    }
+
+    const foundKey = Object.keys(students).find(
+      k => String(students[k].name || '').trim().toLowerCase() === rawName.toLowerCase()
+    );
+
+    if (foundKey) {
+      st = students[foundKey];
+      if (selectedAvatar) st.avatar = selectedAvatar;
+      if (rawDocCode && String(st.teacherCode || '').trim().toUpperCase() !== rawDocCode) {
+        st.teacherCode = rawDocCode;
+        st.approved = false;
+      }
+    } else {
+      const id = 'st_' + Date.now();
+      st = {
+        id: id,
+        name: rawName,
+        avatar: selectedAvatar,
+        approved: false,
+        teacherCode: rawDocCode,
+        teacherName: rawDocCode ? 'Docente' : '',
+        progress: {},
+        stars: 0,
+        lastActive: new Date().toLocaleDateString('es-ES')
+      };
+      students[id] = st;
+    }
+  }
+
+  st.lastActive = new Date().toLocaleDateString('es-ES');
+  students[st.id] = st;
+  currentStudentId = st.id;
+  localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(students));
+  localStorage.setItem('av_current_student', st.name);
+  localStorage.setItem('av_active_student', st.name);
+  renderLobby();
+
+  if (!autoOpenKey) {
+    if (!st.approved && st.teacherCode) {
+      speak('Hola ' + st.name + ', ya puedes jugar en Círculo Mágico y Canciones.');
+    } else {
+      speak('Hola ' + st.name + ', elige tu cuadernillo.');
+    }
+  }
+
+  try {
+    const reqs = await syncRequestsFromCloud();
+    if (!st.approved && hasAcceptedRequest(reqs, st, st.teacherCode)) {
+      st.approved = true;
+    }
+    if (st.teacherCode) {
+      const teachers = await syncTeachersFromCloud();
+      const targetTeacher = teachers.find(
+        t => String(t.code || '').trim().toUpperCase() === String(st.teacherCode).trim().toUpperCase() && !t.blocked
+      );
+      if (targetTeacher) st.teacherName = targetTeacher.name;
+    }
+    students[st.id] = st;
+    saveStudents(students);
+    if (!st.approved && st.teacherCode) createAccessRequestForStudent(st);
+    renderLobby();
+  } catch (e) {}
+
+  return st;
+}
+
+function createAccessRequestForStudent(st) {
+  if (!st.teacherCode) return;
+  const reqs = getJoinRequests();
+  const alreadyPending = reqs.some(r =>
+    (r.studentId === st.id || String(r.studentName || '').trim().toLowerCase() === String(st.name || '').trim().toLowerCase()) &&
+    String(r.teacherCode || '').trim().toUpperCase() === String(st.teacherCode || '').trim().toUpperCase() &&
+    r.status === 'pending'
+  );
+  if (!alreadyPending) {
+    reqs.unshift({
+      id: 'req_' + Date.now(),
+      studentId: st.id,
+      studentName: st.name,
+      avatar: st.avatar,
+      teacherCode: st.teacherCode,
+      status: 'pending',
+      date: new Date().toLocaleString('es-ES')
+    });
+    saveJoinRequests(reqs);
+  }
+}
+
+function renderLobby() {
+  const students = getStudents();
+  const list = Object.values(students).filter(s => s && s.name);
+
+  const chipsBox = document.getElementById('savedStudentsList');
+  if (!list.length) {
+    chipsBox.innerHTML = '<span style="font-size:0.8rem;color:#94a3b8;">Aún no hay nombres guardados aquí.</span>';
+  } else {
+    chipsBox.innerHTML = list.map(s =>
+      `<button type="button" class="chip" onclick="enterStudent('${s.id}')">${s.avatar || '🦁'} ${escapeHtml(s.name)} ${s.approved ? '✅' : '⏳'}</button>`
+    ).join('');
+  }
+
+  const activeSt = currentStudentId ? students[currentStudentId] : list[0];
+  if (activeSt && !currentStudentId) currentStudentId = activeSt.id;
+
+  const banner = document.getElementById('activeStudentBanner');
+  if (activeSt) {
+    if (activeSt.approved) {
+      banner.innerHTML = `Jugando: ${activeSt.avatar || '🦁'} ${escapeHtml(activeSt.name)} · ✅ Aceptado por ${escapeHtml(activeSt.teacherName || 'Docente')} (${escapeHtml(activeSt.teacherCode || 'Aula')})`;
+    } else if (activeSt.teacherCode) {
+      banner.innerHTML = `Jugando: ${activeSt.avatar || '🦁'} ${escapeHtml(activeSt.name)} · ⏳ Solicitud enviada al aula ${escapeHtml(activeSt.teacherCode)} (Modo exploración)`;
+    } else {
+      banner.innerHTML = `Jugando: ${activeSt.avatar || '🦁'} ${escapeHtml(activeSt.name)} · 🌟 Modo exploración (Escribe el código de tu docente para desbloquear todo)`;
+    }
+  } else {
+    banner.innerHTML = 'Escribe tu nombre arriba para guardar tus estrellas y conectar con tu docente.';
+  }
+
+  const modGrid = document.getElementById('modulesGrid');
+  modGrid.innerHTML = Object.keys(MODULES_META).map(key => {
+    const m = MODULES_META[key];
+    const isFree = (key === 'circulo' || key === 'canciones');
+    const isUnlocked = !activeSt || activeSt.approved || isFree;
+    const totalActs = key === 'canciones' ? SONGS_DATA.length : (ACTIVITIES[key] ? ACTIVITIES[key].length : 4);
+    const doneActs = activeSt && activeSt.progress ? (activeSt.progress[key] || 0) : 0;
+    const isDone = doneActs >= totalActs;
+
+    let badge = '▶️ Disponible';
+    if (!isUnlocked) badge = '🔒 Esperando aval docente';
+    else if (isDone) badge = '✅ Completado (' + doneActs + '/' + totalActs + ')';
+    else if (doneActs > 0) badge = '⭐ En progreso (' + doneActs + '/' + totalActs + ')';
+
+    return `
+      <div class="mod-card ${m.css} ${!isUnlocked ? 'mod-locked' : ''} ${isDone ? 'mod-done' : ''}" onclick="openModule('${key}')">
+        <span class="mod-status-badge">${badge}</span>
+        <div class="mod-title">${m.title}</div>
+        <div class="mod-sub">${m.sub}</div>
+      </div>
+    `;
+  }).join('');
+
+  const podiumBox = document.getElementById('podiumList');
+  if (!list.length) {
+    podiumBox.innerHTML = '<div style="text-align:center;font-size:0.84rem;color:#92400e;">¡Sé el primero en entrar y ganar estrellas! ⭐</div>';
+  } else {
+    const sorted = [...list].sort((a, b) => (b.stars || 0) - (a.stars || 0));
+    const medals = ['🥇', '🥈', '🥉'];
+    podiumBox.innerHTML = sorted.slice(0, 5).map((s, i) => `
+      <div class="podium-row">
+        <span>${medals[i] || '🏅'} ${s.avatar || '🦁'} ${escapeHtml(s.name)}</span>
+        <span>⭐ ${s.stars || 0} estrellas</span>
+      </div>
+    `).join('');
+  }
+}
+
+async function openModule(key) {
+  unlockSpeech();
+  let students = getStudents();
+  let st = currentStudentId ? students[currentStudentId] : null;
+
+  if (!st) {
+    const typedName = (document.getElementById('studentNameInput').value || '').trim();
+    if (typedName) {
+      st = await enterStudent(null, key);
+      students = getStudents();
+    }
+  }
+
+  if (!st) {
+    alert('👆 Primero escribe tu nombre y toca "Entrar a jugar".');
+    return;
+  }
+
+  const isFree = (key === 'circulo' || key === 'canciones');
+  if (!st.approved && !isFree) {
+    if (st.teacherCode) {
+      createAccessRequestForStudent(st);
+      alert('⏳ Tu solicitud ya fue enviada al aula ' + st.teacherCode + '. Cuando tu docente te acepte se abrirá este cuadernillo.\n\nMientras tanto puedes jugar en 🔵 Círculo Mágico y 🎵 Canciones y Rimas.');
+    } else {
+      alert('🔒 Para abrir este cuadernillo ingresa arriba el código de tu docente y toca "Entrar a jugar" para enviarle solicitud.');
+    }
+    return;
+  }
+
+  currentModuleKey = key;
+  currentStepIdx = 0;
+  document.getElementById('viewNinos').classList.add('hidden');
+  document.getElementById('viewActivity').classList.remove('hidden');
+  renderActivity();
+}
+
+function backToLobby() {
+  document.getElementById('viewActivity').classList.add('hidden');
+  document.getElementById('viewNinos').classList.remove('hidden');
+  renderLobby();
+}
+
+function speakPrompt() {
+  const item = (ACTIVITIES[currentModuleKey] || [])[currentStepIdx];
+  if (item) speak(item.speak);
+}
+
+function speakOption(idx) {
+  const item = (ACTIVITIES[currentModuleKey] || [])[currentStepIdx];
+  if (item && item.opts[idx]) speak(item.opts[idx]);
+}
+
+function selectOption(idx) {
+  const item = (ACTIVITIES[currentModuleKey] || [])[currentStepIdx];
+  if (item && item.opts[idx]) checkOption(item.opts[idx]);
+}
+
+function renderActivity() {
+  const meta = MODULES_META[currentModuleKey];
+  document.getElementById('actTitleBadge').textContent = meta.title;
+  const body = document.getElementById('actBody');
+
+  if (currentModuleKey === 'canciones') {
+    document.getElementById('actCounter').textContent = SONGS_DATA.length + ' canciones';
+    document.getElementById('actProgBar').style.width = '100%';
+    body.innerHTML = SONGS_DATA.map((s, idx) => `
+      <div class="song-item">
+        <div style="font-weight:900;color:#0f766e;margin-bottom:4px;">${s.title}</div>
+        <p style="font-size:0.92rem;line-height:1.45;margin-bottom:8px;">${s.text}</p>
+        <button type="button" class="btn-sm btn-green" onclick="playSong(${idx})">🔊 Escuchar canción</button>
+      </div>
+    `).join('');
+    return;
+  }
+
+  const list = ACTIVITIES[currentModuleKey] || [];
+  if (currentStepIdx >= list.length) {
+    document.getElementById('actCounter').textContent = '¡Completado!';
+    document.getElementById('actProgBar').style.width = '100%';
+    body.innerHTML = `
+      <div class="prompt-card">
+        <div class="big-emoji">🎉🏆🎉</div>
+        <h3 style="color:#16a34a;margin-bottom:8px;">¡Excelente trabajo!</h3>
+        <p style="margin-bottom:14px;">Completaste todo el cuadernillo <b>${meta.title}</b>.</p>
+        <button type="button" class="btn-primary" onclick="backToLobby()">⬅️ Volver a elegir otro cuadernillo</button>
+      </div>
+    `;
+    playTone(true);
+    speak('¡Felicidades! Completaste todo el cuadernillo.');
+    return;
+  }
+
+  const item = list[currentStepIdx];
+  const pct = Math.round((currentStepIdx / list.length) * 100);
+  document.getElementById('actCounter').textContent = `Reto ${currentStepIdx + 1} de ${list.length}`;
+  document.getElementById('actProgBar').style.width = pct + '%';
+
+  body.innerHTML = `
+    <div class="prompt-card">
+      <div class="big-emoji" onclick="speakPrompt()">${item.emoji}</div>
+      <h3 style="margin-bottom:10px;font-size:1.25rem;">${escapeHtml(item.prompt)}</h3>
+      <button type="button" class="btn-sm btn-amber" onclick="speakPrompt()">🔊 Escuchar pregunta</button>
+      <div style="font-size:0.78rem;color:#64748b;margin-top:8px;font-weight:700;">Toca la bocina 🔊 para escuchar qué dice cada opción:</div>
+      <div class="opts-grid">
+        ${item.opts.map((o, i) => `
+          <div class="opt-wrap">
+            <button type="button" class="opt-listen" title="Escuchar opción" onclick="speakOption(${i})">🔊</button>
+            <button type="button" class="opt-card" onclick="selectOption(${i})">${escapeHtml(o)}</button>
+          </div>
+        `).join('')}
+      </div>
+      <div id="actFeedback"></div>
+    </div>
+  `;
+  speak(item.speak);
+}
+
+function playSong(idx) {
+  const s = SONGS_DATA[idx];
+  speak(s.text);
+  const students = getStudents();
+  if (currentStudentId && students[currentStudentId]) {
+    const st = students[currentStudentId];
+    st.progress = st.progress || {};
+    st.progress.canciones = Math.min(SONGS_DATA.length, (st.progress.canciones || 0) + 1);
+    st.stars = (st.stars || 0) + 1;
+    saveStudents(students);
+  }
+}
+
+function checkOption(chosen) {
+  const list = ACTIVITIES[currentModuleKey] || [];
+  const item = list[currentStepIdx];
+  const fb = document.getElementById('actFeedback');
+  if (chosen === item.target) {
+    playTone(true);
+    const mensajeGanador = item.winSpeak || ('¡Muy bien! ' + chosen);
+    fb.innerHTML = '<div class="fb-msg fb-ok">✅ ' + escapeHtml(mensajeGanador) + ' ⭐</div>';
+    speak(mensajeGanador);
+    const students = getStudents();
+    if (currentStudentId && students[currentStudentId]) {
+      const st = students[currentStudentId];
+      st.progress = st.progress || {};
+      const prev = st.progress[currentModuleKey] || 0;
+      if (currentStepIdx + 1 > prev) {
+        st.progress[currentModuleKey] = currentStepIdx + 1;
+      }
+      st.stars = (st.stars || 0) + 1;
+      saveStudents(students);
+    }
+    setTimeout(() => {
+      currentStepIdx++;
+      renderActivity();
+    }, 2400);
+  } else {
+    playTone(false);
+    fb.innerHTML = '<div class="fb-msg fb-err">❌ Dijiste "' + escapeHtml(chosen) + '". Intenta otra vez, tú puedes.</div>';
+    speak(chosen + '. Intenta otra vez.');
+  }
+}
+
+/* === NAVEGACIÓN DE PESTAÑAS === */
+function switchMainView(tab) {
+  document.getElementById('tabNinos').classList.remove('active');
+  document.getElementById('tabDocente').classList.remove('active');
+  document.getElementById('tabKeseli').classList.remove('active');
+
+  document.getElementById('viewNinos').classList.add('hidden');
+  document.getElementById('viewActivity').classList.add('hidden');
+  document.getElementById('viewDocente').classList.add('hidden');
+  document.getElementById('viewKeseli').classList.add('hidden');
+
+  if (tab === 'ninos') {
+    document.getElementById('tabNinos').classList.add('active');
+    document.getElementById('viewNinos').classList.remove('hidden');
+    renderLobby();
+  } else if (tab === 'docente') {
+    document.getElementById('tabDocente').classList.add('active');
+    document.getElementById('viewDocente').classList.remove('hidden');
+    checkDocenteSession();
+  } else if (tab === 'keseli') {
+    document.getElementById('tabKeseli').classList.add('active');
+    document.getElementById('viewKeseli').classList.remove('hidden');
+    checkKeseliSession();
+  }
+}
+
+/* === PANEL DOCENTE + NOTIFICACIONES AISLADAS POR CÓDIGO === */
+function getStaffSession() {
+  try { return JSON.parse(localStorage.getItem('av_staff_session') || 'null'); } catch(e) { return null; }
+}
+
+function getAllTeachers() {
+  try { return JSON.parse(localStorage.getItem('av_teachers_v1') || '[]'); } catch(e) { return []; }
+}
+
+async function verifyDocenteAccess() {
+  const code = (document.getElementById('docenteCodeInput').value || '').trim().toUpperCase();
+  if (!code) { alert('Escribe tu código docente.'); return; }
+
+  const teachers = await syncTeachersFromCloud();
+
+  if (ADMIN_MASTER_CODES.includes(code)) {
+    localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Administrador', name: 'Admin Principal', code: code }));
+    checkDocenteSession();
+    return;
+  }
+
+  const dynCode = (localStorage.getItem('av_dynamic_teacher_code') || '').trim().toUpperCase();
+  const found = teachers.find(t => String(t.code || '').trim().toUpperCase() === code);
+
+  if (found) {
+    if (found.blocked || found.authorized === false) {
+      alert('⛔ Tu acceso docente está deshabilitado. Contacta a Keseli / Administración.');
+      return;
+    }
+    localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Docente', name: found.name || 'Docente', code: code }));
+    checkDocenteSession();
+  } else if (dynCode && code === dynCode) {
+    localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Docente', name: 'Docente Aula', code: code }));
+    checkDocenteSession();
+  } else {
+    alert('❌ Código docente no reconocido.');
+  }
+}
+
+async function checkDocenteSession() {
+  const sess = getStaffSession();
+  if (sess && (sess.role === 'Docente' || sess.role === 'Administrador')) {
+    document.getElementById('docenteLoginBox').classList.add('hidden');
+    document.getElementById('docenteDashboard').classList.remove('hidden');
+    await renderDocenteDashboard(sess);
+  } else {
+    document.getElementById('docenteLoginBox').classList.remove('hidden');
+    document.getElementById('docenteDashboard').classList.add('hidden');
+  }
+}
+
+async function renderDocenteDashboard(sess) {
+  const reqs = await syncRequestsFromCloud();
+  const myCode = String(sess.code || '').trim().toUpperCase();
+  const isAdmin = sess.role === 'Administrador';
+
+  const pending = reqs.filter(r => r.status === 'pending' && (isAdmin || String(r.teacherCode || '').toUpperCase() === myCode));
+
+  const cloudStudentsObj = await syncStudentsFromCloud();
+  const allStudents = Object.values(cloudStudentsObj).filter(s => s && s.name);
+
+  const myStudents = isAdmin
+    ? allStudents
+    : allStudents.filter(s => String(s.teacherCode || '').toUpperCase() === myCode);
+
+  let notifHtml = '';
+  if (pending.length > 0) {
+    notifHtml = `
+      <div style="background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-bottom:14px;">
+        <div style="font-weight:900;color:#92400e;margin-bottom:6px;">
+          🔔 Solicitudes para tu aula (${escapeHtml(myCode)}): ${pending.length} estudiante(s) piden ingreso
+        </div>
+        ${pending.map(r => `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#fff;padding:8px 10px;border-radius:10px;margin-top:6px;border:1px solid #fde68a;">
+            <div><strong>${r.avatar || '🦁'} ${escapeHtml(r.studentName)}</strong> <small style="color:#64748b;">(${escapeHtml(r.date)})</small></div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-sm btn-green" onclick="respondJoinRequest('${r.id}', true)">✅ Aceptar en mi aula</button>
+              <button type="button" class="btn-sm btn-red" onclick="respondJoinRequest('${r.id}', false)">❌ Rechazar</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    notifHtml = `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:8px 12px;font-size:0.83rem;color:#166534;margin-bottom:12px;">✅ Aula <strong>${escapeHtml(myCode)}</strong> al día: no tienes solicitudes pendientes.</div>`;
+  }
+
+  let tableHtml = '';
+  if (!myStudents.length) {
+    tableHtml = '<p style="color:#64748b;font-size:0.86rem;">Aún no hay estudiantes registrados en tu aula (' + escapeHtml(myCode) + ').</p>';
+  } else {
+    tableHtml = `
+      <table>
+        <thead>
+          <tr>
+            <th>Estudiante</th>
+            <th>Estado</th>
+            <th>Estrellas</th>
+            <th>Cuadernillos</th>
+            <th>Acción Docente</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${myStudents.map(s => {
+            const doneMods = Object.keys(s.progress || {}).filter(k => (s.progress[k] || 0) > 0).length;
+            return `
+              <tr>
+                <td>${s.avatar || '🦁'} <strong>${escapeHtml(s.name)}</strong><br><small style="color:#64748b;">Último acceso: ${escapeHtml(s.lastActive || '-')}</small></td>
+                <td>${s.approved ? '<span style="color:#16a34a;font-weight:800;">✅ Aceptado</span>' : '<span style="color:#d97706;font-weight:800;">⏳ Pendiente</span>'}</td>
+                <td>⭐ ${s.stars || 0}</td>
+                <td>${doneMods} / ${Object.keys(MODULES_META).length}</td>
+                <td>
+                  ${!s.approved
+                    ? `<button type="button" class="btn-sm btn-green" onclick="approveStudentDirect('${s.id}')">✅ Dar Aval</button>`
+                    : `<button type="button" class="btn-sm btn-gray" onclick="revokeStudentDirect('${s.id}')">🔒 Revocar</button>`}
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  document.getElementById('docenteStudentsTable').innerHTML = notifHtml + tableHtml;
+}
+
+function respondJoinRequest(reqId, accept) {
+  const sess = getStaffSession() || { name: 'Docente', code: '' };
+  const reqs = getJoinRequests();
+  const students = getStudents();
+
+  const req = reqs.find(r => r.id === reqId);
+  if (req) {
+    req.status = accept ? 'accepted' : 'rejected';
+    if (accept) {
+      if (students[req.studentId]) {
+        students[req.studentId].approved = true;
+        students[req.studentId].teacherName = sess.name || 'Docente';
+        students[req.studentId].teacherCode = req.teacherCode || sess.code || '';
+      } else {
+        students[req.studentId] = {
+          id: req.studentId,
+          name: req.studentName,
+          avatar: req.avatar || '🦁',
+          approved: true,
+          teacherName: sess.name || 'Docente',
+          teacherCode: req.teacherCode || sess.code || '',
+          progress: {},
+          stars: 0,
+          lastActive: new Date().toLocaleDateString('es-ES')
+        };
+      }
+      saveStudents(students);
+    }
+    saveJoinRequests(reqs);
+  }
+  renderDocenteDashboard(sess);
+}
+
+function approveStudentDirect(stId) {
+  const sess = getStaffSession() || { name: 'Docente', code: '' };
+  const students = getStudents();
+  if (students[stId]) {
+    students[stId].approved = true;
+    students[stId].teacherName = sess.name || 'Docente';
+    if (!students[stId].teacherCode) students[stId].teacherCode = sess.code || '';
+    saveStudents(students);
+  }
+  const reqs = getJoinRequests();
+  reqs.forEach(r => { if (r.studentId === stId && r.status === 'pending') r.status = 'accepted'; });
+  saveJoinRequests(reqs);
+  renderDocenteDashboard(sess);
+}
+
+function revokeStudentDirect(stId) {
+  const sess = getStaffSession() || { name: 'Docente', code: '' };
+  const students = getStudents();
+  if (students[stId]) {
+    students[stId].approved = false;
+    saveStudents(students);
+  }
+  renderDocenteDashboard(sess);
+}
+
+function exportDocenteReport() {
+  const sess = getStaffSession() || { code: '', role: 'Docente' };
+  const myCode = String(sess.code || '').trim().toUpperCase();
+  const all = Object.values(getStudents()).filter(s => s && s.name);
+  const students = sess.role === 'Administrador' ? all : all.filter(s => String(s.teacherCode || '').toUpperCase() === myCode);
+
+  if (!students.length) { alert('No hay estudiantes en tu aula para exportar.'); return; }
+  const rows = ['Estudiante,Estado,Aula,Docente,Estrellas,Circulo,Adquisicion,Vocales,Cuaderno,Escritura,Evaluacion'];
+  students.forEach(s => {
+    const p = s.progress || {};
+    rows.push(`"${s.name}",${s.approved ? 'Aceptado' : 'Pendiente'},"${s.teacherCode || ''}","${s.teacherName || ''}",${s.stars || 0},${p.circulo || 0},${p.adquisicion || 0},${p.vocales || 0},${p.cuaderno || 0},${p.escritura || 0},${p.eval || 0}`);
+  });
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Reporte_Etapa_Emergente_' + (myCode || 'Aula') + '.csv';
+  a.click();
+}
+
+function logoutDocente() {
+  localStorage.removeItem('av_staff_session');
+  switchMainView('ninos');
+}
+
+/* === PANEL KESELI === */
+function verifyKeseliAccess() {
+  const code = (document.getElementById('keseliCodeInput').value || '').trim().toUpperCase();
+  if (ADMIN_MASTER_CODES.includes(code)) {
+    localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Administrador', name: 'Keseli', code: code }));
+    checkKeseliSession();
+  } else {
+    alert('❌ Contraseña maestra incorrecta.');
+  }
+}
+
+async function checkKeseliSession() {
+  const sess = getStaffSession();
+  if (sess && sess.role === 'Administrador') {
+    document.getElementById('keseliLoginBox').classList.add('hidden');
+    document.getElementById('keseliDashboard').classList.remove('hidden');
+    await renderKeseliDashboard();
+  } else {
+    document.getElementById('keseliLoginBox').classList.remove('hidden');
+    document.getElementById('keseliDashboard').classList.add('hidden');
+  }
+}
+
+async function addTeacherKeseli() {
+  const name = (document.getElementById('newDocName').value || '').trim();
+  const code = (document.getElementById('newDocCode').value || '').trim().toUpperCase();
+  if (!name || !code) { alert('Completa nombre y código del docente.'); return; }
+
+  const list = await syncTeachersFromCloud();
+  const newTeacher = { id: 'doc_' + Date.now(), name: name, code: code, authorized: true, blocked: false };
+  const idx = list.findIndex(t => String(t.code || '').trim().toUpperCase() === code);
+  if (idx >= 0) list[idx] = Object.assign(list[idx], newTeacher);
+  else list.push(newTeacher);
+
+  localStorage.setItem('av_teachers_v1', JSON.stringify(list));
+  try {
+    await fetch(FB_BASE + '/docentes.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(list)
+    });
+  } catch(e) {}
+
+  document.getElementById('newDocName').value = '';
+  document.getElementById('newDocCode').value = '';
+  await renderKeseliDashboard();
+  alert('✅ Docente "' + name + '" agregado con código: ' + code);
+}
+
+async function toggleTeacherKeseli(idx) {
+  const list = getAllTeachers();
+  if (list[idx]) {
+    list[idx].blocked = !list[idx].blocked;
+    list[idx].authorized = !list[idx].blocked;
+    localStorage.setItem('av_teachers_v1', JSON.stringify(list));
+    try {
+      await fetch(FB_BASE + '/docentes.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(list)
+      });
+    } catch(e) {}
+  }
+  await renderKeseliDashboard();
+}
+
+async function renderKeseliDashboard() {
+  const teachers = await syncTeachersFromCloud();
+  document.getElementById('keseliTeachersList').innerHTML = teachers.length
+    ? teachers.map((t, idx) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:6px 10px;border-radius:8px;margin-top:6px;border:1px solid #cbd5e1;">
+        <span>👩‍🏫 <strong>${escapeHtml(t.name)}</strong> · Código: <code>${escapeHtml(t.code)}</code></span>
+        <button type="button" class="btn-sm ${t.blocked ? 'btn-red' : 'btn-green'}" onclick="toggleTeacherKeseli(${idx})">${t.blocked ? '⛔ Bloqueado' : '✅ Activo'}</button>
+      </div>
+    `).join('')
+    : '<small style="color:#64748b;">No hay docentes registrados aún.</small>';
+
+  const cloudStudentsObj = await syncStudentsFromCloud();
+  const students = Object.values(cloudStudentsObj).filter(s => s && s.name);
+  document.getElementById('keseliStudentsTable').innerHTML = students.length
+    ? `<table><thead><tr><th>Estudiante</th><th>Aula / Docente</th><th>Estrellas</th><th>Estado</th></tr></thead><tbody>` +
+      students.map(s => `<tr><td>${s.avatar || '🦁'} ${escapeHtml(s.name)}</td><td>${escapeHtml(s.teacherCode || '-')} (${escapeHtml(s.teacherName || 'Sin asignar')})</td><td>⭐ ${s.stars || 0}</td><td>${s.approved ? '✅ Aceptado' : '⏳ Pendiente'}</td></tr>`).join('') +
+      `</tbody></table>`
+    : '<small style="color:#64748b;">No hay estudiantes registrados todavía.</small>';
+}
+
+(async function initApp() {
+  renderLobby();
+  await syncStudentsFromCloud();
+  renderLobby();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lectura Consolidada · Comprensión Lectora</title>
+<style>
+  :root { --p:#0284c7; --s:#10b981; --a:#f59e0b; --d:#ef4444; --bg:#f8fafc; --c:#ffffff; --t:#1e293b; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+  body { background:var(--bg); color:var(--t); padding:14px; max-width:860px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--p); color:#fff; padding:14px; border-radius:14px; margin-bottom:14px; }
+  h1 { font-size:1.22rem; }
+  .btn { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; font-size:0.94rem; transition:0.15s; }
+  .btn:active { transform:scale(0.97); }
+  .btn-p { background:var(--p); color:#fff; }
+  .btn-s { background:var(--s); color:#fff; }
+  .btn-a { background:var(--a); color:#fff; }
+  .btn-o { background:#e2e8f0; color:var(--t); }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px; }
+  .tab { padding:8px 14px; border-radius:10px; background:#e2e8f0; font-weight:700; cursor:pointer; white-space:nowrap; border:2px solid transparent; }
+  .tab.active { background:var(--p); color:#fff; }
+  .tab.done { border-color:var(--s); background:#d1fae5; color:#065f46; }
+  .card { background:var(--c); border-radius:16px; padding:18px; box-shadow:0 4px 12px rgba(0,0,0,0.06); margin-bottom:14px; }
+  .story-box { background:#f0f9ff; border:2px solid #bae6fd; border-radius:14px; padding:14px; margin-bottom:14px; line-height:1.55; }
+  .story-header { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .story-icon { font-size:2.6rem; }
+  .q-box { background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:14px; margin-top:10px; }
+  .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-top:12px; }
+  .opt-btn { background:#ffffff; border:2px solid #cbd5e1; border-radius:12px; padding:12px; font-size:1rem; font-weight:700; cursor:pointer; text-align:center; }
+  .opt-btn:hover { border-color:var(--p); background:#f0f9ff; }
+  .fb { margin-top:12px; padding:12px; border-radius:10px; font-weight:700; text-align:center; display:none; }
+  .fb.ok { display:block; background:#d1fae5; color:#065f46; }
+  .fb.err { display:block; background:#fee2e2; color:#991b1b; }
+  .doc-bar { display:none; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1; }
+  .diploma { border:6px double #f59e0b; background:#fffbeb; border-radius:18px; padding:24px; text-align:center; }
+  @media print {
+    body * { visibility:hidden; }
+    #printArea, #printArea * { visibility:visible; }
+    #printArea { position:absolute; left:0; top:0; width:100%; padding:16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📖 Lectura Consolidada · Comprensión Lectora</h1>
+    <small id="studentLabel">Estudiante: Invitado</small>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-a" onclick="openEvalModal()">🖨️ Evaluación</button>
+    <button type="button" class="btn btn-o" onclick="location.href='index.html'">🏠 Menú</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabsBar"></div>
+<div class="card" id="stageCard"></div>
+<div id="printArea" style="display:none;"></div>
+
+<script>
+const STAGE_ID = 'consolidada';
+const READINGS = [
+  {
+    id:'L1',
+    short:'1. Raquel y su té',
+    title:'Raquel y el té de manzanilla',
+    icon:'🍵🍰',
+    text:'Raquel está en cama porque se siente mal. Ayer en la fiesta de cumpleaños de Karla, su mejor amiga, comió mucho pastel de cereza con chocolate.<br><br>Rebeca intenta animar a Raquel y le cocina un té de manzanilla. Ella está preocupada por la salud de su nieta Raquel. Raquel se siente mejor después de tomar su té.',
+    questions:[
+      {
+        icon:'🩺',
+        prompt:'1. Observa las imágenes y completa la frase: Raquel necesita visitar al...',
+        target:'👨‍⚕️ Médico',
+        opts:['👨‍⚕️ Médico', '👩‍🏫 Maestra', '👩‍🍳 Cocinera']
+      },
+      {
+        icon:'😊',
+        prompt:'2. Raquel tomó un té de manzanilla y ahora se siente...',
+        target:'😊 Feliz y mejor',
+        opts:['😢 Triste', '😊 Feliz y mejor', '😠 Enojada']
+      },
+      {
+        icon:'💡',
+        prompt:'3. ¿Cuál es la idea principal del texto?',
+        target:'Raquel está enferma por eso toma té de manzanilla.',
+        opts:[
+          'Raquel es la nieta favorita de Rebeca.',
+          'Karla tuvo una fiesta de cumpleaños.',
+          'Raquel está enferma por eso toma té de manzanilla.'
+        ]
+      },
+      {
+        icon:'✅',
+        prompt:'4. Según el texto, ¿cuál de estas afirmaciones es VERDADERA?',
+        target:'A Raquel le hizo daño la comida.',
+        opts:[
+          'A Raquel le duele la cabeza.',
+          'A Raquel le hizo daño la comida.',
+          'El pastel de Karla era de vainilla.'
+        ]
+      },
+      {
+        icon:'📝',
+        prompt:'5. Elige el título más adecuado para esta lectura:',
+        target:'El té de manzanilla para Raquel',
+        opts:[
+          'El té de manzanilla para Raquel',
+          'El cumpleaños de Rebeca',
+          'Cómo cocinar un pastel'
+        ]
+      }
+    ]
+  },
+  {
+    id:'L2',
+    short:'2. El viaje de Valentina',
+    title:'El viaje de Valentina',
+    icon:'✈️🧳',
+    text:'Valentina visita a su abuelo Daniel en Panamá el lunes por la mañana. Ella abordará el avión con su familia: Verónica, su mamá; Julio, su papá y su hermano menor, Juan.<br><br>En su equipaje lleva un lindo vestido verde, un sombrero y una cámara fotográfica. Durante el viaje tomará muchas fotografías de recuerdo.<br><br>Valentina volará de regreso a su casa el viernes por la noche.',
+    questions:[
+      {
+        icon:'👴',
+        prompt:'1. Completa el texto: Valentina visita a su _____________ en Panamá.',
+        target:'abuelo Daniel',
+        opts:['abuelo Daniel', 'tío Diego', 'primo Juan']
+      },
+      {
+        icon:'✈️',
+        prompt:'2. Completa el texto: Ella abordará el ________ con su ________.',
+        target:'avión / familia',
+        opts:['barco / amiga', 'avión / familia', 'tren / maestra']
+      },
+      {
+        icon:'👗',
+        prompt:'3. Completa el texto: En su equipaje lleva un lindo __________ verde.',
+        target:'vestido',
+        opts:['sombrero', 'vestido', 'zapato']
+      },
+      {
+        icon:'🌎',
+        prompt:'4. ¿A qué país viaja Valentina y qué día regresa?',
+        target:'Panamá · viernes',
+        opts:['El Salvador · lunes', 'Panamá · viernes', 'Canadá · miércoles']
+      }
+    ]
+  },
+  {
+    id:'L3',
+    short:'3. La orquesta',
+    title:'La orquesta',
+    icon:'🎻🎷',
+    text:'Juan, Jorge y Marcela son músicos de la orquesta escolar.<br><br>Juan es saxofonista, Marcela es violinista y Jorge ama tocar el violonchelo. Ellos son felices tocando sus instrumentos musicales.<br><br>Por eso ensayan todos los viernes por las tardes. El público los pone nerviosos, pero siempre disfrutan tocar sus instrumentos.',
+    questions:[
+      {
+        icon:'🎻',
+        prompt:'1. ¿Quién toca el violín (instrumento pequeño de cuerda frotada con arco)?',
+        target:'Marcela',
+        opts:['Juan', 'Jorge', 'Marcela']
+      },
+      {
+        icon:'🎷',
+        prompt:'2. ¿Quién toca el saxofón (instrumento de viento en forma de J)?',
+        target:'Juan',
+        opts:['Juan', 'Jorge', 'Marcela']
+      },
+      {
+        icon:'🎻',
+        prompt:'3. ¿Quién toca el violonchelo (instrumento grande de cuerda que se toca sentado)?',
+        target:'Jorge',
+        opts:['Juan', 'Jorge', 'Marcela']
+      },
+      {
+        icon:'🎶',
+        prompt:'4. Completa la frase: Marcela y sus amigos ensayan todos los...',
+        target:'viernes por las tardes',
+        opts:['lunes por la mañana', 'viernes por las tardes', 'domingos por la noche']
+      }
+    ]
+  },
+  {
+    id:'L4',
+    short:'4. Sin abejas no hay vida',
+    title:'Sin abejas no hay vida',
+    icon:'🐝🌻',
+    text:'Las abejas no solo producen miel. También realizan el proceso de polinización. Se encargan de transportar el polen de una planta a otra. Así las plantas crecen y producen diferentes frutos.<br><br>Algunos animales se nutren de plantas. Las personas se alimentan de animales, plantas y sus frutos.<br><br>Si las abejas no realizan el proceso de la polinización, no tendríamos suficientes fuentes de alimentos y la vida de todos en el planeta estaría en riesgo.',
+    questions:[
+      {
+        icon:'🌼',
+        prompt:'1. Completa según el texto: Las abejas _________ el proceso de la polinización.',
+        target:'efectúan',
+        opts:['efectúan', 'riesgo', 'nutren']
+      },
+      {
+        icon:'🐝',
+        prompt:'2. Completa según el texto: Las abejas se encargan de _________ el polen de una planta a otra.',
+        target:'trasladar',
+        opts:['riesgo', 'trasladar', 'nutren']
+      },
+      {
+        icon:'🍎',
+        prompt:'3. Completa según el texto: Los seres vivos se _________ de las plantas y sus frutos.',
+        target:'nutren',
+        opts:['efectúan', 'riesgo', 'nutren']
+      },
+      {
+        icon:'🌍',
+        prompt:'4. Completa según el texto: Sin las abejas la vida en el planeta estaría en...',
+        target:'riesgo',
+        opts:['riesgo', 'trasladar', 'efectúan']
+      }
+    ]
+  },
+  {
+    id:'L5',
+    short:'5. Las descripciones',
+    title:'Taller de escritura: Las descripciones',
+    icon:'🐶🚗',
+    text:'Observa el ejemplo del perro y describe los objetos y animales:<br>• <b>El perro</b> tiene ojos azules, dos orejas y cuatro patas. Es pequeño, café y alegre.<br>• <b>El carro</b> tiene cuatro llantas y dos puertas. Es rojo y mediano.<br>• <b>El sol</b> es una estrella amarilla, redonda y muy grande.<br>• <b>La vaca</b> es un animal grande, de color blanco con manchas negras.',
+    questions:[
+      {
+        icon:'🚗',
+        prompt:'1. Observa el dibujo del carro: ¿Qué tiene y de qué color es?',
+        target:'Tiene cuatro llantas y es rojo',
+        opts:['Tiene dos patas y es azul', 'Tiene cuatro llantas y es rojo', 'Tiene alas y es verde']
+      },
+      {
+        icon:'☀️',
+        prompt:'2. Observa el dibujo del sol: ¿Qué es y de qué color es?',
+        target:'Es una estrella amarilla y grande',
+        opts:['Es una estrella amarilla y grande', 'Es una flor morada y pequeña', 'Es una nube gris']
+      },
+      {
+        icon:'🐄',
+        prompt:'3. Observa el dibujo de la vaca: ¿De qué color es y cuál es su tamaño?',
+        target:'Blanca con manchas negras y grande',
+        opts:['Café y muy pequeña', 'Blanca con manchas negras y grande', 'Amarilla y mediana']
+      }
+    ]
+  },
+  {
+    id:'L6',
+    short:'6. Poema: ¡A jugar!',
+    title:'Poema: ¡A jugar! (Ismael Parraguez)',
+    icon:'🛝🤸',
+    text:'¡A jugar! que ya es la hora<br>del recreo y del placer!<br>¡Ya estudiamos, pues ahora,<br>vamos, vamos a correr!<br><br>Lleno el pecho de alegría,<br>juguemos sin descansar<br>como pájaros que el día<br>ha venido a despertar.<br><br>¡A jugar! besan mi frente<br>frescas brisas al pasar,<br>repitiendo alegremente:<br>¡vamos, vamos a jugar!',
+    questions:[
+      {
+        icon:'🛝',
+        prompt:'1. Observa el dibujo y el título: ¿De qué trata el poema?',
+        target:'De salir a jugar alegres en el recreo',
+        opts:['De irse a dormir temprano', 'De salir a jugar alegres en el recreo', 'De hacer la tarea en silencio']
+      },
+      {
+        icon:'❤️',
+        prompt:'2. Según el poema, ¿qué siente el niño en su pecho al jugar?',
+        target:'Alegría',
+        opts:['Miedo', 'Alegría', 'Enojo']
+      },
+      {
+        icon:'🐦',
+        prompt:'3. ¿Con qué animales compara el poema a los niños jugando sin descansar?',
+        target:'Con pájaros que el día ha venido a despertar',
+        opts:['Con tortugas lentas', 'Con pájaros que el día ha venido a despertar', 'Con peces del mar']
+      }
+    ]
+  }
+];
+
+let curIdx = 0;
+let qStep = 0;
+let progress = JSON.parse(localStorage.getItem('av_progress_v1') || '{}');
+if (!progress[STAGE_ID] || typeof progress[STAGE_ID] !== 'object') {
+  progress[STAGE_ID] = {};
+}
+
+function saveProgress() {
+  localStorage.setItem('av_progress_v1', JSON.stringify(progress));
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function speak(txt) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = String(txt).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  const voices = window.speechSynthesis.getVoices();
+  const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+  if (esVoice) u.voice = esVoice;
+  u.lang = esVoice ? esVoice.lang : 'es-ES';
+  u.rate = 0.88;
+  window.speechSynthesis.speak(u);
+}
+
+function isStaff() {
+  try {
+    const s = JSON.parse(localStorage.getItem('av_staff_session') || 'null');
+    return s && (s.role === 'Docente' || s.role === 'Administrador');
+  } catch (e) {
+    return false;
+  }
+}
+
+function getStudentName() {
+  return localStorage.getItem('av_current_student') || 'Estudiante 1';
+}
+
+function initHeader() {
+  document.getElementById('studentLabel').textContent = 'Estudiante: ' + getStudentName();
+}
+
+function renderTabs() {
+  const bar = document.getElementById('tabsBar');
+  bar.innerHTML = READINGS.map((R, i) => {
+    const done = (progress[STAGE_ID][R.id] || 0) >= R.questions.length;
+    return `<div class="tab ${i === curIdx ? 'active' : ''} ${done ? 'done' : ''}" onclick="selectReading(${i})">${done ? '✅ ' : ''}${R.short}</div>`;
+  }).join('');
+}
+
+function selectReading(i) {
+  curIdx = i;
+  const R = READINGS[curIdx];
+  const saved = progress[STAGE_ID][R.id] || 0;
+  qStep = saved >= R.questions.length ? 0 : saved;
+  renderTabs();
+  renderStage();
+}
+
+function renderStage() {
+  const R = READINGS[curIdx];
+  const card = document.getElementById('stageCard');
+  const staff = isStaff();
+  const st = getStudentName();
+
+  if (qStep >= R.questions.length) {
+    progress[STAGE_ID][R.id] = R.questions.length;
+    saveProgress();
+    renderTabs();
+
+    if (curIdx < READINGS.length - 1) {
+      card.innerHTML = `
+        <div style="text-align:center;padding:20px;">
+          <h2 style="color:var(--s);font-size:1.5rem;">🎉 ¡Lotería! Completaste "${R.title}"</h2>
+          <p style="margin:10px 0;">Respondiste correctamente todas las actividades de esta lectura.</p>
+          <button type="button" class="btn btn-p" onclick="selectReading(${curIdx + 1})">➡️ Siguiente lectura (${READINGS[curIdx + 1].short})</button>
+        </div>`;
+      speak('¡Lotería! ¡Excelente comprensión lectora!');
+    } else {
+      card.innerHTML = `
+        <div class="diploma">
+          <h2 style="color:#b45309;font-size:1.6rem;">🎓 DIPLOMA DE GRADUACIÓN</h2>
+          <p style="margin:10px 0;font-size:1.05rem;">Se otorga el presente reconocimiento a:</p>
+          <h1 style="color:#059669;font-size:1.8rem;margin:10px 0;">${st}</h1>
+          <p style="margin-bottom:14px;">Por haber completado con éxito todas las etapas de <b>Aventura Lectora</b> (Inicial 1, Inicial 2, Inicial 3, Sílabas Trabadas y Lectura Consolidada).</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-a" onclick="printDiploma()">🖨️ Imprimir Diploma</button>
+            <button type="button" class="btn btn-p" onclick="location.href='index.html'">🏠 Volver al Inicio</button>
+          </div>
+        </div>`;
+      speak('¡Felicidades! Has completado toda la Aventura Lectora y ganaste tu diploma.');
+    }
+    return;
+  }
+
+  const q = R.questions[qStep];
+  const fullSpeech = escapeAttr(`${R.title}. ${R.text}`);
+  card.innerHTML = `
+    <div class="story-box">
+      <div class="story-header">
+        <div class="story-icon">${R.icon}</div>
+        <div>
+          <h2 style="color:#0369a1;">${R.title}</h2>
+          <button type="button" class="btn btn-a" style="margin-top:4px;padding:6px 12px;font-size:0.85rem;" onclick="speak('${fullSpeech}')">🔊 Escuchar lectura completa</button>
+        </div>
+      </div>
+      <p style="font-size:1.03rem;">${R.text}</p>
+    </div>
+
+    <div class="q-box">
+      <div style="font-size:0.85rem;color:#64748b;font-weight:700;">Pregunta ${qStep + 1} de ${R.questions.length}</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+        <span style="font-size:2rem;">${q.icon}</span>
+        <h3 style="font-size:1.08rem;">${q.prompt}</h3>
+      </div>
+      <div class="opts">
+        ${q.opts.map(o => `<button type="button" class="opt-btn" onclick="checkAns('${escapeAttr(o)}')">${o}</button>`).join('')}
+      </div>
+      <div id="fbBox" class="fb"></div>
+    </div>
+
+    <div class="doc-bar" style="display:${staff ? 'flex' : 'none'};">
+      <button type="button" class="btn btn-o" onclick="skipDocente()">⏭️ Siguiente (Docente)</button>
+    </div>
+  `;
+}
+
+function checkAns(val) {
+  const R = READINGS[curIdx];
+  const q = R.questions[qStep];
+  const fb = document.getElementById('fbBox');
+  if (val === q.target) {
+    fb.className = 'fb ok';
+    fb.textContent = '✅ ¡Excelente! Respuesta correcta.';
+    speak('¡Excelente!');
+    const prev = progress[STAGE_ID][R.id] || 0;
+    if (qStep + 1 > prev) {
+      progress[STAGE_ID][R.id] = qStep + 1;
+      saveProgress();
+    }
+    setTimeout(() => { qStep++; renderStage(); }, 950);
+  } else {
+    fb.className = 'fb err';
+    fb.textContent = '❌ Inténtalo de nuevo.';
+    speak('Inténtalo de nuevo');
+  }
+}
+
+function skipDocente() {
+  const R = READINGS[curIdx];
+  const prev = progress[STAGE_ID][R.id] || 0;
+  if (qStep + 1 > prev) {
+    progress[STAGE_ID][R.id] = Math.min(R.questions.length, qStep + 1);
+    saveProgress();
+  }
+  qStep++;
+  renderStage();
+}
+
+function triggerPrintClean() {
+  const pa = document.getElementById('printArea');
+  const hidePrint = () => { pa.style.display = 'none'; };
+  window.onafterprint = hidePrint;
+  window.print();
+  setTimeout(hidePrint, 600);
+}
+
+function printDiploma() {
+  const st = getStudentName();
+  const pa = document.getElementById('printArea');
+  pa.style.display = 'block';
+  pa.innerHTML = `
+    <div style="border:8px double #f59e0b;padding:30px;text-align:center;border-radius:20px;">
+      <h1 style="color:#b45309;font-size:2rem;">🎓 DIPLOMA DE HONOR</h1>
+      <p style="font-size:1.2rem;margin:14px 0;">Aventura Lectora certifica que:</p>
+      <h2 style="color:#059669;font-size:2.2rem;margin:14px 0;">${st}</h2>
+      <p style="font-size:1.1rem;margin:14px 0;">Completó exitosamente todo el programa de lectura, descripción y comprensión lectora.</p>
+      <p style="margin-top:30px;">___________________________<br>Firma del Docente · 2026</p>
+    </div>
+  `;
+  triggerPrintClean();
+}
+
+function openEvalModal() {
+  const mode = confirm('¿Deseas imprimir la evaluación RESUELTA por el estudiante?\n\nAceptar = Resuelta con sus avances\nCancelar = En blanco para imprimir');
+  const st = mode ? getStudentName() : '___________________________';
+  const pa = document.getElementById('printArea');
+  pa.style.display = 'block';
+  pa.innerHTML = `
+    <div style="border:2px solid #0284c7;padding:16px;border-radius:12px;">
+      <h2 style="text-align:center;color:#0369a1;">EVALUACIÓN · LECTURA CONSOLIDADA (COMPRENSIÓN LECTORA)</h2>
+      <p style="margin-top:8px;"><b>Estudiante:</b> ${st} &nbsp;&nbsp; <b>Fecha:</b> ____/____/2026</p>
+      <div style="background:#f0f9ff;padding:10px;border-radius:8px;margin:10px 0;border-left:4px solid #0284c7;font-size:0.9rem;">
+        <b>INDICACIONES GENERALES:</b> Lee atentamente cada lectura y observa los dibujos que acompañan cada ejercicio; luego selecciona, completa o encierra la respuesta correcta.
+      </div>
+      ${READINGS.map(R => {
+        const doneCount = progress[STAGE_ID][R.id] || 0;
+        return `
+          <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;">
+            <div style="font-weight:800;color:#0369a1;margin-bottom:4px;">${R.icon} ${R.title}</div>
+            <p style="font-size:0.83rem;color:#334155;margin-bottom:6px;">${R.text.replace(/<br><br>/g,' ').replace(/<br>/g,' ')}</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:0.84rem;">
+              ${R.questions.slice(0,2).map((q, qi) => `
+                <div style="background:#f8fafc;padding:6px;border-radius:6px;border:1px solid #e2e8f0;">
+                  <div>${q.icon} <b>${q.prompt}</b></div>
+                  <div style="color:#475569;">(${q.opts.join(' / ')})</div>
+                  <div>Resp: <b>${mode && doneCount > qi ? q.target : '____________'}</b></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+  triggerPrintClean();
+}
+
+initHeader();
+renderTabs();
+selectReading(0);
+/* === CONTROL DE ACCESO DEMO Y BLOQUEO DE DESCARGA/IMPRESIÓN === */
+(function() {
+  const VALID_CODES = ['DOC2026', 'ADMIN1234', 'DIEGOGO'];
+  const code = (localStorage.getItem('av_auth_code') || '').trim().toUpperCase();
+  const isAuth = VALID_CODES.includes(code);
+
+  if (!isAuth) {
+    // 1. Bloqueo de impresión / descarga de fichas
+    const originalPrint = window.print;
+    window.print = function() {
+      const input = prompt('🔐 Función exclusiva para docentes autorizados.\nIngresa tu código de acceso:');
+      if (input && VALID_CODES.includes(input.trim().toUpperCase())) {
+        localStorage.setItem('av_auth_code', input.trim().toUpperCase());
+        originalPrint.call(window);
+      } else {
+        alert('❌ Código incorrecto. En modo demostración no se permite imprimir ni descargar material.');
+      }
+    };
+
+    // 2. Forzar modo demostración (Estudiante 1) y bloquear alta de alumnos
+    document.addEventListener('DOMContentLoaded', () => {
+      const sel = document.getElementById('studentSelect');
+      if (sel) {
+        sel.innerHTML = '<option value="demo">Estudiante 1 (Demo)</option>';
+        sel.disabled = true;
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const txt = (btn.textContent || '').toLowerCase();
+      if (txt.includes('agregar') || txt.includes('nuevo') || txt.includes('registrar') || txt.includes('imprimir') || txt.includes('descargar') || txt.includes('pdf')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert('🔒 Modo Demostración (Estudiante 1): solicita tu código docente autorizado para registrar alumnos o descargar fichas.');
+      }
+    }, true);
+  }
+})();
+
+/* === CONTROL DE ACCESO DEMO Y BLOQUEO DE DESCARGA/IMPRESIÓN === */
+(function() {
+  const VALID_CODES = ['DOC2026', 'ADMIN1234', 'DIEGOGO'];
+  const code = (localStorage.getItem('av_auth_code') || '').trim().toUpperCase();
+  const isAuth = VALID_CODES.includes(code);
+
+  if (!isAuth) {
+    // 1. Bloqueo de impresión / descarga de fichas
+    const originalPrint = window.print;
+    window.print = function() {
+      const input = prompt('🔐 Función exclusiva para docentes autorizados.\nIngresa tu código de acceso:');
+      if (input && VALID_CODES.includes(input.trim().toUpperCase())) {
+        localStorage.setItem('av_auth_code', input.trim().toUpperCase());
+        originalPrint.call(window);
+      } else {
+        alert('❌ Código incorrecto. En modo demostración no se permite imprimir ni descargar material.');
+      }
+    };
+
+    // 2. Forzar modo demostración (Estudiante 1) y bloquear alta de alumnos
+    document.addEventListener('DOMContentLoaded', () => {
+      const sel = document.getElementById('studentSelect');
+      if (sel) {
+        sel.innerHTML = '<option value="demo">Estudiante 1 (Demo)</option>';
+        sel.disabled = true;
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const txt = (btn.textContent || '').toLowerCase();
+      if (txt.includes('agregar') || txt.includes('nuevo') || txt.includes('registrar') || txt.includes('imprimir') || txt.includes('descargar') || txt.includes('pdf')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert('🔒 Modo Demostración (Estudiante 1): solicita tu código docente autorizado para registrar alumnos o descargar fichas.');
+      }
+    }, true);
+  }
+})();
+
+</script>
+</body>
+</html>

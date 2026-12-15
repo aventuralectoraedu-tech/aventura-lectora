@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Libro de Registro y Evaluación · Primer Grado (MINED)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    .top { background: #0f766e; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .top h1 { margin: 0; font-size: 0.94rem; }
+    .btn { border: none; border-radius: 8px; padding: 7px 10px; font-weight: 800; cursor: pointer; text-decoration: none; font-size: 0.8rem; }
+    .wrap { max-width: 1380px; margin: 10px auto; padding: 0 10px 40px; }
+
+    /* PESTAÑAS SIEMPRE VISIBLES EN CELULAR Y PC */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 900px) {
+      .tabs { grid-template-columns: repeat(5, 1fr); }
+    }
+    .tab {
+      background: #fff;
+      border: 2px solid #99f6e4;
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-weight: 800;
+      color: #115e59;
+      cursor: pointer;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+    .tab.on { background: #0f766e; color: #fff; border-color: #0f766e; }
+
+    .card { background: #fff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 10px; overflow-x: auto; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 7px; }
+    input, select, textarea { width: 100%; padding: 6px 8px; border: 1.5px solid #94a3b8; border-radius: 6px; font-weight: 700; font-size: 0.82rem; }
+
+    /* 1. PORTADA VERTICAL INTEGRADA */
+    .portada-fallback {
+      border: 4px double #0f766e;
+      border-radius: 14px;
+      padding: 28px 20px;
+      max-width: 720px;
+      aspect-ratio: 3 / 4;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 45%, #dcfce7 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+    .fb-datos {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #0f766e;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+    }
+    .fb-datos label { font-size: 0.72rem; font-weight: 800; color: #0f766e; display: block; text-transform: uppercase; }
+    .fb-datos input { border: none; border-bottom: 1.5px solid #0f172a; border-radius: 0; background: transparent; padding: 3px 2px; min-height: 24px; width: 100%; font-size: 0.86rem; }
+
+    /* 2. NÓMINA OFICIAL DE NIÑAS Y NIÑOS (VERTICAL 45 FILAS) */
+    .nomina-hoja { max-width: 780px; margin: 0 auto; }
+    .nomina-banner {
+      background: #1d63b8;
+      color: #fff;
+      text-align: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      padding: 8px;
+      border-radius: 8px 8px 0 0;
+      border: 1.5px solid #000;
+      border-bottom: none;
+    }
+    table.t-nomina-mined { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.76rem; }
+    table.t-nomina-mined th, table.t-nomina-mined td { border: 1.3px solid #000; padding: 1.5px 2px; text-align: center; vertical-align: middle; height: 20px; }
+    table.t-nomina-mined thead th { background: #334155; color: #fff; font-size: 0.68rem; height: 32px; }
+    .celda-nie { width: 18px; font-weight: 800; font-size: 0.78rem; }
+
+    /* 3. BOLETA DE CAPTURA DE DATOS DE PRIMERA INFANCIA (HORIZONTAL) */
+    .boleta-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; min-width: 1080px; }
+    .boleta-campos { flex: 1; font-size: 0.72rem; font-weight: 700; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 5px 12px; }
+    .boleta-campos div { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+    .boleta-campos input { border: none; border-bottom: 1.3px solid #000; border-radius: 0; padding: 1px 3px; background: transparent; font-size: 0.74rem; height: 18px; }
+    table.t-boleta { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1080px; font-size: 0.67rem; }
+    table.t-boleta th, table.t-boleta td { border: 1.2px solid #000; padding: 1px 2px; text-align: center; vertical-align: middle; height: 21px; }
+    table.t-boleta thead th { background: #cbd5e1; font-weight: 800; font-size: 0.63rem; line-height: 1.1; }
+
+    /* 4. CONTROL DE ASISTENCIA MENSUAL MINED */
+    .asist-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 900; font-size: 0.92rem; }
+    table.asist-mined { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1080px; font-size: 0.68rem; }
+    table.asist-mined th, table.asist-mined td { border: 1.2px solid #000; padding: 1px; text-align: center; vertical-align: middle; height: 17.5px; }
+    .asist-celda { cursor: pointer; font-weight: 900; font-size: 0.78rem; user-select: none; }
+    .asist-celda:hover { background: #fef08a; }
+    .asist-footer-grid { display: flex; gap: 10px; margin-top: 6px; min-width: 1080px; }
+    .asist-resumen-diario { flex: 1; border-collapse: collapse; table-layout: fixed; font-size: 0.66rem; }
+    .asist-resumen-diario th, .asist-resumen-diario td { border: 1.2px solid #000; padding: 2px; text-align: center; height: 19px; }
+    .asist-resumen-mensual { width: 210px; border-collapse: collapse; font-size: 0.66rem; }
+    .asist-resumen-mensual th, .asist-resumen-mensual td { border: 1.2px solid #000; padding: 2px 3px; text-align: center; height: 19px; }
+    .texto-vert-sm { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 800; font-size: 0.64rem; margin: 0 auto; }
+
+    /* 5. SÁBANA DE DESCRIPTORES MINED */
+    .sabana-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border: 2px solid #000; padding: 7px 8px; margin-bottom: 6px; background: #f8fafc; font-size: 0.78rem; }
+    .sabana-meta input { border: none; border-bottom: 1.3px solid #000; border-radius: 0; padding: 1px 2px; background: transparent; font-size: 0.78rem; }
+    table.sabana { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1120px; }
+    table.sabana th, table.sabana td { border: 1.3px solid #000; padding: 1.5px 2px; text-align: center; vertical-align: middle; }
+    .th-desc-macro { font-size: 0.62rem; line-height: 1.12; text-align: left !important; padding: 4px !important; vertical-align: top !important; font-weight: 700; }
+    .th-ind-vert { height: 210px; padding: 3px 1px !important; vertical-align: bottom !important; background: #fff; }
+    .texto-vert { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 0.61rem; line-height: 1.08; text-align: left; max-height: 202px; overflow: hidden; margin: 0 auto; font-weight: 600; }
+    .th-ne { background: #f1f5f9 !important; font-weight: 800; color: #475569; }
+    .celda-marca { cursor: pointer; font-weight: 900; font-size: 0.86rem; height: 21px; user-select: none; }
+    .celda-marca:hover { background: #fef08a; }
+    .nom-col { text-align: left !important; padding-left: 5px !important; font-size: 0.73rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .salto-pagina { page-break-after: always; break-after: page; margin-bottom: 18px; }
+    .salto-pagina:last-child { page-break-after: auto; break-after: auto; }
+
+    @media print {
+      body { background: #fff; }
+      .top, .tabs, .no-print { display: none !important; }
+      .wrap { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; padding: 0; margin: 0; }
+      table.sabana, table.asist-mined, .asist-footer-grid, table.t-boleta, .boleta-header { min-width: 100%; }
+      .th-desc-macro, .portada-fallback, .sem-bg, .nomina-banner, table.t-nomina-mined thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .celda-marca { height: 17.5px; }
+      table.asist-mined th, table.asist-mined td { height: 15.2px; }
+      table.t-nomina-mined th, table.t-nomina-mined td { height: 18.8px; }
+      .portada-fallback, .nomina-hoja { max-width: 100%; box-shadow: none; border-radius: 0; }
+    }
+  </style>
+  <style id="estiloPaginaImpresion">
+    @page { size: landscape; margin: 6mm; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>📘 Libro de Registro y Evaluación · Primer Grado (MINED)</h1>
+    <a href="index.html" class="btn" style="background:rgba(255,255,255,0.25);color:#fff;">🏠 Inicio</a>
+  </div>
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab on" id="t0" onclick="verTab(0)">📕 1. Portada (Vertical)</button>
+      <button class="tab" id="t1" onclick="verTab(1)">📋 2. Nómina (45 Niños)</button>
+      <button class="tab" id="t2" onclick="verTab(2)">🪪 3. Boleta Captura Datos</button>
+      <button class="tab" id="t3" onclick="verTab(3)">📅 4. Asistencia Mensual</button>
+      <button class="tab" id="t4" onclick="verTab(4)">📖 5. Sábana (39 Desc.)</button>
+    </div>
+
+    <!-- PESTAÑA 1: PORTADA VERTICAL -->
+    <div id="sec0">
+      <div class="card">
+        <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;background:#ecfdf5;padding:9px 12px;border-radius:8px;">
+          <span style="font-size:0.8rem;font-weight:700;color:#115e59;">Completa los datos (o déjalos en blanco) y presiona imprimir:</span>
+          <button class="btn" style="background:#1d4ed8;color:#fff;" onclick="imprimirVertical()">🖨️ Imprimir Portada Vertical</button>
+        </div>
+        <div id="contenedorPortada"></div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 2: NÓMINA DE NIÑAS Y NIÑOS (45 FILAS VERTICAL) -->
+    <div id="sec1" style="display:none;">
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;color:#0f766e;font-size:0.95rem;">➕ Agregar Estudiantes (Se sincroniza con Boleta, Asistencia y Sábana)</h3>
+          <button class="btn" style="background:#1d4ed8;color:#fff;" onclick="imprimirVertical()">🖨️ Imprimir Nómina (45 Filas · Vertical)</button>
+        </div>
+        <div class="form-grid">
+          <input id="fNie" maxlength="8" placeholder="NIE (8 dígitos)" />
+          <input id="fApellidos" placeholder="Apellidos (Ej. Arévalo Figueroa)" />
+          <input id="fNombres" placeholder="Nombres (Ej. Carlos Alexander)" />
+          <input id="fFnac" placeholder="Nac. dd/mm/aaaa" />
+          <select id="fSexo"><option value="F">Niña (F)</option><option value="M">Niño (M)</option></select>
+          <input id="fEnc" placeholder="Responsable (Padre/Madre)" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn" style="background:#0f766e;color:#fff;" onclick="agregarEst()">💾 Guardar Estudiante</button>
+          <button class="btn" style="background:#0284c7;color:#fff;" onclick="toggleMasivo()">📥 Pegar Lista Masiva</button>
+          <button class="btn" style="background:#fee2e2;color:#b91c1c;" onclick="limpiarNomina()">🗑️ Vaciar Lista</button>
+        </div>
+        <div id="cajaMasiva" style="display:none;margin-top:10px;padding:10px;background:#f0f9ff;border:2px dashed #0284c7;border-radius:10px;">
+          <textarea id="txtMasivo" rows="4" placeholder="Pega un estudiante por línea:&#10;10701080 - Arévalo Figueroa, Carlos Alexander&#10;11043905 - Cabrera Sigüenza, Dylan Mateo"></textarea>
+          <button class="btn" style="background:#16a34a;color:#fff;margin-top:6px;" onclick="procesarMasivo()">✅ Cargar Todos</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="contenedorNominaOficial"></div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 3: BOLETA DE CAPTURA DE DATOS DE PRIMERA INFANCIA (45 FILAS) -->
+    <div id="sec2" style="display:none;">
+      <div class="card">
+        <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:#ecfdf5;padding:9px 10px;border-radius:8px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="hojaBoletaSel" style="width:auto;" onchange="renderBoletaCaptura()">
+              <option value="0">Página 1 (Estudiantes del 1 al 22)</option>
+              <option value="1">Página 2 (Estudiantes del 23 al 45)</option>
+            </select>
+            <span style="font-size:0.76rem;color:#115e59;font-weight:700;">Formato horizontal MINED para 45 niños en 2 hojas</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" style="background:#1d4ed8;color:#fff;" onclick="imprimirHorizontal()">🖨️ Imprimir Esta Hoja</button>
+            <button class="btn" style="background:#0f766e;color:#fff;" onclick="imprimirBoletaCompleta()">📚 Imprimir Boleta Completa (1–45)</button>
+          </div>
+        </div>
+        <div id="contenedorBoletaCaptura"></div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 4: CONTROL DE ASISTENCIA MENSUAL (ENERO A NOVIEMBRE) -->
+    <div id="sec3" style="display:none;">
+      <div class="card">
+        <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:#ecfdf5;padding:9px 10px;border-radius:8px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <strong style="font-size:0.82rem;color:#115e59;">📅 Mes:</strong>
+            <select id="mesSel" style="width:auto;" onchange="renderAsistenciaMensual()">
+              <option value="0">Enero 2026</option>
+              <option value="1">Febrero 2026</option>
+              <option value="2">Marzo 2026</option>
+              <option value="3">Abril 2026</option>
+              <option value="4">Mayo 2026</option>
+              <option value="5">Junio 2026</option>
+              <option value="6">Julio 2026</option>
+              <option value="7">Agosto 2026</option>
+              <option value="8">Septiembre 2026</option>
+              <option value="9">Octubre 2026</option>
+              <option value="10">Noviembre 2026</option>
+            </select>
+            <span style="font-size:0.75rem;color:#475569;font-weight:700;">(45 filas · Clic en celda: <b>·</b> Presente | <b>/</b> Sin permiso | <b>P</b> Con permiso)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" style="background:#1d4ed8;color:#fff;" onclick="imprimirHorizontal()">🖨️ Imprimir Este Mes</button>
+            <button class="btn" style="background:#0f766e;color:#fff;" onclick="imprimirTodosLosMeses()">📚 Imprimir Enero–Noviembre (11 Meses)</button>
+          </div>
+        </div>
+        <div id="contenedorAsistencia"></div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 5: SÁBANA DE DESCRIPTORES (39 COMPLETOS) -->
+    <div id="sec4" style="display:none;">
+      <div class="card">
+        <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:#ecfdf5;padding:9px 10px;border-radius:8px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="trimSel" style="width:auto;" onchange="renderSabana()">
+              <option value="T1">PRIMER TRIMESTRE (39 Descriptores)</option>
+              <option value="T2">SEGUNDO TRIMESTRE (39 Descriptores)</option>
+              <option value="T3" selected>TERCER TRIMESTRE (39 Descriptores)</option>
+            </select>
+            <select id="hojaSel" style="width:auto;" onchange="renderSabana()">
+              <option value="0">Página 1 (5 desc.): Identidad, Artes, Lectura, Medida y Números (1-99)</option>
+              <option value="1">Página 2 (7 desc.): Composición/Suma, No Verbal, Naturaleza, Convivencia, Lateralidad, Amistad y Manos</option>
+              <option value="2">Página 3 (5 desc.): Secuencias Rítmicas, Higiene/Reciclaje, Instrumentos, Coordinación y Escritura</option>
+              <option value="3">Página 4 (8 desc.): Escucha, Cambios Naturales, Tecnología, Comprensión, Gusto Musical, Posición, Fonología y Geometría</option>
+              <option value="4">Página 5 (6 desc.): Patrones, Vocabulario, Narración, Juego Dramático, Espectador y Organización Grupal</option>
+              <option value="5">Página 6 (8 desc.): Decisiones, Problemas/Prototipos, Secuencias/Ordinales, Emociones, Números 0-100, Dibujo, Programación e Hipótesis</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" style="background:#1d4ed8;color:#fff;" onclick="imprimirHorizontal()">🖨️ Imprimir Esta Página (Horizontal)</button>
+            <button class="btn" style="background:#0f766e;color:#fff;" onclick="imprimirLibroCompleto()">📚 Imprimir Trimestre Completo (6 Págs.)</button>
+          </div>
+        </div>
+        <div id="contenedorSabana"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const HOJAS_SABANA = [
+      // PÁGINA 1 (5 Descriptores: 1 al 5)
+      [
+        { color: "#e2e8f0", macro: "Adquirir una conciencia cada vez mayor de su cultura y del territorio en el que crece, lo cual contribuye a la construcción de su identidad personal, social y cultural.", inds: ["Se describe a sí mismo detallando aspectos de su personalidad, habilidades, intereses y valores.", "Diferencia los grupos a los que pertenece identificando los diversos roles sociales, actividades y prácticas culturales.", "Participa en festividades, actividades familiares y sociales, poniendo en práctica sus valores, normas y formas de relacionarse.", "No Evaluado"] },
+        { color: "#f3e8ff", macro: "Apreciar las creaciones artísticas de su contexto y de otras culturas expresando lo que siente al observarlas.", inds: ["Observa las diferentes creaciones artísticas de su contexto acercándose a la historia y producciones de artistas locales.", "Aprecia las creaciones artísticas de su contexto social y de otras culturas al observarlas y conversar sobre estas.", "Muestra interés por algunos detalles plásticos y visuales que observa en creaciones de artistas locales y de otras culturas.", "No Evaluado"] },
+        { color: "#dbeafe", macro: "Asociar el sonido de las letras del alfabeto con su representación gráfica, progresivamente lee palabras y textos cortos.", inds: ["Relaciona el sonido de las letras del alfabeto con su representación gráfica.", "Lee palabras y frases en diferentes textos impresos.", "Realiza lectura de textos cortos y sencillos.", "No Evaluado"] },
+        { color: "#ecfccb", macro: "Comparar de manera indirecta la longitud, capacidad, volumen, superficie y peso de dos objetos utilizando elementos auxiliares. Progresivamente, utiliza instrumentos de medición convencionales y el reloj.", inds: ["Compara magnitudes como longitud, capacidad, volumen, superficie y peso utilizando recipientes, bloques u objetos auxiliares.", "Utiliza instrumentos convencionales como regla, cinta métrica, metro, balanza, báscula o termómetro para medir o comprobar.", "Realiza la lectura del reloj análogo en hora en punto, la hora y media, hora y minutos.", "No Evaluado"] },
+        { color: "#fef08a", macro: "Comparar dos números del uno al 99 utilizando material concreto o pictórico. Progresivamente, ordena un conjunto de números con base en su valor posicional.", inds: ["Compara dos números del uno al 99 asociándolos a la cantidad que representan utilizando material concreto o pictórico.", "Reconoce el valor posicional de las cifras de los números del cero al 100 y lo utiliza para hacer comparaciones.", "Utiliza la comparación para ordenar un conjunto de números de forma creciente o decreciente.", "No Evaluado"] }
+      ],
+      // PÁGINA 2 (7 Descriptores: 6 al 12)
+      [
+        { color: "#fef9c3", macro: "Componer y descomponer números hasta el 100 usando material concreto, pictórico o simbólico. Resuelve sumas y restas hasta 99 y encuentra sumando/sustraendo desconocido hasta 20.", inds: ["Realiza la composición y descomposición de un número hasta el 100 utilizando material concreto, pictórico o monedas.", "Realiza sumas y restas con totales o minuendos hasta 99, bajo las acciones de agrupar, reunir, agregar o separar, quitar y comparar.", "Encuentra un sumando desconocido en una suma y el minuendo o sustraendo desconocido en una resta hasta 20.", "No Evaluado"] },
+        { color: "#e0f2fe", macro: "Comprender las expresiones no verbales y la intención comunicativa de las personas que surgen en encuentros casuales y de juegos.", inds: ["Utiliza movimientos con sus manos para representar visualmente sentimientos, objetos y acciones al comunicarse.", "Reconoce las intenciones comunicativas de gestos y expresiones que surgen en situaciones de juego o encuentros.", "Responde de manera espontánea a las expresiones no verbales y gestos propuestos por pares y personas adultas.", "No Evaluado"] },
+        { color: "#dcfce7", macro: "Comprender los fenómenos físicos y naturales de su entorno a través de la observación y experimentación, identificando patrones y causa-efecto.", inds: ["Observa fenómenos físicos y naturales como el ciclo del agua, los cambios en el crecimiento de plantas y animales, luz y sombra.", "Describe los patrones y las conexiones existentes entre los fenómenos físicos y naturales relacionados con el estado del tiempo.", "Explica los cambios y transformaciones del entorno, estableciendo relaciones causa-efecto con vocabulario elaborado.", "No Evaluado"] },
+        { color: "#f3e8ff", macro: "Comprender y apropiar acuerdos y normas de convivencia que regulan el comportamiento individual y grupal en diferentes contextos.", inds: ["Comprende los acuerdos y normas de convivencia de manera consistente aplicándolos en diferentes contextos sin ayuda.", "Aplica los acuerdos y las normas de manera consistente, regulando su comportamiento con respeto, honestidad y responsabilidad.", "Apropia los acuerdos y las normas de convivencia como pauta importante para la regulación del comportamiento social.", "No Evaluado"] },
+        { color: "#ffe4e6", macro: "Consolidar la identificación de la lateralidad, empleando con intención su lado dominante en diferentes actividades.", inds: ["Emplea constantemente su lado dominante en actividades como escribir, lanzar objetos o realizar desplazamientos.", "Realiza tareas que requieren uso diferenciado de ambos lados del cuerpo.", "Usa su lado dominante con mayor precisión en distintas actividades.", "No Evaluado"] },
+        { color: "#fef3c7", macro: "Construir relaciones de amistad en las que busca aprobación, apoyo y complicidad por parte de sus pares durante el juego cooperativo.", inds: ["Fortalece los lazos de amistad sintiéndose valorado por sus pares al participar en actividades como pasar tiempo juntos y jugar.", "Comparte intereses, juegos y actividades con algunos pares, con quienes inicia relaciones de amistad basadas en gustos afines.", "Establece lazos de amistad al sentirse valorado por sus pares y al participar en juegos cooperativos y conversaciones.", "No Evaluado"] },
+        { color: "#dcfce7", macro: "Controlar los movimientos de sus manos con precisión en el desarrollo de sus actividades cotidianas.", inds: ["Toma mayor conciencia de la posición de sus manos y dedos al usar materiales, utensilios y herramientas.", "Recorta figuras e imágenes siguiendo su contorno de forma precisa.", "Realiza trazos con mayor precisión al dibujar, escribir, colorear o pintar en áreas delimitadas.", "No Evaluado"] }
+      ],
+      // PÁGINA 3 (5 Descriptores: 13 al 17)
+      [
+        { color: "#f3e8ff", macro: "Crear secuencias rítmicas combinando sonidos con instrumentos musicales o elementos del entorno, participando en composiciones colectivas.", inds: ["Disfruta combinando sonidos que produce con instrumentos musicales o materiales disponibles.", "Explora junto con sus compañeros diferentes cualidades del sonido (intensidad, duración, tono) usando objetos o instrumentos.", "Crea y repite patrones rítmicos en grupo, utilizando instrumentos musicales o el cuerpo.", "No Evaluado"] },
+        { color: "#dcfce7", macro: "Cuidar de sí mismo identificando aquellas acciones, alimentos y hábitos saludables, e incorporando prácticas de reutilización y separación de desechos.", inds: ["Practica hábitos de higiene personal, alimentación, descanso e hidratación buscando su bienestar.", "Reconoce que las actividades recreativas, lúdicas o físicas contribuyen a su bienestar.", "Reutiliza materiales, envases plásticos entre otros y pone en práctica acciones para la preservación de los recursos naturales.", "No Evaluado"] },
+        { color: "#e2e8f0", macro: "Diferenciar los sonidos que producen instrumentos de percusión, viento o cuerda mediante la exploración y escucha atenta.", inds: ["Reconoce y nombra instrumentos de percusión, viento o cuerda a partir de su forma y del sonido que emiten.", "Asocia sonidos específicos con instrumentos musicales cuando escucha fragmentos de canciones o melodías conocidas.", "Distingue con mayor precisión los timbres y características sonoras de distintos instrumentos.", "No Evaluado"] },
+        { color: "#ecfccb", macro: "Dominar la coordinación, velocidad y fuerza en sus movimientos al realizar juegos colaborativos y competitivos.", inds: ["Lanza, atrapa o batea pelotas en movimiento con alguna precisión.", "Salta la cuerda con ambos pies o alternándolos de forma consecutiva.", "Se desplaza mientras patea o rebota una pelota de forma consecutiva, consiguiendo conectar con la pelota en varias ocasiones.", "No Evaluado"] },
+        { color: "#dbeafe", macro: "Escribir palabras y textos respetando la ubicación y la direccionalidad con una creciente precisión en sus trazos.", inds: ["Respeta la ubicación espacial y direccionalidad al escribir palabras y textos.", "Escribe palabras y textos reflejando mayor precisión en sus trazos al usar diferentes superficies, tamaños de hoja y formatos.", "Escribe con mayor precisión y control de sus trazos al variar el tamaño de la letra.", "No Evaluado"] }
+      ],
+      // PÁGINA 4 (8 Descriptores: 18 al 25)
+      [
+        { color: "#e0f2fe", macro: "Escuchar con atención las ideas, puntos de vista y propuestas de sus pares y personas adultas, tomando turnos en la comunicación.", inds: ["Presta atención a las ideas, puntos de vista, propuestas y otras situaciones de sus pares y de las personas adultas que le rodean.", "Toma turnos en la comunicación para expresar sus puntos de vista y propuestas en las conversaciones con el grupo.", "Realiza comentarios en los que expresa la comprensión que hace sobre las ideas, puntos de vista y propuestas compartidas.", "No Evaluado"] },
+        { color: "#ecfccb", macro: "Explicar los cambios, comportamientos y reacciones que observa en los elementos de la naturaleza, objetos y fenómenos naturales.", inds: ["Explica los cambios, comportamientos y reacciones que observa en los elementos de la naturaleza, objetos y fenómenos naturales.", "Comunica sus preguntas, argumentos y explicaciones sobre los cambios, fenómenos y relaciones entre causa y efecto.", "Representa, combinando ilustraciones, esquemas, fotografías y textos cortos los fenómenos físicos y naturales que observa.", "No Evaluado"] },
+        { color: "#fef9c3", macro: "Explorar y comprender la función de objetos, herramientas, dispositivos o aplicaciones cada vez más complejos.", inds: ["Explora funciones de dispositivos más avanzados y complejos, como sistemas de audio y video.", "Selecciona objetos, dispositivos tecnológicos, aplicaciones o herramientas que son de utilidad para alcanzar objetivos específicos.", "Explica de manera coherente la selección de un objeto, herramienta, dispositivo o aplicación para la solución de problemas.", "No Evaluado"] },
+        { color: "#dbeafe", macro: "Expresar comprensión de los textos y diversas formas literarias al narrar una historia siguiendo su secuencia y responder preguntas.", inds: ["Realiza inferencias a partir de ideas o significados que no están explícitos en textos o materiales que escucha o lee.", "Entiende el orden en que ocurren los hechos o se presentan las ideas, reconociendo qué sucede primero, después y al final.", "Organiza con sus propias palabras lo que leyó o escuchó, explicando con claridad el orden de los hechos o ideas principales.", "No Evaluado"] },
+        { color: "#f3e8ff", macro: "Expresar su gusto musical al disfrutar sus canciones favoritas junto a sus pares y al participar en eventos sociales y culturales.", inds: ["Escucha diversos tipos de música y muestra interés por algunos de estos.", "Muestra preferencias por algunos tipos de música.", "Participa en eventos sociales y culturales en los que disfruta la música que se interpreta.", "No Evaluado"] },
+        { color: "#fef08a", macro: "Identificar la posición y orientación de objetos en su entorno o en imágenes, incluyendo las nociones espaciales de derecha e izquierda.", inds: ["Identifica la orientación de objetos de su entorno e imágenes, nombrándolas como vertical, horizontal o inclinada.", "Identifica la posición de los objetos respecto a otro objeto o a su cuerpo, incluyendo las nociones de izquierda y derecha.", "Representa la posición de los objetos de forma pictórica y brinda indicaciones de posición y direccionalidad.", "No Evaluado"] },
+        { color: "#e0f2fe", macro: "Identificar y separar los sonidos que forman una palabra, reconociendo que las palabras están compuestas por sonidos más pequeños.", inds: ["Escucha los sonidos que conforman una palabra para segmentar sus sílabas.", "Identifica los sonidos que conforman una palabra para segmentar sus fonemas.", "Manipula los fonemas de una palabra para identificar los sonidos que la conforman.", "No Evaluado"] },
+        { color: "#fef3c7", macro: "Identificar, nombrar y clasificar líneas, figuras planas y cuerpos geométricos, construyendo formas más complejas.", inds: ["Identifica, nombra y clasifica líneas, figuras y cuerpos geométricos (círculo, cuadrado, rectángulo, triángulo, cubo, esfera).", "Traza líneas y construye figuras y cuerpos geométricos complejos combinando formas básicas.", "Descompone figuras geométricas en partes más pequeñas, anticipando las formas resultantes.", "No Evaluado"] }
+      ],
+      // PÁGINA 5 (6 Descriptores: 26 al 31)
+      [
+        { color: "#ecfccb", macro: "Identificar, reproducir, continuar e incorporar elementos a patrones de objetos, imágenes, sonidos o movimientos hasta tres características.", inds: ["Identifica y reproduce patrones de objetos, imágenes, sonidos o movimientos que combinan hasta tres características.", "Continúa e incorpora elementos a series de objetos o imágenes que combinan hasta tres características o magnitudes.", "Construye series de objetos, imágenes, sonidos o movimientos con base en un patrón, explicando la regla que sigue.", "No Evaluado"] },
+        { color: "#dbeafe", macro: "Incorporar a su repertorio expresiones y palabras nuevas, usándolas de manera intencional al comunicarse o crear textos.", inds: ["Amplía su vocabulario con nuevas palabras que escucha o lee.", "Utiliza las nuevas palabras y expresiones en sus conversaciones cotidianas.", "Usa nuevas palabras y expresiones en la creación de textos cortos.", "No Evaluado"] },
+        { color: "#e0f2fe", macro: "Narrar textos breves reconociendo la estructura de estos, expresando sus preferencias por distintos géneros literarios.", inds: ["Reconoce la estructura básica de un texto narrativo (inicio, desarrollo y final) al momento de contar o recontar historias.", "Narra textos describiendo algunos aspectos de los personajes principales y los lugares donde ocurre la historia.", "Describe con mayor detalle a los personajes, el ambiente y el desenlace de los textos que ha leído o escuchado.", "No Evaluado"] },
+        { color: "#f3e8ff", macro: "Organizar juegos dramáticos en los que recrea situaciones y personajes imaginarios elaborando disfraces y escenarios.", inds: ["Construye con sus pares historias que luego recrea en el juego dramático.", "Elabora disfraces y escenarios usando material y objetos de la vida cotidiana.", "Establece acuerdos con sus compañeros para asignar roles en el juego dramático, respetando gustos y preferencias.", "No Evaluado"] },
+        { color: "#e2e8f0", macro: "Participar como espectador en diversas presentaciones artísticas como obras de teatro, cuentos dramatizados, shows de títeres o de sombras.", inds: ["Observa con atención y disfruta de presentaciones artísticas como cuentos dramatizados, obras de teatro o shows de títeres.", "Comenta y expresa opiniones personales sobre lo que observa en las presentaciones, identificando personajes y emociones.", "Analiza aspectos de las presentaciones artísticas a las que asiste, identificando intenciones expresivas y elementos escénicos.", "No Evaluado"] },
+        { color: "#f1f5f9", macro: "Participar en la organización de actividades grupales, mostrando iniciativa y disposición para asumir roles y resolver conflictos.", inds: ["Participa activamente en juegos y actividades grupales, mostrando disposición para colaborar.", "Toma iniciativa para proponer, organizar y liderar juegos o proyectos grupales asignando roles.", "Identifica situaciones de conflicto y actúa de manera autónoma para buscar soluciones.", "No Evaluado"] }
+      ],
+      // PÁGINA 6 (8 Descriptores: 32 al 39)
+      [
+        { color: "#ffe4e6", macro: "Participar en la toma de decisiones sobre asuntos que le interesan y le afectan en el hogar y entorno educativo.", inds: ["Realiza tareas escolares y domésticas demostrando capacidad para seguir instrucciones y completar proyectos.", "Comprende que sus actuaciones, elecciones y comportamientos tienen reacciones y consecuencias.", "Comprende que sus actuaciones, elecciones y comportamientos tienen reacciones y consecuencias en su entorno.", "No Evaluado"] },
+        { color: "#fef9c3", macro: "Planificar y ejecutar estrategias para resolver problemas cotidianos en colaboración con sus pares mediante herramientas o dispositivos.", inds: ["Planifica estrategias en colaboración con sus pares para resolver una necesidad concreta identificando herramientas.", "Construye el prototipo de aparatos y estructuras con los cuales se resuelve alguna situación o problema cotidiano.", "Modifica y mejora sus creaciones con base en las fallas o limitaciones en su funcionamiento con apoyo.", "No Evaluado"] },
+        { color: "#ecfccb", macro: "Realizar secuencias de más de cinco imágenes según el orden de los eventos y actividades, utilizando los números ordinales.", inds: ["Reconoce y utiliza los números ordinales para describir el orden de acciones o eventos en situaciones cotidianas.", "Organiza más de cinco actividades o imágenes de forma lógica combinando números ordinales y expresiones temporales.", "Reconoce el orden y organiza de forma cronológica los hechos que ocurren en una historia o cuento.", "No Evaluado"] },
+        { color: "#f3e8ff", macro: "Reconocer emociones como la vergüenza, la culpa, la empatía y la gratitud, regulando sus reacciones ante dificultades.", inds: ["Reflexiona sobre sus propias emociones y cómo estas influyen en sus pensamientos, comportamientos y relaciones.", "Mantiene la calma ante situaciones desafiantes, estresantes o frustrantes, así como ante reacciones poco asertivas.", "Utiliza estrategias para regular sus emociones, incluyendo técnicas de relajación, autocontrol y pensamiento positivo.", "No Evaluado"] },
+        { color: "#fef08a", macro: "Reconocer los símbolos que representan los números cardinales del 0 al 100 y ordinales del 1.º al 20.º, contando de 1 en 1, 2 en 2, 5 en 5 y 10 en 10.", inds: ["Identifica los símbolos que representan a los números cardinales del 0 al 100 y números ordinales del primero al vigésimo.", "Escribe los símbolos que representan a los números cardinales del 0 al 100 y ordinales respetando direccionalidad.", "Realiza conteo de uno en uno, de dos en dos, de tres en tres, de cuatro en cuatro, de cinco en cinco hasta diez en diez hasta 100.", "No Evaluado"] },
+        { color: "#e2e8f0", macro: "Representar por medio del dibujo, modelado y pinturas sus emociones, pensamientos y experiencias cotidianas.", inds: ["Muestra preferencia por alguna técnica plástica y visual al explorarlas.", "Utiliza diferentes técnicas plásticas y visuales para reflejar sus intereses, pensamientos, emociones y experiencias.", "Comparte con personas cercanas la representación de sus creaciones.", "No Evaluado"] },
+        { color: "#fef3c7", macro: "Seguir instrucciones de pasos para completar actividades de programación básica de forma progresiva utilizando recursos digitales.", inds: ["Sigue instrucciones paso a paso para realizar actividades de programación básica en juegos o aplicaciones educativas.", "Crea o modifica sus proyectos de programación aplicando conceptos básicos como secuencias o repeticiones.", "Explica con sus propias palabras o de manera gráfica cómo organizó las acciones en su proyecto, justificando decisiones.", "No Evaluado"] },
+        { color: "#dcfce7", macro: "Verificar sus hipótesis por medio de diferentes estrategias siguiendo un orden secuencial.", inds: ["Realiza acciones de forma secuencial y con intención para comprobar sus ideas, reconociendo el ensayo y error.", "Prueba diferentes estrategias para obtener los resultados esperados de acuerdo con las hipótesis planteadas.", "Prueba diferentes estrategias para obtener los resultados esperados de acuerdo con las hipótesis planteadas.", "No Evaluado"] }
+      ]
+    ];
+
+    const TOTAL_FILAS_LIBRO = 45;
+    const MESES_2026 = [
+      "Enero 2026", "Febrero 2026", "Marzo 2026", "Abril 2026", "Mayo 2026",
+      "Junio 2026", "Julio 2026", "Agosto 2026", "Septiembre 2026", "Octubre 2026", "Noviembre 2026"
+    ];
+    const COLORES_SEMANA = ["#dcfce7", "#fed7aa", "#e9d5ff", "#bae6fd", "#fef08a", "#fecdd3"];
+    const CICLO_MARCAS = ["", "|", "+", "×", "NE"];
+    const CICLO_ASIST = ["", "·", "/", "P"];
+
+    let db = JSON.parse(localStorage.getItem('libro_docente_sv') || '{"alumnos":[],"asistencia":{},"sabana":{},"meta":{}}');
+    if (!db.sabana) db.sabana = {};
+    if (!db.meta) db.meta = {};
+    if (!db.asistencia) db.asistencia = {};
+
+    function save() { localStorage.setItem('libro_docente_sv', JSON.stringify(db)); renderAll(); }
+    function saveMetaField(campo, val) {
+      db.meta[campo] = val;
+      localStorage.setItem('libro_docente_sv', JSON.stringify(db));
+    }
+    function toggleMasivo() { const c = document.getElementById('cajaMasiva'); c.style.display = c.style.display === 'none' ? 'block' : 'none'; }
+
+    function verTab(n) {
+      [0,1,2,3,4].forEach(i => {
+        document.getElementById('sec'+i).style.display = i===n ? 'block' : 'none';
+        document.getElementById('t'+i).classList.toggle('on', i===n);
+      });
+      renderAll();
+    }
+
+    function obtener45Estudiantes() {
+      const lista = [];
+      for (let i = 0; i < TOTAL_FILAS_LIBRO; i++) {
+        if (db.alumnos[i]) {
+          const a = db.alumnos[i];
+          const completo = a.nom || `${a.apellidos || ''} ${a.nombres || ''}`.trim();
+          lista.push({
+            id: a.id,
+            nie: (a.nie || '').replace(/\D/g, '').padEnd(8, ' '),
+            apellidos: a.apellidos || a.nom || '',
+            nombres: a.nombres || '',
+            completo,
+            fnac: a.fnac || '',
+            sexo: a.sexo || '',
+            enc: a.enc || '',
+            vacio: false
+          });
+        } else {
+          lista.push({ id: `fila_blanco_${i+1}`, nie: '        ', apellidos: '', nombres: '', completo: '', fnac: '', sexo: '', enc: '', vacio: true });
+        }
+      }
+      return lista;
+    }
+
+    /* 1. PORTADA VERTICAL */
+    function generarHTMLPortada() {
+      const m = db.meta;
+      return `
+        <div class="portada-fallback">
+          <div>
+            <div style="font-size:2.4rem;">🇸🇻</div>
+            <div style="font-size:0.78rem;font-weight:800;color:#115e59;">REPÚBLICA DE EL SALVADOR · MINISTERIO DE EDUCACIÓN, CIENCIA Y TECNOLOGÍA</div>
+            <h2 style="margin:10px 0 6px;font-size:1.55rem;font-weight:900;color:#0f172a;">LIBRO DE REGISTRO Y EVALUACIÓN</h2>
+            <div style="display:inline-block;background:#f59e0b;color:#fff;padding:5px 18px;border-radius:99px;font-weight:900;font-size:0.95rem;">✨ AVENTURA LECTORA · PRIMER GRADO ✨</div>
+          </div>
+          <div style="font-size:3.2rem;margin:10px 0;">🌈☀️📖🌳👧🏽👦🏻</div>
+          <div class="fb-datos">
+            <div style="grid-column:span 2;"><label>Centro Escolar</label><input value="${m.centro || ''}" onchange="saveMetaField('centro',this.value)" /></div>
+            <div><label>Código Infraestructura</label><input value="${m.codigo || ''}" onchange="saveMetaField('codigo',this.value)" /></div>
+            <div><label>Departamento</label><input value="${m.depto || ''}" onchange="saveMetaField('depto',this.value)" /></div>
+            <div style="grid-column:span 2;"><label>Docente</label><input value="${m.docente || ''}" onchange="saveMetaField('docente',this.value)" /></div>
+            <div><label>Grado y Sección</label><input value="${m.seccion || '1.° Grado'}" onchange="saveMetaField('seccion',this.value)" /></div>
+            <div><label>Turno / Año Lectivo</label><input value="${m.turno || '2026'}" onchange="saveMetaField('turno',this.value)" /></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* 2. NÓMINA DE NIÑAS Y NIÑOS (45 FILAS CON 8 CASILLAS DE NIE) */
+    function agregarEst() {
+      const nie = document.getElementById('fNie').value.trim();
+      const apellidos = document.getElementById('fApellidos').value.trim();
+      const nombres = document.getElementById('fNombres').value.trim();
+      const nom = `${apellidos} ${nombres}`.trim();
+      if (!nom) { alert('Escribe los apellidos o nombres del estudiante'); return; }
+      db.alumnos.push({
+        id: 'est_' + Date.now() + Math.random(),
+        nie,
+        apellidos,
+        nombres,
+        nom,
+        fnac: document.getElementById('fFnac').value.trim(),
+        sexo: document.getElementById('fSexo').value,
+        enc: document.getElementById('fEnc').value.trim()
+      });
+      document.getElementById('fNie').value = '';
+      document.getElementById('fApellidos').value = '';
+      document.getElementById('fNombres').value = '';
+      document.getElementById('fFnac').value = '';
+      document.getElementById('fEnc').value = '';
+      save();
+    }
+
+    function procesarMasivo() {
+      const lineas = document.getElementById('txtMasivo').value.split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lineas.length) return;
+      lineas.forEach((l, idx) => {
+        let nie = '', resto = l;
+        const m = l.match(/^(\d{4,12})\s*[-–:,]?\s*(.+)$/);
+        if (m) { nie = m[1]; resto = m[2].trim(); }
+        let apellidos = resto, nombres = '';
+        if (resto.includes(',')) {
+          const partes = resto.split(',');
+          apellidos = partes[0].trim();
+          nombres = partes.slice(1).join(' ').trim();
+        }
+        db.alumnos.push({
+          id: 'est_' + Date.now() + '_' + idx,
+          nie, apellidos, nombres,
+          nom: `${apellidos} ${nombres}`.trim(),
+          fnac: '', sexo: 'F', enc: ''
+        });
+      });
+      document.getElementById('txtMasivo').value = '';
+      document.getElementById('cajaMasiva').style.display = 'none';
+      save();
+    }
+
+    function limpiarNomina() {
+      if (confirm('¿Vaciar la lista de estudiantes para dejar las 45 filas en blanco?')) {
+        db.alumnos = [];
+        save();
+      }
+    }
+
+    function renderNominaOficial() {
+      const lista = obtener45Estudiantes();
+      const gradoTxt = db.meta.seccion || '1.°';
+      let filas = "";
+      lista.forEach((alu, idx) => {
+        let celdasNie = "";
+        for (let d = 0; d < 8; d++) {
+          const ch = alu.nie[d] && alu.nie[d] !== ' ' ? alu.nie[d] : '&nbsp;';
+          celdasNie += `<td class="celda-nie">${ch}</td>`;
+        }
+        filas += `
+          <tr>
+            <td style="background:#cbd5e1;font-weight:800;">${idx + 1}</td>
+            ${celdasNie}
+            <td style="text-align:left;padding-left:6px;font-weight:700;">${alu.completo}</td>
+            <td style="font-weight:700;">${alu.vacio ? '' : gradoTxt}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('contenedorNominaOficial').innerHTML = `
+        <div class="nomina-hoja">
+          <div class="nomina-banner">Nómina de niñas y niños</div>
+          <table class="t-nomina-mined">
+            <thead>
+              <tr>
+                <th style="width:32px;">N.º</th>
+                <th colspan="8" style="width:144px;">Número de identificación<br/>de la niña y el niño (NIE)</th>
+                <th>Nombre de niñas y niños ordenados<br/>alfabéticamente por apellidos</th>
+                <th style="width:65px;">Grado</th>
+              </tr>
+            </thead>
+            <tbody>${filas}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* 3. BOLETA DE CAPTURA DE DATOS DE ESTUDIANTES DE PRIMERA INFANCIA */
+    function generarHTMLBoletaPagina(pagIdx) {
+      const lista = obtener45Estudiantes();
+      const inicio = pagIdx === 0 ? 0 : 22;
+      const fin = pagIdx === 0 ? 22 : 45;
+      const m = db.meta;
+      const gradoTxt = m.seccion || '1.°';
+
+      let filas = "";
+      for (let i = inicio; i < fin; i++) {
+        const alu = lista[i];
+        let celdasNie = "";
+        for (let d = 0; d < 8; d++) {
+          const ch = alu.nie[d] && alu.nie[d] !== ' ' ? alu.nie[d] : '&nbsp;';
+          celdasNie += `<td style="width:14px;font-weight:800;">${ch}</td>`;
+        }
+        const partesFnac = alu.fnac ? alu.fnac.split('/') : [];
+        const dd = partesFnac[0] || '';
+        const mm = partesFnac[1] || '';
+        const aaaa = partesFnac[2] || '';
+
+        filas += `
+          <tr>
+            <td style="background:#94a3b8;color:#fff;font-weight:800;">${i + 1}</td>
+            ${celdasNie}
+            <td style="text-align:left;padding-left:4px;font-weight:700;">${alu.nombres || (!alu.apellidos ? alu.completo : '')}</td>
+            <td style="text-align:left;padding-left:4px;font-weight:700;">${alu.apellidos}</td>
+            <td>${dd}</td>
+            <td>${mm}</td>
+            <td>${aaaa}</td>
+            <td style="font-weight:800;">${alu.sexo === 'M' ? '×' : ''}</td>
+            <td style="font-weight:800;">${alu.sexo === 'F' ? '×' : ''}</td>
+            <td>${alu.vacio ? '' : gradoTxt}</td>
+            <td style="text-align:left;padding-left:4px;font-weight:700;">${alu.enc}</td>
+            <td></td><td></td><td></td><td></td>
+          </tr>
+        `;
+      }
+
+      return `
+        <div class="salto-pagina">
+          <div class="boleta-header">
+            <div style="width:185px;font-size:0.65rem;font-weight:800;line-height:1.2;">
+              🇸🇻 GOBIERNO DE EL SALVADOR<br/>MINISTERIO DE EDUCACIÓN, CIENCIA Y TECNOLOGÍA
+            </div>
+            <div style="flex:1;">
+              <div style="text-align:center;font-weight:900;font-size:0.86rem;margin-bottom:5px;">
+                MINISTERIO DE EDUCACIÓN, CIENCIA Y TECNOLOGÍA<br/>
+                BOLETA DE CAPTURA DE DATOS DE ESTUDIANTES DE PRIMERA INFANCIA (Pág. ${pagIdx + 1}/2)
+              </div>
+              <div class="boleta-campos">
+                <div style="grid-column:span 2;">Nombre del centro educativo: <input value="${m.centro || ''}" onchange="saveMetaField('centro',this.value)" /></div>
+                <div>Código de infraestructura: <input value="${m.codigo || ''}" onchange="saveMetaField('codigo',this.value)" /></div>
+                <div>Distrito: <input value="${m.distrito || ''}" onchange="saveMetaField('distrito',this.value)" /></div>
+                <div>Departamento: <input value="${m.depto || ''}" onchange="saveMetaField('depto',this.value)" /></div>
+                <div>Docente Responsable: <input value="${m.docente || ''}" onchange="saveMetaField('docente',this.value)" /></div>
+                <div>Grado: <input value="${m.grado || 'Primer Grado'}" onchange="saveMetaField('grado',this.value)" /></div>
+                <div>Sección: <input value="${m.seccion || ''}" onchange="saveMetaField('seccion',this.value)" /></div>
+                <div>Turno: <input value="${m.turno || ''}" onchange="saveMetaField('turno',this.value)" /></div>
+              </div>
+            </div>
+          </div>
+
+          <table class="t-boleta">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:24px;">N.º</th>
+                <th colspan="8" rowspan="2" style="width:112px;">Número de<br/>Identificación de<br/>Estudiante (NIE)</th>
+                <th rowspan="2" style="width:150px;">Nombre de estudiantes</th>
+                <th rowspan="2" style="width:150px;">Apellidos de estudiantes</th>
+                <th colspan="3" style="width:74px;">Fecha de nacimiento</th>
+                <th colspan="2" style="width:38px;">Sexo</th>
+                <th rowspan="2" style="width:36px;">Grado</th>
+                <th rowspan="2" style="width:165px;">Responsable (padre, madre o encargado)</th>
+                <th colspan="4" style="width:92px;">Datos según partida de nacimiento</th>
+              </tr>
+              <tr>
+                <th style="width:22px;">dd</th>
+                <th style="width:22px;">mm</th>
+                <th style="width:30px;">aaaa</th>
+                <th style="width:19px;">M</th>
+                <th style="width:19px;">F</th>
+                <th style="width:23px;">N.º</th>
+                <th style="width:23px;">Folio</th>
+                <th style="width:23px;">Tomo</th>
+                <th style="width:23px;">Libro</th>
+              </tr>
+            </thead>
+            <tbody>${filas}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderBoletaCaptura() {
+      const pag = Number(document.getElementById('hojaBoletaSel').value);
+      document.getElementById('contenedorBoletaCaptura').innerHTML = generarHTMLBoletaPagina(pag);
+    }
+
+    /* 4. CONTROL DE ASISTENCIA MENSUAL (ENERO - NOVIEMBRE 2026 · 45 FILAS) */
+    function obtenerDiasHabilesMes(year, monthIdx) {
+      const dias = [];
+      const letras = ["", "L", "M", "M", "J", "V"];
+      const ultimoDia = new Date(year, monthIdx + 1, 0).getDate();
+      let semanaNum = 0;
+      for (let d = 1; d <= ultimoDia; d++) {
+        const fecha = new Date(year, monthIdx, d);
+        const dow = fecha.getDay();
+        if (dow >= 1 && dow <= 5) {
+          if (dow === 1 && dias.length > 0) semanaNum++;
+          dias.push({
+            diaNum: d,
+            letra: letras[dow],
+            color: COLORES_SEMANA[semanaNum % COLORES_SEMANA.length]
+          });
+        }
+      }
+      return dias;
+    }
+
+    function ciclarAsistMes(monthIdx, estId, diaNum) {
+      const k = `2026_${monthIdx}_${estId}_${diaNum}`;
+      const actual = db.asistencia[k] || "";
+      const sig = CICLO_ASIST[(CICLO_ASIST.indexOf(actual) + 1) % CICLO_ASIST.length];
+      db.asistencia[k] = sig;
+      localStorage.setItem('libro_docente_sv', JSON.stringify(db));
+      renderAsistenciaMensual();
+    }
+
+    function generarHTMLAsistenciaMes(monthIdx) {
+      const dias = obtenerDiasHabilesMes(2026, monthIdx);
+      const lista = obtener45Estudiantes();
+
+      let filaLetras = `<th style="width:24px;background:#cbd5e1;">N.º</th><th style="width:175px;background:#cbd5e1;font-weight:800;">Días</th>`;
+      let filaFechas = `<th style="background:#cbd5e1;"></th><th style="background:#cbd5e1;font-weight:800;">Fecha</th>`;
+
+      dias.forEach(d => {
+        filaLetras += `<th class="sem-bg" style="width:20px;background:${d.color};font-weight:800;">${d.letra}</th>`;
+        filaFechas += `<th class="sem-bg" style="background:${d.color};font-weight:700;">${d.diaNum}</th>`;
+      });
+
+      filaLetras += `<th colspan="2" style="width:82px;background:#cbd5e1;font-size:0.6rem;font-weight:800;">Total asistencia por estudiante</th>`;
+      filaFechas += `<th style="background:#e2e8f0;font-size:0.6rem;">Masculino</th><th style="background:#e2e8f0;font-size:0.6rem;">Femenino</th>`;
+
+      let filasCuerpo = "";
+      lista.forEach((alu, idx) => {
+        let totM = 0, totF = 0;
+        let celdas = `<td style="background:#94a3b8;color:#fff;font-weight:800;">${idx + 1}</td><td class="nom-col" style="background:#e2e8f0;">${alu.completo}</td>`;
+        dias.forEach(d => {
+          const val = db.asistencia[`2026_${monthIdx}_${alu.id}_${d.diaNum}`] || "";
+          if (val === "·") {
+            if (alu.sexo === "M") totM++;
+            else if (alu.sexo === "F") totF++;
+          }
+          celdas += `<td class="asist-celda" onclick="ciclarAsistMes(${monthIdx},'${alu.id}',${d.diaNum})">${val}</td>`;
+        });
+        celdas += `<td style="font-weight:800;">${totM || ""}</td><td style="font-weight:800;">${totF || ""}</td>`;
+        filasCuerpo += `<tr>${celdas}</tr>`;
+      });
+
+      let celdasTotAsist = `<td colspan="2" style="text-align:right;padding-right:6px;font-weight:800;font-size:0.64rem;background:#f8fafc;">TOTAL DE ASISTENCIA MENSUAL POR SEXO</td>`;
+      let celdasTotInasist = `<td colspan="2" style="text-align:right;padding-right:6px;font-weight:800;font-size:0.64rem;background:#f8fafc;">TOTAL DE INASISTENCIA MENSUAL POR SEXO</td>`;
+      dias.forEach(() => {
+        celdasTotAsist += `<td></td>`;
+        celdasTotInasist += `<td></td>`;
+      });
+      celdasTotAsist += `<td></td><td></td>`;
+      celdasTotInasist += `<td></td><td></td>`;
+
+      const indicadoresDiarios = ["Presentes", "Inasistente con permiso", "Inasistente sin permiso", "Matrícula efectiva"];
+      let filasResDiario = indicadoresDiarios.map((ind, rIdx) => {
+        let row = "";
+        if (rIdx === 0) {
+          row += `<th rowspan="4" style="width:24px;background:#e2e8f0;"><div class="texto-vert-sm">Resumen Diario</div></th>`;
+        }
+        row += `<td style="width:175px;text-align:left;padding-left:6px;font-weight:700;background:#f8fafc;">${ind}</td>`;
+        dias.forEach(d => {
+          let cuenta = 0;
+          lista.forEach(alu => {
+            const v = db.asistencia[`2026_${monthIdx}_${alu.id}_${d.diaNum}`] || "";
+            if (rIdx === 0 && v === "·") cuenta++;
+            if (rIdx === 1 && v === "P") cuenta++;
+            if (rIdx === 2 && v === "/") cuenta++;
+          });
+          row += `<td style="width:20px;font-weight:700;">${cuenta || ""}</td>`;
+        });
+        return `<tr>${row}</tr>`;
+      }).join('');
+
+      return `
+        <div class="salto-pagina">
+          <div class="asist-header-bar">
+            <span style="width:150px;font-size:0.74rem;color:#475569;">${db.meta.centro ? db.meta.centro : 'Primer Grado'}</span>
+            <span>CONTROL DE ASISTENCIA</span>
+            <span style="width:150px;text-align:right;">${MESES_2026[monthIdx]}</span>
+          </div>
+          <table class="asist-mined">
+            <thead>
+              <tr>${filaLetras}</tr>
+              <tr>${filaFechas}</tr>
+            </thead>
+            <tbody>
+              ${filasCuerpo}
+              <tr>${celdasTotAsist}</tr>
+              <tr>${celdasTotInasist}</tr>
+            </tbody>
+          </table>
+          <div class="asist-footer-grid">
+            <table class="asist-resumen-diario">
+              <tbody>${filasResDiario}</tbody>
+            </table>
+            <table class="asist-resumen-mensual">
+              <thead>
+                <tr style="background:#e2e8f0;">
+                  <th rowspan="5" style="width:22px;"><div class="texto-vert-sm">Resumen Mensual</div></th>
+                  <th>INDICADOR</th>
+                  <th style="width:26px;">M</th>
+                  <th style="width:26px;">F</th>
+                  <th style="width:26px;">T</th>
+                </tr>
+                <tr><td style="text-align:left;font-weight:700;">Asistencia Media</td><td></td><td></td><td></td></tr>
+                <tr><td style="text-align:left;font-weight:700;">Inasistencia Media</td><td></td><td></td><td></td></tr>
+                <tr><td style="text-align:left;font-weight:700;">Egresos</td><td></td><td></td><td></td></tr>
+                <tr><td style="text-align:left;font-weight:700;">Ingresos</td><td></td><td></td><td></td></tr>
+              </thead>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAsistenciaMensual() {
+      const mIdx = Number(document.getElementById('mesSel').value);
+      document.getElementById('contenedorAsistencia').innerHTML = generarHTMLAsistenciaMes(mIdx);
+    }
+
+    /* 5. SÁBANA DE DESCRIPTORES (39 DESCRIPTORES · 45 FILAS) */
+    function ciclarMarca(estId, colKey) {
+      const t = document.getElementById('trimSel').value;
+      const k = `${t}_${estId}_${colKey}`;
+      const actual = db.sabana[k] || "";
+      const sig = CICLO_MARCAS[(CICLO_MARCAS.indexOf(actual) + 1) % CICLO_MARCAS.length];
+      db.sabana[k] = sig;
+      localStorage.setItem('libro_docente_sv', JSON.stringify(db));
+      renderSabana();
+    }
+
+    function generarHTMLHoja(hIdx) {
+      const t = document.getElementById('trimSel').value;
+      const bloques = HOJAS_SABANA[hIdx];
+      const namesT = { T1: "PRIMER TRIMESTRE", T2: "SEGUNDO TRIMESTRE", T3: "TERCER TRIMESTRE" };
+      const lista = obtener45Estudiantes();
+
+      let filaMacros = `<th rowspan="2" style="width:24px;background:#f8fafc;">N.º</th><th rowspan="2" style="width:175px;background:#f8fafc;font-size:0.72rem;">Nombre del niño o niña alfabéticamente</th>`;
+      bloques.forEach(b => {
+        filaMacros += `<th colspan="${b.inds.length}" class="th-desc-macro" style="background:${b.color};">${b.macro}</th>`;
+      });
+
+      let filaInds = "";
+      bloques.forEach(b => {
+        b.inds.forEach(indTxt => {
+          const esNE = indTxt === "No Evaluado";
+          filaInds += `<th class="th-ind-vert ${esNE ? 'th-ne' : ''}" style="width:22px;"><div class="texto-vert">${indTxt}</div></th>`;
+        });
+      });
+
+      let filasAlumnos = "";
+      lista.forEach((alu, aIdx) => {
+        let celdas = `<td style="font-size:0.72rem;font-weight:800;">${aIdx + 1}</td><td class="nom-col">${alu.completo}</td>`;
+        bloques.forEach((b, bIdx) => {
+          b.inds.forEach((indTxt, iIdx) => {
+            const colKey = `H${hIdx}_B${bIdx}_I${iIdx}`;
+            const val = db.sabana[`${t}_${alu.id}_${colKey}`] || "";
+            const esNE = indTxt === "No Evaluado";
+            celdas += `<td class="celda-marca ${esNE ? 'th-ne' : ''}" onclick="ciclarMarca('${alu.id}','${colKey}')">${val}</td>`;
+          });
+        });
+        filasAlumnos += `<tr>${celdas}</tr>`;
+      });
+
+      return `
+        <div class="salto-pagina">
+          <div class="sabana-meta">
+            <div><strong>GRADO:</strong> <input value="${db.meta.grado || 'PRIMER GRADO'}" onchange="saveMetaField('grado',this.value)" /></div>
+            <div><strong>TRIMESTRE:</strong> <span style="font-weight:900;">${namesT[t]} (Pág. ${hIdx + 1}/6)</span></div>
+            <div><strong>CENTRO ESCOLAR:</strong> <input value="${db.meta.centro || ''}" placeholder="______________________" onchange="saveMetaField('centro',this.value)" /></div>
+            <div><strong>DOCENTE:</strong> <input value="${db.meta.docente || ''}" placeholder="______________________" onchange="saveMetaField('docente',this.value)" /></div>
+          </div>
+          <table class="sabana">
+            <thead>
+              <tr>${filaMacros}</tr>
+              <tr>${filaInds}</tr>
+            </thead>
+            <tbody>${filasAlumnos}</tbody>
+          </table>
+          <div style="margin-top:4px;font-size:0.7rem;display:flex;justify-content:space-between;">
+            <span><strong>Simbología:</strong> <b>|</b> = Iniciado &nbsp;|&nbsp; <b>+</b> = En Proceso &nbsp;|&nbsp; <b>×</b> = Logrado &nbsp;|&nbsp; <b>NE</b> = No Evaluado</span>
+            <span>F. Docente: _____________________ &nbsp;&nbsp; F. Dirección: _____________________</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSabana() {
+      const hIdx = Number(document.getElementById('hojaSel').value);
+      document.getElementById('contenedorSabana').innerHTML = generarHTMLHoja(hIdx);
+    }
+
+    /* FUNCIONES DE IMPRESIÓN */
+    function imprimirVertical() {
+      document.getElementById('estiloPaginaImpresion').innerHTML = '@page { size: portrait; margin: 6mm; }';
+      window.print();
+    }
+
+    function imprimirHorizontal() {
+      document.getElementById('estiloPaginaImpresion').innerHTML = '@page { size: landscape; margin: 6mm; }';
+      window.print();
+    }
+
+    function imprimirBoletaCompleta() {
+      document.getElementById('estiloPaginaImpresion').innerHTML = '@page { size: landscape; margin: 6mm; }';
+      document.getElementById('contenedorBoletaCaptura').innerHTML = generarHTMLBoletaPagina(0) + generarHTMLBoletaPagina(1);
+      setTimeout(() => {
+        window.print();
+        renderBoletaCaptura();
+      }, 150);
+    }
+
+    function imprimirLibroCompleto() {
+      document.getElementById('estiloPaginaImpresion').innerHTML = '@page { size: landscape; margin: 6mm; }';
+      let todo = "";
+      for (let i = 0; i < HOJAS_SABANA.length; i++) {
+        todo += generarHTMLHoja(i);
+      }
+      document.getElementById('contenedorSabana').innerHTML = todo;
+      setTimeout(() => {
+        window.print();
+        renderSabana();
+      }, 150);
+    }
+
+    function imprimirTodosLosMeses() {
+      document.getElementById('estiloPaginaImpresion').innerHTML = '@page { size: landscape; margin: 6mm; }';
+      let todosMeses = "";
+      for (let m = 0; m < MESES_2026.length; m++) {
+        todosMeses += generarHTMLAsistenciaMes(m);
+      }
+      document.getElementById('contenedorAsistencia').innerHTML = todosMeses;
+      setTimeout(() => {
+        window.print();
+        renderAsistenciaMensual();
+      }, 150);
+    }
+
+    function renderAll() {
+      document.getElementById('contenedorPortada').innerHTML = generarHTMLPortada();
+      renderNominaOficial();
+      renderBoletaCaptura();
+      renderAsistenciaMensual();
+      renderSabana();
+    }
+    renderAll();
+  </script>
+</body>
+</html>
