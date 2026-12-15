@@ -48,6 +48,10 @@
     .rank-1 { background: #fef9c3; font-weight: 800; }
     .rank-2 { background: #f1f5f9; font-weight: 700; }
     .rank-3 { background: #ffedd5; font-weight: 700; }
+    .pill-on { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: #dcfce7; color: #166534; }
+    .pill-off { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: #f1f5f9; color: #64748b; }
+    .colleague-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 8px; }
+    .colleague-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.85rem; }
     @media print {
       body * { display: none !important; }
       body::before { content: "🔒 Impresión o descarga protegida. Inicia sesión con código docente autorizado."; display: block; padding: 30px; font-weight: 800; font-size: 1.1rem; }
@@ -121,14 +125,54 @@
     </div>
   </div>
 
+  <!-- ESTADO DE OTROS DOCENTES (SOLO PRESENCIA ACTIVO/INACTIVO, SIN GRUPOS NI ALUMNOS) -->
+  <div class="panel" id="colleaguesPresencePanel" style="display:none;">
+    <h2>👩‍🏫 Estado de Otros Docentes</h2>
+    <p style="font-size:0.84rem;color:#475569;margin-bottom:6px;">
+      Solo se muestra si otros docentes tienen sesión o actividad reciente (últimos 10 minutos). Los grupos y alumnos de cada docente son privados.
+    </p>
+    <div id="colleaguesPresenceList" class="colleague-grid"></div>
+  </div>
+
   <!-- ETAPAS DE APRENDIZAJE -->
   <div class="stages" id="stagesGrid"></div>
 
   <!-- TABLA DE PARTICIPACIÓN Y PUESTOS -->
   <div class="panel">
     <h2>🏆 Participación y Puestos (Avance de los Niños)</h2>
-    <p style="font-size:0.84rem;color:#475569;margin-bottom:8px;">Aquí pueden ver quién va más adelantado según las actividades completadas en toda la aventura:</p>
+    <p id="rankingSubtitle" style="font-size:0.84rem;color:#475569;margin-bottom:8px;">Aquí pueden ver quién va más adelantado según las actividades completadas en toda la aventura:</p>
     <div id="rankingBox"></div>
+  </div>
+
+  <!-- PREGUNTA GENERAL EDITABLE Y BUZÓN DE RESPUESTAS -->
+  <div class="panel" style="border:1.5px solid #c7d2fe;">
+    <h2>💬 Pregunta General de la Plataforma y Buzón</h2>
+    <div id="adminQuestionEditor" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:12px;">
+      <label for="adminQuestionInput" style="font-weight:800;display:block;margin-bottom:4px;font-size:0.86rem;">✏️ Editar / corregir pregunta general para toda la plataforma:</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="adminQuestionInput" placeholder="Ej. ¿Qué te gustaría ver en la plataforma?" style="flex:2;min-width:220px;" />
+        <label style="font-size:0.84rem;font-weight:700;display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="adminQuestionActive" checked /> Activa
+        </label>
+        <button type="button" class="btn btn-s" onclick="savePlatformQuestion()">💾 Guardar pregunta</button>
+      </div>
+    </div>
+
+    <div id="activeQuestionBanner" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+      <div style="font-size:0.78rem;font-weight:800;color:#4338ca;text-transform:uppercase;">Pregunta activa</div>
+      <div id="activeQuestionText" style="font-size:0.95rem;font-weight:800;color:#1e293b;margin-top:2px;">¿Qué te gustaría ver en la plataforma?</div>
+    </div>
+
+    <div id="questionResponseForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="text" id="qRespAuthor" placeholder="Tu nombre o clave (opcional)" style="flex:1;min-width:160px;" />
+      <input type="text" id="qRespText" placeholder="Escribe tu respuesta..." style="flex:2;min-width:220px;" />
+      <button type="button" class="btn btn-s" onclick="sendPlatformAnswer()">📩 Enviar al buzón</button>
+    </div>
+
+    <div id="adminAnswersInbox" style="display:none;margin-top:12px;">
+      <h3 style="font-size:0.92rem;margin-bottom:6px;color:#0f172a;">📥 Buzón de Respuestas del Administrador</h3>
+      <div id="platformAnswersList" style="font-size:0.85rem;"></div>
+    </div>
   </div>
 
   <!-- ESPACIO PARA SUGERENCIAS -->
@@ -153,11 +197,23 @@
 var ADMIN_CODE = 'ADMIN1234';
 var MASTER_KEYS = ['DIEGOGO'];
 var ADMIN_TARGET_PAGE = 'emergente.html';
+var ACTIVE_WINDOW_MS = 10 * 60 * 1000;
+var FB_ROOT = 'https://aventura-lectora-db-822b0-default-rtdb.firebaseio.com';
 
 function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, function(ch) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
   });
+}
+
+function cleanKey(str) {
+  return String(str || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+}
+
+function isRecentTimestamp(ts) {
+  var num = Number(ts || 0);
+  if (!num || isNaN(num)) return false;
+  return (Date.now() - num) <= ACTIVE_WINDOW_MS;
 }
 
 function isTeacherRecordActive(t) {
@@ -168,6 +224,13 @@ function isTeacherRecordActive(t) {
     if (!isNaN(exp) && Date.now() > exp) return false;
   }
   return true;
+}
+
+function isPresenceActive(record) {
+  if (!record || typeof record !== 'object') return false;
+  if (record.activeNow === false || record.online === false) return false;
+  var stamp = record.lastSeenAt || record.lastActiveAt || record.updatedAt || 0;
+  return isRecentTimestamp(stamp);
 }
 
 function getTeachers() {
@@ -186,6 +249,12 @@ function getTeachers() {
     }
   } catch(e) {}
   return [];
+}
+
+function saveTeachersLocal(list) {
+  try {
+    localStorage.setItem('av_teachers_v1', JSON.stringify(list));
+  } catch(e) {}
 }
 
 function getDynamicTeacherCode() {
@@ -251,6 +320,19 @@ var MODULES = [
   } catch(e) {}
   updateRoleUI();
   renderAll();
+  loadPlatformQuestionAndInbox();
+  setInterval(function() {
+    var sess = getStaffSession();
+    if (sess && sess.role === 'Docente' && sess.code) {
+      syncTeacherPresence(sess.code, true, sess.name, sess.group);
+    }
+    var stCode = '';
+    try { stCode = localStorage.getItem('av_student_code') || ''; } catch(e) {}
+    if (stCode) {
+      touchStudentActivity(stCode);
+    }
+    renderAll();
+  }, 60000);
 })();
 
 function getStaffSession() {
@@ -271,35 +353,80 @@ function hasAuthorizedAccess() {
   return false;
 }
 
+async function syncTeacherPresence(rawCode, isOnline, teacherName, groupName) {
+  var code = cleanKey(rawCode);
+  if (!code) return;
+  var now = Date.now();
+  var teachers = getTeachers();
+  var updatedLocal = false;
+  teachers = teachers.map(function(t) {
+    if (t && cleanKey(t.code) === code) {
+      updatedLocal = true;
+      return Object.assign({}, t, {
+        activeNow: !!isOnline,
+        online: !!isOnline,
+        lastSeenAt: now,
+        group: groupName || t.group || ''
+      });
+    }
+    return t;
+  });
+  if (!updatedLocal) {
+    teachers.push({
+      id: code,
+      code: code,
+      name: teacherName || 'Docente',
+      group: groupName || '',
+      authorized: true,
+      activeNow: !!isOnline,
+      online: !!isOnline,
+      lastSeenAt: now
+    });
+  }
+  saveTeachersLocal(teachers);
+
+  try {
+    await fetch(FB_ROOT + '/docentes/' + code + '.json', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code: code,
+        name: teacherName || 'Docente',
+        group: groupName || '',
+        authorized: true,
+        activeNow: !!isOnline,
+        online: !!isOnline,
+        lastSeenAt: now
+      })
+    });
+  } catch(e) {}
+}
+
+async function touchStudentActivity(rawCode) {
+  var code = cleanKey(rawCode);
+  if (!code) return;
+  var now = Date.now();
+  try {
+    await fetch(FB_ROOT + '/estudiantes_emergente/' + code + '.json', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        lastActiveAt: now,
+        updatedAt: now
+      })
+    });
+  } catch(e) {}
+}
+
 function saveStudent() {
   var n = (document.getElementById('stName').value || 'Estudiante 1').trim();
   try {
     localStorage.setItem('av_active_student', n);
     localStorage.setItem('av_current_student', n);
+    var stCode = localStorage.getItem('av_student_code');
+    if (stCode) touchStudentActivity(stCode);
   } catch(e) {}
   renderAll();
-}
-
-function requestRegisterStudent() {
-  if (!hasAuthorizedAccess()) {
-    var code = prompt('🔒 Ingresa el código de autorización docente para registrar o cambiar de estudiante:');
-    if (code === null) return;
-    if (!isValidAuthorizedCode(code)) {
-      alert('❌ Código incorrecto o vencido. Puedes explorar y jugar todas las etapas en modo demostración, pero solo un docente con código vigente puede registrar alumnos.');
-      return;
-    }
-  }
-  var current = document.getElementById('stName').value || 'Estudiante 1';
-  var newName = prompt('✍️ Escribe el nombre del estudiante a registrar o seleccionar:', current);
-  if (newName === null) return;
-  var cleanName = newName.trim();
-  if (!cleanName) {
-    alert('El nombre del estudiante no puede quedar vacío.');
-    return;
-  }
-  document.getElementById('stName').value = cleanName;
-  saveStudent();
-  alert('✅ Estudiante "' + cleanName + '" activado correctamente.');
 }
 
 function updateDynamicTeacherCode() {
@@ -309,17 +436,17 @@ function updateDynamicTeacherCode() {
     return;
   }
   var inp = document.getElementById('newTeacherCodeInput');
-  var val = (inp.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  var val = cleanKey(inp.value);
   if (val.length < 2) {
     alert('Escribe un código válido.');
     return;
   }
   try {
     localStorage.setItem('av_dynamic_teacher_code', val);
-    fetch('https://aventura-lectora-db-822b0-default-rtdb.firebaseio.com/docentes/' + val + '.json', {
+    fetch(FB_ROOT + '/docentes/' + val + '.json', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: val, name: 'Docente Autorizado', authorized: true, updatedAt: Date.now() })
+      body: JSON.stringify({ code: val, name: 'Docente Autorizado', authorized: true, activeNow: false, updatedAt: Date.now() })
     }).catch(function() {});
   } catch(e) {}
   inp.value = '';
@@ -369,6 +496,59 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
+async function renderColleaguesPresence() {
+  var sess = getStaffSession();
+  var panel = document.getElementById('colleaguesPresencePanel');
+  var box = document.getElementById('colleaguesPresenceList');
+  if (!panel || !box) return;
+
+  if (!sess || sess.role !== 'Docente') {
+    panel.style.display = 'none';
+    return;
+  }
+
+  panel.style.display = 'block';
+  var myCode = cleanKey(sess.code);
+  var remoteMap = {};
+  try {
+    var res = await fetch(FB_ROOT + '/docentes.json');
+    if (res.ok) {
+      var data = await res.json();
+      if (data && typeof data === 'object') remoteMap = data;
+    }
+  } catch(e) {}
+
+  var combined = {};
+  getTeachers().forEach(function(t) {
+    if (t && t.code) combined[cleanKey(t.code)] = Object.assign({}, t);
+  });
+  Object.keys(remoteMap).forEach(function(k) {
+    var item = remoteMap[k];
+    if (item && typeof item === 'object') {
+      var code = cleanKey(item.code || k);
+      combined[code] = Object.assign({}, combined[code] || {}, item, { code: code });
+    }
+  });
+
+  var others = Object.keys(combined)
+    .map(function(c) { return combined[c]; })
+    .filter(function(t) { return t && cleanKey(t.code) && cleanKey(t.code) !== myCode; });
+
+  if (!others.length) {
+    box.innerHTML = '<span style="color:#64748b;font-size:0.84rem;">No hay otros docentes registrados para consultar su estado.</span>';
+    return;
+  }
+
+  box.innerHTML = others.map(function(t) {
+    var active = isPresenceActive(t);
+    var labelName = t.name || t.code;
+    return '<div class="colleague-card">' +
+      '<span><strong>' + escapeHtml(labelName) + '</strong></span>' +
+      '<span class="' + (active ? 'pill-on' : 'pill-off') + '">' + (active ? '🟢 Activo' : '⚪ Inactivo') + '</span>' +
+    '</div>';
+  }).join('');
+}
+
 function updateRoleUI() {
   var sess = getStaffSession();
   var badge = document.getElementById('roleStatus');
@@ -376,74 +556,39 @@ function updateRoleUI() {
   var adminBox = document.getElementById('adminCodeManager');
   var lockHint = document.getElementById('studentLockHint');
   var codeDisplay = document.getElementById('currentTeacherCodeDisplay');
+  var qEditor = document.getElementById('adminQuestionEditor');
+  var qInbox = document.getElementById('adminAnswersInbox');
 
   if (codeDisplay) codeDisplay.innerText = getDynamicTeacherCode() || 'Sin asignar';
 
   if (sess && sess.role) {
     badge.className = 'role-badge staff';
-    badge.innerText = '🔓 Modo: ' + sess.role + ' (' + sess.name + ')';
+    badge.innerText = '🔓 Modo: ' + sess.role + ' (' + sess.name + (sess.group ? ' · ' + sess.group : '') + ')';
     outBtn.style.display = 'inline-block';
     lockHint.innerText = '✅ Sesión autorizada: puedes registrar alumnos y descargar material.';
     adminBox.style.display = (sess.role === 'Administrador') ? 'block' : 'none';
+    if (qEditor) qEditor.style.display = (sess.role === 'Administrador') ? 'block' : 'none';
+    if (qInbox) qInbox.style.display = (sess.role === 'Administrador') ? 'block' : 'none';
   } else {
     badge.className = 'role-badge';
     badge.innerText = '👧👦 Modo: Estudiante (Exploración)';
     outBtn.style.display = 'none';
     adminBox.style.display = 'none';
+    if (qEditor) qEditor.style.display = 'none';
+    if (qInbox) qInbox.style.display = 'none';
     lockHint.innerText = '🔒 Modo exploración libre: para registrar alumnos nuevos o descargar material se requiere código docente.';
   }
-}
 
-function loginStaff() {
-  var code = prompt('Ingresa tu código de Docente o Administrador:\n(Si olvidaste tu código de docente, solicítalo al Administrador)');
-  if (code === null) return;
-  var cleanCode = code.trim().toUpperCase();
-  if (isMasterOrAdminCode(cleanCode)) {
-    try {
-      localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Administrador', name: 'Admin Principal' }));
-      localStorage.setItem('av_auth_code', cleanCode);
-    } catch(e) {}
-    updateRoleUI();
-    alert('✅ Sesión iniciada como Administrador. Puedes gestionar alumnos, descargas y cambiar el código docente.');
-    return;
-  }
-  var found = findAuthorizedTeacher(cleanCode);
-  if (found) {
-    if (found.blocked || found.authorized === false) {
-      alert('⛔ Tu acceso como docente está bloqueado o desautorizado. Contacta al Administrador.');
-      return;
-    }
-    if (found.expiresAt !== undefined && found.expiresAt !== null && found.expiresAt !== '' && Date.now() > Number(found.expiresAt)) {
-      alert('⏳ Tu periodo de acceso docente (' + (found.stayLabel || 'temporal') + ') ha vencido. Solicita renovación al Administrador.');
-      return;
-    }
-    try {
-      localStorage.setItem('av_staff_session', JSON.stringify({
-        role: 'Docente',
-        id: found.id || '',
-        name: found.name || 'Docente',
-        code: cleanCode,
-        expiresAt: found.expiresAt || null
-      }));
-      localStorage.setItem('av_auth_code', cleanCode);
-    } catch(e) {}
-    updateRoleUI();
-    alert('✅ Bienvenido/a ' + (found.name || '') + '.\nRegistro de estudiantes y descargas habilitados.');
-    return;
-  }
-  if (cleanCode && cleanCode === getDynamicTeacherCode()) {
-    try {
-      localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Docente', name: 'Docente', code: cleanCode }));
-      localStorage.setItem('av_auth_code', cleanCode);
-    } catch(e) {}
-    updateRoleUI();
-    alert('✅ Bienvenido/a. Registro de estudiantes y descargas habilitados.');
-  } else {
-    alert('❌ Código no válido. Si eres docente y perdiste tu código, solicítalo al Administrador.');
-  }
+  renderColleaguesPresence();
+  renderAll();
+  loadPlatformQuestionAndInbox();
 }
 
 function logoutStaff() {
+  var sess = getStaffSession();
+  if (sess && sess.role === 'Docente' && sess.code) {
+    syncTeacherPresence(sess.code, false, sess.name, sess.group);
+  }
   try {
     localStorage.removeItem('av_staff_session');
     localStorage.removeItem('av_auth_code');
@@ -459,7 +604,7 @@ function openAdminPanel() {
   }
   var code = prompt('Ingresa el código de Administrador:');
   if (code === null) return;
-  var cleanCode = code.trim().toUpperCase();
+  var cleanCode = cleanKey(code);
   if (isMasterOrAdminCode(cleanCode)) {
     try {
       localStorage.setItem('av_staff_session', JSON.stringify({ role: 'Administrador', name: 'Admin Principal' }));
@@ -499,8 +644,28 @@ function getModuleDoneCount(mod, student) {
   } catch(e) { return 0; }
 }
 
+function getLocalRosterMeta() {
+  try {
+    return JSON.parse(localStorage.getItem('av_students_meta_v1') || '{}');
+  } catch(e) {
+    return {};
+  }
+}
+
+function setLocalStudentMeta(studentName, metaObj) {
+  try {
+    var map = getLocalRosterMeta();
+    map[studentName] = Object.assign({}, map[studentName] || {}, metaObj);
+    localStorage.setItem('av_students_meta_v1', JSON.stringify(map));
+  } catch(e) {}
+}
+
 function renderAll() {
   var student = (document.getElementById('stName').value || 'Estudiante 1').trim();
+  var sess = getStaffSession();
+  var isTeacherSession = !!(sess && sess.role === 'Docente');
+  var myTeacherCode = isTeacherSession ? cleanKey(sess.code) : '';
+
   document.getElementById('stagesGrid').innerHTML = MODULES.map(function(m) {
     var total = m.letters.length * m.acts;
     var done = getModuleDoneCount(m, student);
@@ -511,30 +676,54 @@ function renderAll() {
       '<a href="'+m.file+'" onclick="saveStudent()" class="btn '+m.btn+'" style="display:block;text-align:center;text-decoration:none;">▶️ Entrar</a></div></div>';
   }).join('');
 
+  var metaMap = getLocalRosterMeta();
   var studentSet = {};
-  studentSet[student] = true;
-  MODULES.forEach(function(m) {
-    try {
-      var raw = JSON.parse(localStorage.getItem(m.key) || '{}');
-      Object.keys(raw).forEach(function(k) { if (k) studentSet[k] = true; });
-    } catch(e) {}
-  });
+  if (!isTeacherSession) {
+    studentSet[student] = true;
+    MODULES.forEach(function(m) {
+      try {
+        var raw = JSON.parse(localStorage.getItem(m.key) || '{}');
+        Object.keys(raw).forEach(function(k) { if (k) studentSet[k] = true; });
+      } catch(e) {}
+    });
+  } else {
+    Object.keys(metaMap).forEach(function(stName) {
+      var info = metaMap[stName] || {};
+      if (cleanKey(info.teacherCode) === myTeacherCode) {
+        studentSet[stName] = true;
+      }
+    });
+  }
+
+  var subtitle = document.getElementById('rankingSubtitle');
+  if (subtitle) {
+    subtitle.innerText = isTeacherSession
+      ? 'Mostrando únicamente los estudiantes registrados bajo tu código docente (' + myTeacherCode + ').'
+      : 'Aquí pueden ver quién va más adelantado según las actividades completadas en toda la aventura:';
+  }
 
   var totalGlobal = MODULES.reduce(function(acc, m) { return acc + (m.letters.length * m.acts); }, 0);
   var ranking = Object.keys(studentSet).map(function(stName) {
     var sum = 0;
     MODULES.forEach(function(m) { sum += getModuleDoneCount(m, stName); });
     var pctGlobal = totalGlobal > 0 ? Math.min(100, Math.round((sum / totalGlobal) * 100)) : 0;
-    return { name: stName, done: sum, pct: pctGlobal };
+    var meta = metaMap[stName] || {};
+    var active = isRecentTimestamp(meta.lastActiveAt || meta.updatedAt || 0);
+    return { name: stName, group: meta.group || '', active: active, done: sum, pct: pctGlobal };
   }).sort(function(a, b) { return b.done - a.done; });
 
-  var medals = ['🥇 1.º Puesto', '🥈 2.º Puesto', '🥉 3.º Puesto'];
-  document.getElementById('rankingBox').innerHTML = '<table><thead><tr><th>Puesto</th><th>Estudiante</th><th>Actividades Logradas</th><th>Avance Total</th></tr></thead><tbody>' +
-    ranking.map(function(r, idx) {
-      var cls = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
-      var posLabel = medals[idx] || ((idx + 1) + '.º Puesto');
-      return '<tr class="'+cls+'"><td>'+posLabel+'</td><td>'+escapeHtml(r.name)+(r.name===student?' (Tú)':'')+'</td><td>'+r.done+' / '+totalGlobal+'</td><td>'+r.pct+'%</td></tr>';
-    }).join('') + '</tbody></table>';
+  if (!ranking.length) {
+    document.getElementById('rankingBox').innerHTML = '<span style="color:#64748b;font-size:0.85rem;">Aún no hay estudiantes registrados en tu cuenta docente.</span>';
+  } else {
+    var medals = ['🥇 1.º Puesto', '🥈 2.º Puesto', '🥉 3.º Puesto'];
+    document.getElementById('rankingBox').innerHTML = '<table><thead><tr><th>Puesto</th><th>Estudiante</th><th>Grupo</th><th>Estado</th><th>Actividades Logradas</th><th>Avance Total</th></tr></thead><tbody>' +
+      ranking.map(function(r, idx) {
+        var cls = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : ''));
+        var posLabel = medals[idx] || ((idx + 1) + '.º Puesto');
+        var statusBadge = r.active ? '<span class="pill-on">🟢 Activo</span>' : '<span class="pill-off">⚪ Inactivo</span>';
+        return '<tr class="'+cls+'"><td>'+posLabel+'</td><td>'+escapeHtml(r.name)+(!isTeacherSession && r.name===student?' (Tú)':'')+'</td><td>'+escapeHtml(r.group || '—')+'</td><td>'+statusBadge+'</td><td>'+r.done+' / '+totalGlobal+'</td><td>'+r.pct+'%</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
 
   renderSuggestions();
 }
@@ -566,6 +755,154 @@ function renderSuggestions() {
   }).join('');
 }
 
+async function loadPlatformQuestionAndInbox() {
+  var qTextEl = document.getElementById('activeQuestionText');
+  var qInputEl = document.getElementById('adminQuestionInput');
+  var qActiveEl = document.getElementById('adminQuestionActive');
+  var formEl = document.getElementById('questionResponseForm');
+  var inboxListEl = document.getElementById('platformAnswersList');
+  var sess = getStaffSession();
+  var isAdmin = !!(sess && sess.role === 'Administrador');
+
+  var currentQ = null;
+  try {
+    var localQ = JSON.parse(localStorage.getItem('av_platform_question_v1') || 'null');
+    if (localQ && typeof localQ === 'object') currentQ = localQ;
+  } catch(e) {}
+
+  try {
+    var res = await fetch(FB_ROOT + '/pregunta_plataforma/actual.json');
+    if (res.ok) {
+      var remoteQ = await res.json();
+      if (remoteQ && typeof remoteQ === 'object') {
+        currentQ = remoteQ;
+        localStorage.setItem('av_platform_question_v1', JSON.stringify(remoteQ));
+      }
+    }
+  } catch(e) {}
+
+  var questionLabel = (currentQ && currentQ.text) ? currentQ.text : '¿Qué te gustaría ver en la plataforma?';
+  var isActive = (currentQ && currentQ.active !== undefined) ? !!currentQ.active : true;
+
+  if (qTextEl) {
+    qTextEl.innerText = isActive ? questionLabel : (questionLabel + ' (Pausada por administración)');
+  }
+  if (qInputEl && document.activeElement !== qInputEl) {
+    qInputEl.value = questionLabel;
+  }
+  if (qActiveEl && document.activeElement !== qActiveEl) {
+    qActiveEl.checked = isActive;
+  }
+  if (formEl) {
+    formEl.style.display = isActive ? 'flex' : 'none';
+  }
+
+  if (!isAdmin || !inboxListEl) return;
+
+  var answers = [];
+  try {
+    answers = JSON.parse(localStorage.getItem('av_platform_answers_v1') || '[]');
+  } catch(e) {}
+
+  try {
+    var rAns = await fetch(FB_ROOT + '/pregunta_plataforma/respuestas.json');
+    if (rAns.ok) {
+      var dataAns = await rAns.json();
+      if (dataAns && typeof dataAns === 'object') {
+        answers = Object.keys(dataAns).map(function(k) {
+          return Object.assign({ id: k }, dataAns[k]);
+        }).sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        localStorage.setItem('av_platform_answers_v1', JSON.stringify(answers));
+      }
+    }
+  } catch(e) {}
+
+  if (!answers.length) {
+    inboxListEl.innerHTML = '<span style="color:#64748b;">Aún no hay respuestas en el buzón.</span>';
+    return;
+  }
+
+  inboxListEl.innerHTML = answers.slice(0, 15).map(function(a) {
+    var dateStr = a.createdAt ? new Date(Number(a.createdAt)).toLocaleString('es-ES') : (a.date || '');
+    return '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-top:6px;">' +
+      '<strong>' + escapeHtml(a.author || 'Anónimo') + '</strong> <span style="color:#475569;">(' + escapeHtml(a.role || 'Usuario') + ')</span> · <small style="color:#64748b;">' + escapeHtml(dateStr) + '</small>' +
+      '<div style="margin-top:4px;color:#0f172a;">' + escapeHtml(a.answer || '') + '</div>' +
+      (a.questionText ? '<div style="font-size:0.76rem;color:#64748b;margin-top:2px;">Pregunta: ' + escapeHtml(a.questionText) + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+window.savePlatformQuestion = async function() {
+  var sess = getStaffSession();
+  if (!sess || sess.role !== 'Administrador') {
+    alert('❌ Solo el Administrador puede editar la pregunta general.');
+    return;
+  }
+  var text = (document.getElementById('adminQuestionInput').value || '').trim();
+  var active = !!(document.getElementById('adminQuestionActive') && document.getElementById('adminQuestionActive').checked);
+  if (!text) {
+    alert('Escribe primero el texto de la pregunta.');
+    return;
+  }
+  var payload = {
+    text: text,
+    active: active,
+    updatedAt: Date.now(),
+    updatedBy: sess.name || 'Administrador'
+  };
+  try { localStorage.setItem('av_platform_question_v1', JSON.stringify(payload)); } catch(e) {}
+  try {
+    await fetch(FB_ROOT + '/pregunta_plataforma/actual.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch(e) {}
+  await loadPlatformQuestionAndInbox();
+  alert('✅ Pregunta general guardada.');
+};
+
+window.sendPlatformAnswer = async function() {
+  var text = (document.getElementById('qRespText').value || '').trim();
+  if (!text) {
+    alert('Escribe tu respuesta antes de enviar.');
+    return;
+  }
+  var sess = getStaffSession();
+  var stName = (document.getElementById('stName').value || 'Estudiante 1').trim();
+  var customAuthor = (document.getElementById('qRespAuthor').value || '').trim();
+  var roleLabel = sess && sess.role ? sess.role : 'Estudiante';
+  var authorLabel = customAuthor || (sess && sess.role ? (sess.name || sess.role) : stName);
+  var questionText = (document.getElementById('activeQuestionText').innerText || '').trim();
+  var now = Date.now();
+
+  var entry = {
+    author: authorLabel,
+    role: roleLabel,
+    answer: text,
+    questionText: questionText,
+    createdAt: now,
+    date: new Date(now).toLocaleDateString('es-ES')
+  };
+
+  var localList = [];
+  try { localList = JSON.parse(localStorage.getItem('av_platform_answers_v1') || '[]'); } catch(e) {}
+  localList.unshift(entry);
+  try { localStorage.setItem('av_platform_answers_v1', JSON.stringify(localList)); } catch(e) {}
+
+  try {
+    await fetch(FB_ROOT + '/pregunta_plataforma/respuestas.json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    });
+  } catch(e) {}
+
+  document.getElementById('qRespText').value = '';
+  await loadPlatformQuestionAndInbox();
+  alert('✅ Tu respuesta llegó al buzón.');
+};
+
 function speakWelcome() {
   var student = (document.getElementById('stName').value || 'Estudiante 1').trim();
   try {
@@ -581,12 +918,6 @@ function speakWelcome() {
 
 <script>
 (function() {
-  const FB_ROOT = 'https://aventura-lectora-db-822b0-default-rtdb.firebaseio.com';
-
-  function cleanKey(str) {
-    return String(str || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-  }
-
   async function fetchTeacherByCode(rawCode) {
     const code = cleanKey(rawCode);
     if (!code) return null;
@@ -645,6 +976,12 @@ function speakWelcome() {
     const name = prompt('✍️ Nombre completo del estudiante:');
     if (!name || !name.trim()) return;
 
+    const sess = getStaffSession() || {};
+    const defaultGroup = sess.group || '';
+    const groupInput = prompt('🏫 Grupo o aula del estudiante (opcional, ej. Grupo A):', defaultGroup);
+    if (groupInput === null) return;
+    const cleanGroup = groupInput.trim();
+
     const suggested = cleanKey(name.trim().split(/\s+/)[0]) + Math.floor(10 + Math.random() * 89);
     const rawStudentCode = prompt('🔑 Asigna una CLAVE DE ACCESO para este estudiante (con esta clave podrá entrar desde cualquier teléfono):', suggested);
     if (!rawStudentCode) return;
@@ -655,17 +992,26 @@ function speakWelcome() {
       return;
     }
 
-    const sess = getStaffSession() || {};
+    const now = Date.now();
     const record = {
       code: studentCode,
       name: name.trim(),
-      teacherCode: sess.code || 'ADMIN',
-      updatedAt: Date.now(),
+      group: cleanGroup,
+      teacherCode: cleanKey(sess.code) || 'ADMIN',
+      lastActiveAt: now,
+      updatedAt: now,
       progress: {}
     };
 
     const ok = await saveStudentToCloud(record);
     document.getElementById('stName').value = record.name;
+    setLocalStudentMeta(record.name, {
+      code: studentCode,
+      group: cleanGroup,
+      teacherCode: record.teacherCode,
+      lastActiveAt: now,
+      updatedAt: now
+    });
     try {
       localStorage.setItem('av_active_student', record.name);
       localStorage.setItem('av_current_student', record.name);
@@ -690,7 +1036,15 @@ function speakWelcome() {
       return;
     }
 
+    var now = Date.now();
     document.getElementById('stName').value = data.name;
+    setLocalStudentMeta(data.name, {
+      code: code,
+      group: data.group || '',
+      teacherCode: cleanKey(data.teacherCode) || '',
+      lastActiveAt: now,
+      updatedAt: now
+    });
     try {
       localStorage.setItem('av_active_student', data.name);
       localStorage.setItem('av_current_student', data.name);
@@ -705,6 +1059,7 @@ function speakWelcome() {
       }
     } catch (e) {}
 
+    await touchStudentActivity(code);
     renderAll();
     alert('🎉 ¡Hola ' + data.name + '! Tu cuenta y tu avance se cargaron en este dispositivo.');
   };
@@ -724,23 +1079,33 @@ function speakWelcome() {
 
     const found = await fetchTeacherByCode(cleanCode);
     if (found && isTeacherRecordActive(found)) {
-      localStorage.setItem('av_staff_session', JSON.stringify({
+      var grp = prompt('🏫 Grupo o aula que atiendes en esta sesión (opcional):', found.group || '');
+      var cleanGrp = (grp === null) ? (found.group || '') : grp.trim();
+      var sessObj = {
         role: 'Docente',
         id: found.id || cleanCode,
         name: found.name || 'Docente',
+        group: cleanGrp,
         code: cleanCode,
         expiresAt: found.expiresAt || null
-      }));
+      };
+      localStorage.setItem('av_staff_session', JSON.stringify(sessObj));
       localStorage.setItem('av_auth_code', cleanCode);
+      await syncTeacherPresence(cleanCode, true, sessObj.name, cleanGrp);
       updateRoleUI();
       alert('✅ Bienvenido/a ' + (found.name || 'Docente') + '. Sesión cargada en este dispositivo.');
     } else if (cleanCode && cleanCode === getDynamicTeacherCode()) {
-      localStorage.setItem('av_staff_session', JSON.stringify({
+      var grpDyn = prompt('🏫 Grupo o aula que atiendes en esta sesión (opcional):', '');
+      var cleanGrpDyn = (grpDyn === null) ? '' : grpDyn.trim();
+      var sessDyn = {
         role: 'Docente',
         name: 'Docente',
+        group: cleanGrpDyn,
         code: cleanCode
-      }));
+      };
+      localStorage.setItem('av_staff_session', JSON.stringify(sessDyn));
       localStorage.setItem('av_auth_code', cleanCode);
+      await syncTeacherPresence(cleanCode, true, sessDyn.name, cleanGrpDyn);
       updateRoleUI();
       alert('✅ Bienvenido/a Docente. Sesión cargada en este dispositivo.');
     } else {
