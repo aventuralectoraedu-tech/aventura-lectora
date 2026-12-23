@@ -3,265 +3,1956 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inicial 1 · Aventura Lectora</title>
+<title>Inicial 1 · Ventanas a Luz Infantiles</title>
 <style>
-  :root { --p:#6366f1; --s:#10b981; --a:#f59e0b; --d:#ef4444; --bg:#f8fafc; --c:#ffffff; --t:#1e293b; }
-  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-  body { background:var(--bg); color:var(--t); padding:14px; max-width:850px; margin:0 auto; }
-  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--p); color:#fff; padding:14px; border-radius:14px; margin-bottom:14px; }
-  h1 { font-size:1.25rem; }
-  .btn { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; font-size:0.95rem; transition:0.15s; }
-  .btn:active { transform:scale(0.97); }
-  .btn-p { background:var(--p); color:#fff; }
-  .btn-s { background:var(--s); color:#fff; }
-  .btn-a { background:var(--a); color:#fff; }
-  .btn-o { background:#e2e8f0; color:var(--t); }
-  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px; }
-  .tab { padding:8px 14px; border-radius:10px; background:#e2e8f0; font-weight:700; cursor:pointer; white-space:nowrap; border:2px solid transparent; }
-  .tab.active { background:var(--p); color:#fff; }
-  .tab.done { border-color:var(--s); background:#d1fae5; color:#065f46; }
-  .card { background:var(--c); border-radius:16px; padding:18px; box-shadow:0 4px 12px rgba(0,0,0,0.06); margin-bottom:14px; }
-  .syl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(70px,1fr)); gap:8px; margin:12px 0; }
-  .syl-btn { background:#eef2ff; color:var(--p); border:2px solid #c7d2fe; border-radius:12px; padding:12px; font-size:1.25rem; font-weight:800; cursor:pointer; }
-  .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:12px; }
-  .opt-btn { background:#f1f5f9; border:2px solid #cbd5e1; border-radius:12px; padding:12px; font-size:1.1rem; font-weight:700; cursor:pointer; }
-  .fb { margin-top:12px; padding:12px; border-radius:10px; font-weight:700; text-align:center; display:none; }
-  .fb.ok { display:block; background:#d1fae5; color:#065f46; }
-  .fb.err { display:block; background:#fee2e2; color:#991b1b; }
-  .doc-bar { display:none; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1; }
+  :root {
+    --sky: #e0f2fe;
+    --sun: #fef9c3;
+    --mint: #dcfce7;
+    --lilac: #f3e8ff;
+    --p: #2563eb;
+    --p-dark: #1d4ed8;
+    --s: #059669;
+    --c: #ffffff;
+    --t: #1e293b;
+    --muted: #475569;
+    --frame: #fde68a;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: rgba(37, 99, 235, 0.14);
+  }
+  body {
+    background: linear-gradient(180deg, #fffdf5 0%, #f0f9ff 48%, #f0fdf4 100%);
+    color: var(--t);
+    padding: 12px;
+    max-width: 900px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+  .luz-window {
+    background: var(--c);
+    border-radius: 22px;
+    border: 3px solid var(--frame);
+    box-shadow: 0 8px 20px rgba(30, 58, 138, 0.07), inset 0 0 0 4px #fffef9;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .hero-window {
+    background: linear-gradient(135deg, #fffef7 0%, #eff6ff 55%, #ecfdf5 100%);
+    border-color: #93c5fd;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .b-sun { background: var(--sun); color: #854d0e; border-color: #fde047; }
+  .b-sky { background: var(--sky); color: #075985; border-color: #7dd3fc; }
+  .b-mint { background: var(--mint); color: #065f46; border-color: #86efac; }
+  .b-lilac { background: var(--lilac); color: #6b21a8; border-color: #d8b4fe; }
+  h1 {
+    font-size: 1.44rem;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  .student-pill {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #1e40af;
+    background: #dbeafe;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn {
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.94rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-align: center;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .btn-p { background: var(--p); color: #fff; box-shadow: 0 3px 0 var(--p-dark); }
+  .btn-s { background: var(--s); color: #fff; box-shadow: 0 3px 0 #047857; }
+  .btn-a { background: #fbbf24; color: #451a03; border-color: #f59e0b; box-shadow: 0 3px 0 #d97706; }
+  .btn-m { background: #bbf7d0; color: #064e3b; border-color: #4ade80; box-shadow: 0 3px 0 #22c55e; }
+  .btn-l { background: #e9d5ff; color: #4c1d95; border-color: #c084fc; box-shadow: 0 3px 0 #a855f7; }
+  .btn-o { background: #f1f5f9; color: var(--t); border-color: #cbd5e1; box-shadow: 0 3px 0 #94a3b8; }
+  .btn-soft { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; font-size: 0.88rem; padding: 8px 12px; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    margin-bottom: 10px;
+  }
+  .tab {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    color: #334155;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .tab.active { background: var(--p); color: #fff; border-color: var(--p-dark); }
+  .tab.done { background: #dcfce7; color: #065f46; border-color: #34d399; }
+  .tab.active.done { background: #059669; color: #fff; border-color: #047857; }
+
+  .step-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 14px;
+  }
+  .step-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .step-dot.current { background: var(--p); color: #fff; border-color: var(--p-dark); }
+  .step-dot.passed { background: #d1fae5; color: #065f46; border-color: #10b981; }
+  .step-dot.struggled { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+
+  .sensory-box {
+    background: #fffbeb;
+    border-left: 5px solid #f59e0b;
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin: 10px 0 12px;
+    color: #78350f;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .syl-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin: 8px 0 12px;
+  }
+  .syl-btn {
+    background: #eff6ff;
+    color: #1e3a8a;
+    border: 2px solid #93c5fd;
+    border-radius: 12px;
+    padding: 9px 4px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .guide-visual {
+    margin: 10px 0;
+    background: #f0f9ff;
+    border: 2px solid #bae6fd;
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .guide-visual.inline-guide {
+    flex-direction: row;
+    gap: 14px;
+  }
+  .guide-emoji {
+    font-size: 3rem;
+    line-height: 1.2;
+    display: block;
+  }
+  .guide-blank {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: 0.05em;
+    background: #ffffff;
+    border: 2px dashed #60a5fa;
+    border-radius: 12px;
+    padding: 6px 14px;
+  }
+  .opts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .opt-card {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .opt-btn {
+    background: #ffffff;
+    border: 2px solid #94a3b8;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  .hunt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .hunt-btn {
+    background: #ffffff;
+    border: 2.5px solid #93c5fd;
+    border-radius: 14px;
+    padding: 14px 8px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  .hunt-btn.picked {
+    background: #dcfce7;
+    border-color: #059669;
+    color: #065f46;
+  }
+  .hunt-btn.wrong-flash {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+  .emotion-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .emo-btn {
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 16px 8px;
+    font-size: 3.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .piece-btn {
+    background: #fef9c3;
+    border: 2.5px solid #eab308;
+    color: #422006;
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-size: 1.12rem;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .order-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .match-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .match-item {
+    background: #ffffff;
+    border: 2.5px solid #93c5fd;
+    border-radius: 14px;
+    padding: 12px 10px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  .match-item.circled-pick {
+    background: #fef08a;
+    border: 3.5px solid #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+  }
+  .match-item.matched { background: #dcfce7; border-color: #10b981; color: #065f46; }
+
+  .reading-box {
+    background: #fffef5;
+    border: 2px solid #fcd34d;
+    border-radius: 14px;
+    padding: 14px;
+    margin: 10px 0;
+  }
+  .reading-line {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #1e293b;
+    padding: 6px 0;
+    border-bottom: 1px dashed #fde68a;
+  }
+  .reading-line:last-child { border-bottom: none; }
+  .mic-panel {
+    background: #f0f9ff;
+    border: 2px solid #7dd3fc;
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mic-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fb {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+    display: none;
+  }
+  .fb.ok { display: block; background: #dcfce7; color: #065f46; border: 2px solid #34d399; }
+  .fb.err { display: block; background: #fffbeb; color: #92400e; border: 2px solid #fbbf24; }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 2px dashed #e2e8f0;
+  }
+  .warm-note {
+    background: #fefce8;
+    border: 2px dashed #facc15;
+    border-radius: 16px;
+    padding: 14px;
+    color: #334155;
+    line-height: 1.5;
+    font-size: 0.94rem;
+  }
+  .save-banner {
+    margin-top: 10px;
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+    color: #14532d;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    gap: 8px;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 999;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fffdf7;
+    border: 3px solid #93c5fd;
+    border-radius: 22px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 18px;
+  }
+  .child-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .audio-status {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: var(--muted);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
   @media print {
-    body * { visibility:hidden; }
-    #printArea, #printArea * { visibility:visible; }
-    #printArea { position:absolute; left:0; top:0; width:100%; padding:20px; }
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
+  }
+  .slot-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #f0fdf4;
+    border: 2.5px solid #34d399;
+    border-radius: 16px;
+    padding: 12px;
+    margin: 10px 0;
+    align-items: center;
+  }
+  .slot-box {
+    min-width: 78px;
+    min-height: 52px;
+    border-radius: 14px;
+    border: 2.5px dashed #10b981;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #047857;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .slot-box.filled {
+    border-style: solid;
+    border-color: #2563eb;
+    background: #dbeafe;
+    color: #1e3a8a;
+  }
+  .piece-btn.used-piece {
+    opacity: 0.48;
+    border-style: dashed;
+    background: #fef3c7;
+  }
+  .live-preview {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin: 8px 0;
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <h1>🚀 Inicial 1: M, S, L, N, P, T, F</h1>
-    <small id="studentLabel">Estudiante: Invitado</small>
+<section class="luz-window hero-window">
+  <div class="badge-row">
+    <span class="badge b-sun">☀️ Ventanas a Luz Infantiles · Inicial 1</span>
+    <span class="badge b-sky">📘 Educación Inicial · Énfasis Primer Grado</span>
+    <span class="badge b-mint" id="groupBadge">🌱 Grupo Luceros · Primer Grado</span>
+    <span class="badge b-lilac" id="statusBadge">✨ Modo Exploración</span>
   </div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+
+  <h1>🚀 Inicial 1: M, S, L, N, P, T, F</h1>
+  <div class="student-pill" id="studentLabel">Estudiante: Estudiante 1</div>
+
+  <div class="action-grid">
+    <button type="button" class="btn btn-p" onclick="enterActivitiesNow()">▶️ Entrar a actividades</button>
     <button type="button" class="btn btn-a" onclick="openEvalModal()">🖨️ Evaluación</button>
-    <button type="button" class="btn btn-o" onclick="location.href='index.html'">🏠 Menú</button>
+    <button type="button" class="btn btn-l" onclick="openTeacherModal()">👩‍🏫 Consolidado Docente</button>
+    <button type="button" class="btn btn-m" onclick="goEmergenteDirect()">🌈 Emergente</button>
   </div>
-</header>
+</section>
 
-<div class="tabs" id="tabsBar"></div>
+<div class="tabs" id="tabsBar" aria-label="Consonantes"></div>
 
-<div class="card" id="stageCard"></div>
+<main class="luz-window" id="stageCard"></main>
+
+<section class="luz-window">
+  <div class="warm-note">
+    <strong>Educación inicial con énfasis en primer grado (M, S, L, N, P, T, F):</strong> Avanzamos paso a paso desde los sonidos y las sílabas hacia la formación de palabras y oraciones, la ortografía inicial, la comprensión de cuentos y emociones, la discriminación silábica y la lectura en voz alta con grabadora. Si algo cuesta, recibimos una pista amable y al cerrar cada consonante repasamos solo las actividades donde hubo error.
+  </div>
+
+</section>
+
+<div class="modal-backdrop" id="teacherModal" role="dialog" aria-modal="true">
+  <div class="modal-card" id="teacherContent"></div>
+</div>
 
 <div id="printArea" style="display:none;"></div>
 
 <script>
 const STAGE_ID = 'inicial1';
-const LETTERS = [
-  {
-    id:'M', title:'Letra M', syls:['ma','me','mi','mo','mu'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ma', opts:['ma','me','mo'] },
-      { type:'word', prompt:'Completa la palabra: ___má', target:'ma', opts:['ma','mi','mu'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'mesa', opts:['mesa','misa','musa'] }
-    ]
-  },
-  {
-    id:'S', title:'Letra S', syls:['sa','se','si','so','su'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'so', opts:['sa','so','su'] },
-      { type:'word', prompt:'Completa la palabra: ___pa', target:'so', opts:['se','si','so'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'suma', opts:['suma','masa','mesa'] }
-    ]
-  },
-  {
-    id:'L', title:'Letra L', syls:['la','le','li','lo','lu'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'lu', opts:['la','li','lu'] },
-      { type:'word', prompt:'Completa la palabra: ___na', target:'lu', opts:['lo','lu','le'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'loma', opts:['loma','lima','sala'] }
-    ]
-  },
-  {
-    id:'N', title:'Letra N', syls:['na','ne','ni','no','nu'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ne', opts:['na','ne','no'] },
-      { type:'word', prompt:'Completa la palabra: ma___', target:'no', opts:['na','ni','no'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'nene', opts:['nene','nena','mano'] }
-    ]
-  },
-  {
-    id:'P', title:'Letra P', syls:['pa','pe','pi','po','pu'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'pi', opts:['pa','pi','pu'] },
-      { type:'word', prompt:'Completa la palabra: ___pá', target:'pa', opts:['pa','pe','po'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'pelo', opts:['pelo','palo','pila'] }
-    ]
-  },
-  {
-    id:'T', title:'Letra T', syls:['ta','te','ti','to','tu'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'to', opts:['ta','te','to'] },
-      { type:'word', prompt:'Completa la palabra: pa___', target:'to', opts:['ti','to','tu'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'tomate', opts:['tomate','maleta','pelota'] }
-    ]
-  },
-  {
-    id:'F', title:'Letra F', syls:['fa','fe','fi','fo','fu'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'fo', opts:['fa','fi','fo'] },
-      { type:'word', prompt:'Completa la palabra: ___to', target:'fo', opts:['fe','fo','fu'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'familia', opts:['familia','famosa','sofá'] }
-    ]
-  }
+const STORAGE_KEY = 'av_inicial1_state_v4';
+const LEGACY_PROGRESS_KEY = 'av_progress_v1';
+const memoryStore = {};
+
+function safeGetItem(key) {
+  if (Object.prototype.hasOwnProperty.call(memoryStore, key)) return memoryStore[key];
+  try { return window.localStorage.getItem(key); } catch (e) { return null; }
+}
+
+function safeSetItem(key, val) {
+  memoryStore[key] = String(val);
+  try { window.localStorage.setItem(key, String(val)); } catch (e) {}
+}
+
+function buildSyllableHuntSteps(letter, sensory) {
+  const L = letter.toLowerCase();
+  const vowels = ['a', 'e', 'i', 'o', 'u'];
+  const otherConsonants = ['m', 's', 'l', 'n', 'p', 't', 'f'].filter(c => c !== L);
+
+  return vowels.map((v, idx) => {
+    const targetSyl = L + v;
+    const stepNum = 17 + idx;
+    const distractors = [
+      L + vowels[(idx + 1) % 5],
+      L + vowels[(idx + 2) % 5],
+      otherConsonants[idx % otherConsonants.length] + v,
+      otherConsonants[(idx + 2) % otherConsonants.length] + vowels[(idx + 1) % 5],
+      otherConsonants[(idx + 3) % otherConsonants.length] + vowels[(idx + 3) % 5],
+      otherConsonants[(idx + 4) % otherConsonants.length] + vowels[(idx + 2) % 5]
+    ];
+    const items = [
+      targetSyl, distractors[0], targetSyl,
+      distractors[1], targetSyl, distractors[2],
+      distractors[3], distractors[4], distractors[5]
+    ];
+    const targetIndices = [0, 2, 4];
+
+    return {
+      num: stepNum,
+      letter: letter.toUpperCase(),
+      L: letter.toUpperCase(),
+      sensory,
+      kind: 'syllableHunt',
+      axis: 'Discriminación silábica',
+      spokenPrompt: `Busca y toca todas las sílabas ${targetSyl} en el cuadro.`,
+      displayPrompt: `Toca todas las sílabas "${targetSyl}" en el cuadro:`,
+      targetSyllable: targetSyl,
+      items,
+      targetIndices,
+      suggestion: `Practicar el reconocimiento visual y auditivo de la sílaba "${targetSyl}" encerrándola en tarjetas mezcladas.`,
+      childPhrase: `¡Encontraste todas las sílabas ${targetSyl} con gran atención!`
+    };
+  });
+}
+
+function buildConsonantSteps(cfg) {
+  const L = String(cfg.L || 'M').toUpperCase();
+  const baseSteps = [
+    {
+      num: 1, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Conciencia fonológica inicial',
+      spokenPrompt: cfg.q1Spoken || `¿Qué palabra empieza con el mismo sonido inicial que ${cfg.initialWord}?`,
+      displayPrompt: 'Escucha y elige la palabra que empieza con el mismo sonido inicial:',
+      guideEmoji: cfg.butterflyEmoji,
+      target: cfg.initialChoice,
+      opts: cfg.initialOpts,
+      speakOptions: false,
+      suggestion: `Jugar en voz alta a alargar el sonido inicial de "${cfg.initialWord}" y buscar palabras del aula de primer grado con el mismo comienzo.`,
+      childPhrase: `¡Qué buen oído tienes! Escuchaste muy bien cómo empieza ese sonido.`
+    },
+    {
+      num: 2, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Principio alfabético y decodificación',
+      spokenPrompt: cfg.q2Spoken || `${cfg.catName}. ¿Cuál es su nombre?`,
+      displayPrompt: cfg.q2Display || 'Escucha la pregunta y elige su nombre:',
+      guideEmoji: cfg.catEmoji,
+      target: cfg.catName,
+      opts: [cfg.catWrong1, cfg.catName, cfg.catWrong2],
+      speakOptions: false,
+      suggestion: `Relacionar el sonido de la consonante ${L} con nombres cercanos y leer sílaba a sílaba con apoyo visual.`,
+      childPhrase: `¡Vas descubriendo cómo los sonidos forman nombres especiales!`
+    },
+    {
+      num: 3, letter: L, L, sensory: cfg.sensory,
+      kind: 'order',
+      axis: 'Codificación y construcción de palabras',
+      spokenPrompt: `Ordena las piezas para formar la palabra ${cfg.wordToOrder}.`,
+      displayPrompt: `Ordena las piezas para formar "${cfg.wordToOrder}":`,
+      pieces: cfg.orderPieces,
+      answer: cfg.orderAnswer,
+      suggestion: `Pronunciar lentamente cada sílaba de "${cfg.wordToOrder}" palmoteando cada parte antes de ordenar las fichas.`,
+      childPhrase: `¡Armaste la palabra con mucha paciencia y atención!`
+    },
+    {
+      num: 4, letter: L, L, sensory: cfg.sensory,
+      kind: 'matching',
+      axis: 'Correspondencia palabra y pareja',
+      spokenPrompt: `Relaciona cada palabra con su pareja: ${cfg.pairLeft.join(', ')}.`,
+      displayPrompt: `Relaciona cada palabra con su pareja: ${cfg.pairLeft.join(', ')}.`,
+      leftItems: cfg.pairLeft,
+      rightItems: cfg.pairRight,
+      matches: cfg.pairMap,
+      suggestion: `Leer en voz alta cada palabra de la izquierda y buscar su pareja observando sus letras y vocales.`,
+      childPhrase: `¡Uniste cada pareja con mucho cuidado! Sigamos jugando.`
+    },
+    {
+      num: 5, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Decodificación silábica',
+      spokenPrompt: cfg.syllablePrompt,
+      displayPrompt: cfg.syllablePrompt,
+      target: cfg.syllableTarget,
+      opts: cfg.syllableOpts,
+      speakOptions: false,
+      suggestion: `Practicar la fusión suave del sonido de ${L} con cada vocal (a, e, i, o, u) usando tarjetas sonoras.`,
+      childPhrase: `¡Qué bonito suena cuando juntamos el sonido con la vocal!`
+    },
+    {
+      num: 6, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Ortografía y conciencia de lo impreso',
+      spokenPrompt: cfg.spellSpoken || 'Di cómo se escribe.',
+      displayPrompt: cfg.spellDisplay || 'Di cómo se escribe.',
+      guideEmoji: cfg.spellGuideEmoji,
+      target: cfg.spellTarget,
+      opts: [cfg.spellTarget, cfg.spellWrong1, cfg.spellWrong2],
+      speakOptions: false,
+      suggestion: `Observar cómo se escribe "${cfg.spellTarget}" en carteles del aula y notar su forma y acentuación al leer.`,
+      childPhrase: `¡Observaste con lupa cómo se escribe la palabra!`
+    },
+    {
+      num: 7, letter: L, L, sensory: cfg.sensory,
+      kind: 'order',
+      axis: 'Morfosintaxis y orden de la oración',
+      spokenPrompt: cfg.sentence7Spoken || `Ordena las piezas para formar ${cfg.sentence7Target}.`,
+      displayPrompt: `Ordena las piezas para formar ${cfg.sentence7Target}:`,
+      pieces: cfg.sentence7Pieces,
+      answer: cfg.sentence7Target,
+      suggestion: `Leer la oración completa en voz alta y notar qué palabra va al inicio con mayúscula y cuál cierra la idea.`,
+      childPhrase: `¡Construiste una oración completa y llena de sentido!`
+    },
+    {
+      num: 8, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Comprensión literal y vocabulario',
+      spokenPrompt: cfg.q8Spoken,
+      displayPrompt: cfg.q8Display,
+      target: cfg.q8Target,
+      opts: cfg.q8Opts,
+      speakOptions: false,
+      suggestion: `Hacer preguntas breves sobre personajes cotidianos para reforzar la escucha atenta y el recuerdo literal.`,
+      childPhrase: `¡Escuchaste con mucha atención y elegiste muy bien!`
+    },
+    {
+      num: 9, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Conciencia fonológica y codificación',
+      spokenPrompt: cfg.missingSpoken || cfg.missingPrompt,
+      displayPrompt: cfg.missingPrompt,
+      guideEmoji: cfg.missingEmoji,
+      guideBlank: cfg.missingBlank || '',
+      target: cfg.missingTarget,
+      opts: cfg.missingOpts,
+      speakOptions: false,
+      suggestion: `Decir la palabra completa en voz alta y señalar qué parte suena al principio, en medio o al final.`,
+      childPhrase: `¡Completaste la palabra encontrando la parte que faltaba!`
+    },
+    {
+      num: 10, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Comprensión lectora narrativa',
+      spokenPrompt: `Escucha el cuento. ${cfg.storyLines.join(' ')} Ahora responde: ${cfg.storyQuestion}`,
+      displayPrompt: `${cfg.storyTitle}: ${cfg.storyQuestion}`,
+      storyPreview: cfg.storyLines,
+      target: cfg.storyAnswer,
+      opts: cfg.storyOpts,
+      speakOptions: true,
+      suggestion: `Volver a narrar el cuento breve con entonación pausada y conversar sobre de qué trata la historia.`,
+      childPhrase: `¡Disfrutaste el cuento y descubriste de qué trata!`
+    },
+    {
+      num: 11, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Comprensión inferencial',
+      spokenPrompt: cfg.q11Spoken,
+      displayPrompt: cfg.q11Display,
+      target: cfg.q11Target,
+      opts: cfg.q11Opts,
+      speakOptions: true,
+      suggestion: `Conectar pistas de la historia o de la vida diaria para imaginar qué ocurre o qué significa lo escuchado.`,
+      childPhrase: `¡Pensaste como un gran detective de historias!`
+    },
+    {
+      num: 12, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Morfosintaxis y concordancia',
+      spokenPrompt: cfg.sentence12Prompt,
+      displayPrompt: `${cfg.sentence12Prompt} ___?`,
+      target: cfg.sentence12Target,
+      opts: cfg.sentence12Opts,
+      speakOptions: false,
+      suggestion: `Leer en voz alta la frase incompleta y probar cuál palabra completa mejor el sentido.`,
+      childPhrase: `¡Encontraste la palabra precisa para completar la frase!`
+    },
+    {
+      num: 13, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Fluidez lectora y sentido de la frase',
+      spokenPrompt: cfg.sentence13Spoken || cfg.sentence13Prompt,
+      pauseSegments: cfg.pauseSegments || null,
+      displayPrompt: cfg.sentence13Display || `${cfg.sentence13Prompt} ___?`,
+      target: cfg.sentence13Target,
+      opts: cfg.sentence13Opts,
+      speakOptions: Boolean(cfg.sentence13SpeakOptions),
+      suggestion: `Leer la frase con ritmo suave y pausado, cuidando que tenga sentido al unir las palabras.`,
+      childPhrase: `¡Leíste y completaste la frase con mucha seguridad!`
+    },
+    {
+      num: 14, letter: L, L, sensory: cfg.sensory,
+      kind: 'emotion',
+      axis: 'Comprensión afectiva y socioemocional',
+      spokenPrompt: cfg.careQuestion,
+      displayPrompt: cfg.careQuestion,
+      target: cfg.careAnswer,
+      emotions: [cfg.careAnswer, cfg.careDistractor1, cfg.careDistractor2],
+      suggestion: `Conversar sobre cómo se sienten los personajes en los momentos de cariño y observar gestos y expresiones.`,
+      childPhrase: `¡Reconociste muy bien el cariño y las emociones de la historia!`
+    },
+    {
+      num: 15, letter: L, L, sensory: cfg.sensory,
+      kind: 'choice',
+      axis: 'Producción y selección textual',
+      spokenPrompt: cfg.q15Spoken,
+      displayPrompt: cfg.q15Display,
+      target: cfg.q15Target,
+      opts: cfg.q15Opts || [cfg.careDistractor1, cfg.careDistractor2, cfg.q15Target],
+      speakOptions: cfg.q15SpeakOptions !== undefined ? Boolean(cfg.q15SpeakOptions) : true,
+      suggestion: `Comparar oraciones cortas y elegir la que expresa con claridad una idea completa.`,
+      childPhrase: `¡Elegiste una oración clara y bonita!`
+    },
+    {
+      num: 16, letter: L, L, sensory: cfg.sensory,
+      kind: 'readingMic',
+      axis: 'Fluidez lectora, prosodia y expresión oral',
+      spokenPrompt: `Lee las siguientes frases: ${cfg.readLines.join(' ')}`,
+      displayPrompt: 'Lee las siguientes frases. Puedes usar el micrófono para grabarte y escucharte:',
+      lines: cfg.readLines,
+      hint: cfg.readHint,
+      maxAttempts: 3,
+      suggestion: `Acompañar la lectura en voz alta frase por frase con entonación amable y celebrar cada intento de grabación.`,
+      childPhrase: `¡Qué alegría escuchar tu voz leyendo con tanto cariño!`
+    }
+  ];
+
+  return baseSteps.concat(buildSyllableHuntSteps(L, cfg.sensory));
+}
+
+const CONSONANTS = [
+  buildConsonantSteps({
+    L: 'M',
+    sensory: 'Labios que se juntan con suavidad como un murmullo alegre: mmm.',
+    initialWord: 'mariposa', butterflyEmoji: '🦋', initialChoice: 'mamá', initialOpts: ['sol', 'mamá', 'lupa'],
+    catName: 'Miau', catEmoji: '🐱', catWrong1: 'mesa', catWrong2: 'masa',
+    wordToOrder: 'mesa', orderPieces: ['sa', 'me'], orderAnswer: 'mesa',
+    pairLeft: ['mamá', 'Ema', 'mimi'], pairRight: ['mimi', 'mamá', 'Ema'],
+    pairMap: { 'mamá': 'mamá', 'Ema': 'Ema', 'mimi': 'mimi' },
+    syllablePrompt: 'Si unimos el sonido m con la vocal o, ¿qué sílaba leemos?', syllableTarget: 'mo', syllableOpts: ['mo', 'ma', 'mu'],
+    spellGuideEmoji: '👩‍👦', spellTarget: 'mamá', spellWrong1: 'mama', spellWrong2: 'mema',
+    sentence7Pieces: ['Ema', 'ama', 'Mamá', 'a'], sentence7Target: 'Mamá ama a Ema',
+    q8Spoken: 'Meme es mi papá. ¿Cómo se llama mi papá?', q8Display: 'Meme es mi papá. ¿Cómo se llama mi papá?',
+    q8Target: 'Meme', q8Opts: ['Tete', 'Meme', 'Mimí'],
+    missingPrompt: '¿Qué falta para formar la palabra?', missingSpoken: '¿Qué falta para formar la palabra?',
+    missingEmoji: 'SVG_MESA', missingBlank: '_____sa', missingTarget: 'me', missingOpts: ['ma', 'me', 'mi'],
+    storyTitle: 'Mi oso', storyLines: ['Esa es mi mamá Ema.', 'Ese es Memo.', 'Ese es mi oso Mimoso.', 'Mamá mima a mi oso.'],
+    storyQuestion: '¿De qué trata principalmente el texto?', storyAnswer: 'De mamá, Memo y el oso Mimoso',
+    storyOpts: ['De un perro que corre en el parque', 'De mamá, Memo y el oso Mimoso', 'De un tren que viaja de noche'],
+    q11Spoken: 'Si mamá mima a su oso con cariño, ¿cómo trata mamá a su familia?',
+    q11Display: 'Si mamá mima a su oso con cariño, ¿cómo trata mamá a su familia?',
+    q11Target: 'Con mucho cariño y ternura', q11Opts: ['Con mucho cariño y ternura', 'Sin mirar ni escuchar', 'Con mucho enojo'],
+    sentence12Prompt: 'Mimo a mí', sentence12Target: 'mamá', sentence12Opts: ['sol', 'mesa', 'mamá'],
+    sentence13Prompt: 'Mi mamá me', sentence13Target: 'ama', sentence13Opts: ['hola', 'ama', 'mesa'],
+    careQuestion: 'Observo cómo se sienten mamá, Ema y Memo cuando se abrazan con cariño. ¿Qué carita representa ese sentimiento?',
+    careAnswer: '😊', careDistractor1: '😐', careDistractor2: '😠',
+    q15Spoken: 'Para escribir una oración corta y clara sobre el cariño en casa, ¿cuál opción eliges?',
+    q15Display: 'Para escribir una oración corta y clara sobre el cariño en casa, ¿cuál opción eliges?',
+    q15Target: 'mamá me ama', q15Opts: ['mi mesa', 'mi oso', 'mamá me ama'], q15SpeakOptions: false,
+    readLines: ['Mamá me ama.', 'Ema ama a Mimi.', 'Mimí ama a Miau.'], readHint: 'Lee despacio, con voz clara y alegre.'
+  }),
+  buildConsonantSteps({
+    L: 'S',
+    sensory: 'Lengua cerquita de los dientes dejando pasar un silbido suave: sss.',
+    initialWord: 'sapo', butterflyEmoji: '🐸', initialChoice: 'sala', initialOpts: ['mesa', 'sala', 'loma'],
+    q2Spoken: '¿Cuál es el nombre de la niña?', q2Display: '¿Cuál es el nombre de la niña?',
+    catName: 'Susi', catEmoji: '👧', catWrong1: 'sopa', catWrong2: 'masa',
+    wordToOrder: 'suma', orderPieces: ['ma', 'su'], orderAnswer: 'suma',
+    pairLeft: ['Susi', 'oso', 'masa'], pairRight: ['masa', 'Susi', 'oso'],
+    pairMap: { 'Susi': 'Susi', 'oso': 'oso', 'masa': 'masa' },
+    syllablePrompt: 'Si unimos el sonido s con la vocal o, ¿qué sílaba leemos?', syllableTarget: 'so', syllableOpts: ['so', 'sa', 'su'],
+    spellSpoken: 'Di cómo se escribe el nombre Susy.', spellDisplay: 'Di cómo se escribe el nombre Susy.',
+    spellGuideEmoji: '👩‍👦', spellTarget: 'Susi', spellWrong1: 'susi', spellWrong2: 'susu',
+    sentence7Spoken: 'Ordena las piezas para formar mamá ama a Susy.',
+    sentence7Pieces: ['a', 'Susy', 'ama', 'Mamá'], sentence7Target: 'Mamá ama a Susy',
+    q8Spoken: 'Susi es mi amiga. ¿Cómo se llama mi amiga?', q8Display: 'Susi es mi amiga. ¿Cómo se llama mi amiga?',
+    q8Target: 'Susi', q8Opts: ['Lulú', 'Susi', 'Nena'],
+    missingPrompt: 'Observa qué sílaba falta para formar la palabra sopa.', missingEmoji: '🍲', missingBlank: '____pa', missingTarget: 'so', missingOpts: ['sa', 'so', 'su'],
+    storyTitle: 'Susi y el oso', storyLines: ['Susi mira el oso.', 'Mamá asea la mesa.', 'Susi suma con alegría.'],
+    storyQuestion: '¿De qué trata principalmente el texto?', storyAnswer: 'De Susi, el oso y el trabajo en casa',
+    storyOpts: ['De un barco en el mar', 'De Susi, el oso y el trabajo en casa', 'De un lobo en la nieve'],
+    q11Spoken: 'Si mamá asea la mesa con cuidado, ¿cómo queda la mesa?',
+    q11Display: 'Si mamá asea la mesa con cuidado, ¿cómo queda la mesa?',
+    q11Target: 'Limpia y ordenada', q11Opts: ['Limpia y ordenada', 'Rota en dos', 'Llena de barro'],
+    sentence12Prompt: 'Susi ama a su', sentence12Target: 'mamá', sentence12Opts: ['pala', 'taza', 'mamá'],
+    sentence13Prompt: 'Susy sala la', sentence13Display: 'Susy sala la ___',
+    pauseSegments: [{ text: 'Susy sala la', pauseMs: 4000 }],
+    sentence13Target: 'salsa', sentence13Opts: ['sapo', 'salsa', 'peso'],
+    careQuestion: 'Observo cómo se sienten Susi y mamá cuando comparten en casa con cariño. ¿Qué carita representa ese sentimiento?',
+    careAnswer: '😊', careDistractor1: '😐', careDistractor2: '😠',
+    q15Spoken: 'Para escribir una oración corta y clara con S, ¿cuál opción eliges?',
+    q15Display: 'Para escribir una oración corta y clara con S, ¿cuál opción eliges?',
+    q15Target: 'Susy ama a mamá', q15Opts: ['amo a Ema', 'mimo a mamá', 'Susy ama a mamá'], q15SpeakOptions: false,
+    readLines: ['Susi ama a mamá.', 'Mamá asea la mesa.', 'Susi suma su masa.'], readHint: 'Pronuncia con suavidad cada s.'
+  }),
+  buildConsonantSteps({
+    L: 'L',
+    sensory: 'Punta de la lengua tocando arriba detrás de los dientes: lll.',
+    initialWord: 'luna', butterflyEmoji: '🌙', initialChoice: 'lupa', initialOpts: ['mesa', 'lupa', 'sapo'],
+    q2Spoken: '¿Cuál es el nombre de la niña?', q2Display: '¿Cuál es el nombre de la niña?',
+    catName: 'Lulú', catEmoji: '👧', catWrong1: 'lupa', catWrong2: 'lata',
+    wordToOrder: 'loma', orderPieces: ['ma', 'lo'], orderAnswer: 'loma',
+    pairLeft: ['Lulú', 'loma', 'lupa'], pairRight: ['lupa', 'Lulú', 'loma'],
+    pairMap: { 'Lulú': 'Lulú', 'loma': 'loma', 'lupa': 'lupa' },
+    syllablePrompt: 'Si unimos el sonido l con la vocal u, ¿qué sílaba leemos?', syllableTarget: 'lu', syllableOpts: ['lu', 'la', 'lo'],
+    spellSpoken: 'Di cómo se escribe Lulú.', spellDisplay: 'Di cómo se escribe Lulú.',
+    spellGuideEmoji: '👩‍👦', spellTarget: 'Lulú', spellWrong1: 'lulu', spellWrong2: 'loli',
+    sentence7Spoken: 'Ordena las piezas para formar mamá ama a Lulú.',
+    sentence7Pieces: ['Lulú', 'a', 'ama', 'Mamá'], sentence7Target: 'Mamá ama a Lulú',
+    q8Spoken: 'Lulú es mi hermana. ¿Cómo se llama mi hermana?', q8Display: 'Lulú es mi hermana. ¿Cómo se llama mi hermana?',
+    q8Target: 'Lulú', q8Opts: ['Pili', 'Lulú', 'Tita'],
+    missingPrompt: 'Observa qué falta para formar la palabra luna.', missingEmoji: '🌙', missingBlank: '___na', missingTarget: 'lu', missingOpts: ['la', 'lu', 'li'],
+    storyTitle: 'Lulú y la loma', storyLines: ['Lulú sube a la loma.', 'Mira la luna con su lupa.', 'Mamá saluda a Lulú.'],
+    storyQuestion: '¿De qué trata principalmente el texto?', storyAnswer: 'De Lulú explorando en la loma',
+    storyOpts: ['De un coche en la autopista', 'De Lulú explorando en la loma', 'De un pez en el desierto'],
+    q11Spoken: 'Si Lulú usa su lupa de noche, ¿qué busca observar?',
+    q11Display: 'Si Lulú usa su lupa de noche, ¿qué busca observar?',
+    q11Target: 'Detalles pequeños con atención', q11Opts: ['Detalles pequeños con atención', 'Taparse los ojos', 'Dormir de pie'],
+    sentence12Prompt: 'Lulú mima a', sentence12Target: 'mamá', sentence12Opts: ['silla', 'piedra', 'mamá'],
+    sentence13Prompt: 'La luna me', sentence13Target: 'ilumina', sentence13Opts: ['pinta', 'ilumina', 'lava'],
+    careQuestion: 'Observo cómo se siente Lulú cuando descubre algo bonito junto a mamá. ¿Qué carita representa ese sentimiento?',
+    careAnswer: '😊', careDistractor1: '😐', careDistractor2: '😠',
+    q15Spoken: 'Para escribir una oración corta y clara con L, ¿cuál opción eliges?',
+    q15Display: 'Para escribir una oración corta y clara con L, ¿cuál opción eliges?',
+    q15Target: 'Lulú ama a mamá', q15Opts: ['pato', 'mano', 'Lulú ama a mamá'], q15SpeakOptions: false,
+    readLines: ['Lulú ama a mamá.', 'Lulú mira la luna.', 'Mamá mima a Lulú.'], readHint: 'Lee con calma y disfruta la historia.'
+  }),
+  buildConsonantSteps({
+    L: 'N',
+    sensory: 'Lengua arriba y un sonidito suave por la nariz: nnn.',
+    initialWord: 'nube', butterflyEmoji: '☁️', initialChoice: 'nene', initialOpts: ['mesa', 'nene', 'loma'],
+    q2Spoken: '¿Cuál es el nombre del gato?', q2Display: '¿Cuál es el nombre del gato?',
+    catName: 'Nino', catEmoji: '🐱', catWrong1: 'nido', catWrong2: 'nata',
+    wordToOrder: 'nene', orderPieces: ['ne', 'ne'], orderAnswer: 'nene',
+    pairLeft: ['nene', 'mano', 'Nino'], pairRight: ['Nino', 'nene', 'mano'],
+    pairMap: { 'nene': 'nene', 'mano': 'mano', 'Nino': 'Nino' },
+    syllablePrompt: 'Si unimos el sonido n con la vocal e, ¿qué sílaba leemos?', syllableTarget: 'ne', syllableOpts: ['ne', 'na', 'no'],
+    spellGuideEmoji: '🐱', spellTarget: 'Nino', spellWrong1: 'nino', spellWrong2: 'nono',
+    sentence7Spoken: 'Ordena las piezas para formar mamá ama a Nino.',
+    sentence7Pieces: ['Nino', 'a', 'ama', 'Mamá'], sentence7Target: 'Mamá ama a Nino',
+    q8Spoken: 'Nino es mi primo. ¿Cómo se llama mi primo?', q8Display: 'Nino es mi primo. ¿Cómo se llama mi primo?',
+    q8Target: 'Nino', q8Opts: ['Pipo', 'Nino', 'Tito'],
+    missingPrompt: 'Observa qué falta en el espacio para formar el nombre del dibujo.', missingEmoji: '✋', missingBlank: 'ma______', missingTarget: 'no', missingOpts: ['na', 'ni', 'no'],
+    storyTitle: 'Nino y su mano', storyLines: ['Nino toma la mano de mamá.', 'Caminan bajo una nube suave.', 'Nino saluda a su gatito.'],
+    storyQuestion: '¿De qué trata principalmente el texto?', storyAnswer: 'De Nino caminando junto a mamá',
+    storyOpts: ['De un avión en el espacio', 'De Nino caminando junto a mamá', 'De un volcán dormido'],
+    q11Spoken: 'Si Nino toma la mano de mamá al caminar, ¿qué siente?',
+    q11Display: 'Si Nino toma la mano de mamá al caminar, ¿qué siente?',
+    q11Target: 'Seguridad y acompañamiento', q11Opts: ['Seguridad y acompañamiento', 'Estar solo en el bosque', 'Romper la hoja'],
+    sentence12Prompt: 'Nino abraza a', sentence12Target: 'mamá', sentence12Opts: ['puerta', 'pared', 'mamá'],
+    sentence13Prompt: 'Nino me', sentence13Target: 'saluda', sentence13Opts: ['borra', 'saluda', 'lanza'],
+    careQuestion: 'Observo cómo se siente Nino cuando va de la mano con mamá. ¿Qué carita representa ese sentimiento?',
+    careAnswer: '😊', careDistractor1: '😐', careDistractor2: '😠',
+    q15Spoken: 'Para escribir una oración corta y clara con N, ¿cuál opción eliges?',
+    q15Display: 'Para escribir una oración corta y clara con N, ¿cuál opción eliges?',
+    q15Target: 'Nino ama a mamá', q15Opts: ['mamá me ama', 'Ema mima a Muma', 'Nino ama a mamá'], q15SpeakOptions: false,
+    readLines: ['Nino ama a mamá.', 'Nino toma su mano.', 'Mamá mima a Nino.'], readHint: 'Lee despacio y con buena pausa.'
+  }),
+  buildConsonantSteps({
+    L: 'P',
+    sensory: 'Labios juntos que hacen un soplito alegre: p-p-p.',
+    initialWord: 'pelota', butterflyEmoji: '⚽', initialChoice: 'pato', initialOpts: ['mesa', 'pato', 'loma'],
+    q2Spoken: '¿Cuál es el nombre del niño?', q2Display: '¿Cuál es el nombre del niño?',
+    catName: 'Pipo', catEmoji: '👦', catWrong1: 'pelo', catWrong2: 'pala',
+    wordToOrder: 'pelo', orderPieces: ['lo', 'pe'], orderAnswer: 'pelo',
+    pairLeft: ['Pipo', 'pelo', 'papa'], pairRight: ['papa', 'Pipo', 'pelo'],
+    pairMap: { 'Pipo': 'Pipo', 'pelo': 'pelo', 'papa': 'papa' },
+    syllablePrompt: 'Si unimos el sonido p con la vocal i, ¿qué sílaba leemos?', syllableTarget: 'pi', syllableOpts: ['pi', 'pa', 'pu'],
+    spellGuideEmoji: '👨‍👦', spellTarget: 'papá', spellWrong1: 'papa', spellWrong2: 'pepa',
+    sentence7Spoken: 'Ordena las piezas para formar mamá ama a Pipo.',
+    sentence7Pieces: ['Pipo', 'a', 'ama', 'Mamá'], sentence7Target: 'Mamá ama a Pipo',
+    q8Spoken: 'Pipo es mi amigo. ¿Cómo se llama mi amigo?', q8Display: 'Pipo es mi amigo. ¿Cómo se llama mi amigo?',
+    q8Target: 'Pipo', q8Opts: ['Tito', 'Pipo', 'Sami'],
+    missingPrompt: '¿Qué falta en el espacio para formar la palabra pasa?', missingEmoji: '🚶', missingBlank: '_____sa', missingTarget: 'pa', missingOpts: ['pa', 'pe', 'po'],
+    storyTitle: 'Pipo en el patio', storyLines: ['Pipo juega con su pelota.', 'Mamá y papá lo animan.', 'Pipo sonríe contento.'],
+    storyQuestion: '¿De qué trata principalmente el texto?', storyAnswer: 'De Pipo jugando con alegría',
+    storyOpts: ['De un barco pirata', 'De Pipo jugando con alegría', 'De un reloj parado'],
+    q11Spoken: 'Si Pipo juega y ríe con su familia, ¿qué ambiente hay en casa?',
+    q11Display: 'Si Pipo juega y ríe con su familia, ¿qué ambiente hay en casa?',
+    q11Target: 'Un ambiente alegre y cercano', q11Opts: ['Un ambiente alegre y cercano', 'Un lugar vacío y frío', 'Un silencio triste'],
+    sentence12Prompt: 'Pipo mima a', sentence12Target: 'mamá', sentence12Opts: ['silla', 'cama', 'mamá'],
+    sentence13Prompt: '¿Qué hace Pipo con su cola?', sentence13Display: 'Pipo, ___ la cola. ¿Qué hace Pipo con su cola?',
+    pauseSegments: [{ text: 'Pipo,', pauseMs: 3000 }, { text: 'la cola. ¿Qué hace Pipo con su cola?', pauseMs: 0 }],
+    sentence13Target: 'menea', sentence13Opts: ['apaga', 'invita', 'menea'],
+    careQuestion: 'Observo cómo se siente Pipo cuando comparte un juego alegre con su familia. ¿Qué carita representa ese sentimiento?',
+    careAnswer: '😊', careDistractor1: '😐', careDistractor2: '😠',
+    q15Spoken: 'Para escribir una oración corta y clara con P, ¿cuál opción eliges?',
+    q15Display: 'Para escribir una oración corta y clara con P, ¿cuál opción eliges?',
+    q15Target: 'Pipo ama a mamá', q15Opts: ['amo a nena', 'nene me mima', 'Pipo ama a mamá'], q15SpeakOptions: false,
+    readLines: ['Pipo ama a mamá.', 'Papá y mamá miran a Pipo.', 'Pipo juega feliz.'], readHint: 'Lee con ritmo alegre y claro.'
+  }),
+  buildConsonantSteps({
+    L: 'T',
+    sensory: 'Lengua que golpecita suave detrás de los dientes: t-t-t.',
+    initialWord: 'tortuga', butterflyEmoji: '🐢', initialChoice: 'taza', initialOpts: ['mesa', 'taza', 'loma'],
+    q2Spoken: '¿Cuál es el nombre del gatito?', q2Display: '¿Cuál es el nombre del gatito?',
+    catName: 'Toti', catEmoji: '🐱', catWrong1: 'tapa', catWrong2: 'tapa',
+    wordToOrder: 'taza', orderPieces: ['za', 'ta'], orderAnswer: 'taza',
+    pairLeft: ['Tito', 'taza', 'tapa'], pairRight: ['tapa', 'Tito', 'taza'],
+    pairMap: { 'Tito': 'Tito', 'taza': 'taza', 'tapa': 'tapa' },
+    syllablePrompt: 'Si unimos el sonido t con la vocal o, ¿qué sílaba leemos?', syllableTarget: 'to', syllableOpts: ['to', 'ta', 'tu'],
+    spellGuideEmoji: '👦', spellTarget: 'Tito', spellWrong1: 'tito', spellWrong2: 'toto',
+    sentence7Pieces: ['Tito', 'a', 'ama', 'Mamá'], sentence7Target: 'Mamá ama a Tito',
+    q8Spoken: 'Tito es mi compañero. ¿Cómo se llama mi compañero?', q8Display: 'Tito es mi compañero. ¿Cómo se llama mi compañero?',
+    q8Target: 'Tito', q8Opts: ['Memo', 'Tito', 'Fito'],
+    missingPrompt: 'Observa qué falta en el espacio para formar la palabra tomate.', missingEmoji: '🍅', missingBlank: 'to_____te', missingTarget: 'ma', missingOpts: ['ma', 'me', 'mi'],
+    storyTitle: 'Tito y el tomate', storyLines: ['Tito observa un tomate rojo.', 'Mamá prepara la mesa.', 'Tito comparte con cariño.'],
+    storyQuestion: '¿De qué trata principalmente el texto?', storyAnswer: 'De Tito y la comida compartida en mesa',
+    storyOpts: ['De un cohete en la luna', 'De Tito y la comida compartida en mesa', 'De un dragón dormido'],
+    q11Spoken: 'Si Tito comparte su merienda con amabilidad, ¿qué muestra?',
+    q11Display: 'Si Tito comparte su merienda con amabilidad, ¿qué muestra?',
+    q11Target: 'Generosidad y buen trato', q11Opts: ['Generosidad y buen trato', 'Quitarle todo a los demás', 'Irse sin decir nada'],
+    sentence12Prompt: 'Tito abraza a', sentence12Target: 'mamá', sentence12Opts: ['ventana', 'silla', 'mamá'],
+    sentence13Prompt: 'Elige una palabra para formar la oración Tito toma té.', sentence13Display: 'Tito ___ té.',
+    sentence13Target: 'toma', sentence13Opts: ['Rompe', 'toma', 'esconde'],
+    careQuestion: 'Observo cómo se siente Tito cuando comparte y recibe cariño. ¿Qué carita representa ese sentimiento?',
+    careAnswer: '😊', careDistractor1: '😐', careDistractor2: '😠',
+    q15Spoken: 'Para escribir una oración corta y clara con T, ¿cuál opción eliges?',
+    q15Display: 'Para escribir una oración corta y clara con T, ¿cuál opción eliges?',
+    q15Target: 'Tito ama a mamá', q15Opts: ['Amo a Ema', 'Mimí me ama', 'Tito ama a mamá'], q15SpeakOptions: false,
+    readLines: ['Tito ama a mamá.', 'Tito toma su taza.', 'Mamá mima a Tito.'], readHint: 'Lee cada palabra con calma y claridad.'
+  }),
+  buildConsonantSteps({
+    L: 'F',
+    sensory: 'Dientes superiores rozando suavemente el labio inferior con aire: fff.',
+    initialWord: 'foco', butterflyEmoji: '💡', initialChoice: 'foca', initialOpts: ['mesa', 'foca', 'loma'],
+    q2Spoken: '¿Cuál es el nombre del gatito?', q2Display: '¿Cuál es el nombre del gatito?',
+    catName: 'Fifi', catEmoji: '🐱', catWrong1: 'faro', catWrong2: 'fila',
+    wordToOrder: 'foca', orderPieces: ['ca', 'fo'], orderAnswer: 'foca',
+    pairLeft: ['Fifi', 'foca', 'faro'], pairRight: ['faro', 'Fifi', 'foca'],
+    pairMap: { 'Fifi': 'Fifi', 'foca': 'foca', 'faro': 'faro' },
+    syllablePrompt: 'Si unimos el sonido f con la vocal o, ¿qué sílaba leemos?', syllableTarget: 'fo', syllableOpts: ['fo', 'fa', 'fu'],
+    spellGuideEmoji: '🐱', spellTarget: 'Fifi', spellWrong1: 'fifi', spellWrong2: 'fofo',
+    sentence7Spoken: 'Ordena las piezas para formar mamá ama a Fifí.',
+    sentence7Pieces: ['Fifí', 'a', 'ama', 'Mamá'], sentence7Target: 'Mamá ama a Fifí',
+    q8Spoken: 'Fifi es mi mascota. ¿Cómo se llama mi mascota?', q8Display: 'Fifi es mi mascota. ¿Cómo se llama mi mascota?',
+    q8Target: 'Fifi', q8Opts: ['Lulú', 'Fifi', 'Nino'],
+    missingPrompt: 'Observa qué falta en el espacio para formar la palabra foto.', missingEmoji: '📷', missingBlank: '_____to', missingTarget: 'fo', missingOpts: ['fa', 'fo', 'fu'],
+    storyTitle: 'Fifi y la foto', storyLines: ['Fifi mira una foto familiar.', 'Mamá sonríe a su lado.', 'Todos cuidan su álbum.'],
+    storyQuestion: '¿De qué trata principalmente el texto?', storyAnswer: 'De Fifi mirando una foto en familia',
+    storyOpts: ['De un camión en la lluvia', 'De Fifi mirando una foto en familia', 'De un pájaro en el Polo Norte'],
+    q11Spoken: 'Si cuidamos una foto familiar con cariño, ¿qué valoramos?',
+    q11Display: 'Si cuidamos una foto familiar con cariño, ¿qué valoramos?',
+    q11Target: 'Los recuerdos y el afecto familiar', q11Opts: ['Los recuerdos y el afecto familiar', 'Romper los recuerdos', 'Ignorar a la familia'],
+    sentence12Prompt: 'Fifi mima a', sentence12Target: 'mamá', sentence12Opts: ['cajón', 'lápiz', 'mamá'],
+    sentence13Prompt: '¿Qué le hizo Fátima a la sopa?', sentence13Display: 'Fátima, ___ la sopa. ¿Qué le hizo Fátima a la sopa?',
+    pauseSegments: [{ text: 'Fátima,', pauseMs: 4000 }, { text: 'la sopa. ¿Qué le hizo Fátima a la sopa?', pauseMs: 0 }],
+    sentence13Target: 'saló', sentence13Opts: ['Lee', 'saló', 'Lee'],
+    sentence13SpeakOptions: false,
+    careQuestion: 'Observo cómo se siente Fifi cuando mira la foto familiar con cariño. ¿Qué carita representa ese sentimiento?',
+    careAnswer: '😊', careDistractor1: '😐', careDistractor2: '😠',
+    q15Spoken: 'Para escribir una oración corta y clara con F, ¿cuál opción eliges?',
+    q15Display: 'Para escribir una oración corta y clara con F, ¿cuál opción eliges?',
+    q15Target: 'La foto es mía', q15Opts: ['Lula lee a Pipo', 'La foto es mía', 'Nena ama a Mamá'], q15SpeakOptions: false,
+    readLines: ['Fifi ama a mamá.', 'Fifi mira su foto.', 'Mamá mima a Fifi.'], readHint: 'Haz un soplo suave al leer la f.'
+  })
 ];
 
-let curIdx = 0;
-let actStep = 0;
-let progress = JSON.parse(localStorage.getItem('av_progress_v1') || '{}');
-if (!progress[STAGE_ID] || typeof progress[STAGE_ID] !== 'object') {
-  progress[STAGE_ID] = {};
+function getLetterOfSteps(steps) {
+  return (steps && steps[0] && (steps[0].letter || steps[0].L)) || 'M';
 }
 
-function saveProgress() {
-  localStorage.setItem('av_progress_v1', JSON.stringify(progress));
+function loadInitialState() {
+  let parsed = null;
+  try { parsed = JSON.parse(safeGetItem(STORAGE_KEY) || 'null'); } catch (e) {}
+  let legacy = {};
+  try { legacy = JSON.parse(safeGetItem(LEGACY_PROGRESS_KEY) || '{}') || {}; } catch (e) {}
+
+  const studentName = safeGetItem('av_current_student') || (parsed && parsed.studentName) || 'Estudiante 1';
+  const groupName = (parsed && parsed.groupName) || 'Grupo Luceros · Primer Grado';
+
+  const byLetter = {};
+  CONSONANTS.forEach(steps => {
+    const letter = getLetterOfSteps(steps);
+    const savedLetter = (parsed && parsed.byLetter && parsed.byLetter[letter]) || {};
+    const legacyCount = (legacy[STAGE_ID] && typeof legacy[STAGE_ID][letter] === 'number') ? legacy[STAGE_ID][letter] : 0;
+    const completedSteps = Array.isArray(savedLetter.completedSteps) ? [...savedLetter.completedSteps] : [];
+    for (let i = 0; i < Math.min(legacyCount, steps.length); i++) {
+      if (!completedSteps.includes(steps[i].num)) completedSteps.push(steps[i].num);
+    }
+    byLetter[letter] = {
+      completedSteps,
+      missedSteps: Array.isArray(savedLetter.missedSteps) ? [...savedLetter.missedSteps] : [],
+      reinforcementDone: Boolean(savedLetter.reinforcementDone)
+    };
+  });
+
+  const childrenLogs = (parsed && Array.isArray(parsed.childrenLogs) && parsed.childrenLogs.length)
+    ? parsed.childrenLogs
+    : [{ id: 'child-1', name: studentName, group: groupName, errors: {}, lastNote: 'Iniciando exploración.' }];
+
+  return { studentName, groupName, byLetter, childrenLogs };
 }
 
-function escapeAttr(str) {
-  return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+let state = loadInitialState();
+let curLetterIdx = 0;
+let curStepIdx = 0;
+let reviewMode = false;
+let reviewQueue = [];
+let reviewPos = 0;
+
+let orderPlaced = [];
+let selectedLeft = null;
+let pairedMap = {};
+let huntPicked = [];
+let huntWrongIdx = null;
+let micAttempts = 0;
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordedAudioUrl = null;
+let lastAudioMsg = '';
+let nextTimer = null;
+let pauseTimer = null;
+
+function persistState() {
+  safeSetItem(STORAGE_KEY, JSON.stringify(state));
+  let legacy = {};
+  try { legacy = JSON.parse(safeGetItem(LEGACY_PROGRESS_KEY) || '{}') || {}; } catch (e) {}
+  if (!legacy[STAGE_ID] || typeof legacy[STAGE_ID] !== 'object') legacy[STAGE_ID] = {};
+  CONSONANTS.forEach(steps => {
+    const letter = getLetterOfSteps(steps);
+    legacy[STAGE_ID][letter] = state.byLetter[letter].completedSteps.length;
+  });
+  safeSetItem(LEGACY_PROGRESS_KEY, JSON.stringify(legacy));
+}
+
+function getActiveChildLog() {
+  const name = safeGetItem('av_current_student') || state.studentName || 'Estudiante 1';
+  state.studentName = name;
+  let found = state.childrenLogs.find(c => c.name === name && c.group === state.groupName);
+  if (!found) {
+    found = { id: 'child-' + (state.childrenLogs.length + 1), name, group: state.groupName, errors: {}, lastNote: 'Explorando.' };
+    state.childrenLogs.push(found);
+  }
+  return found;
+}
+
+function recordErrorForChild(letter, stepObj, detailText) {
+  const child = getActiveChildLog();
+  const key = `${letter}-${stepObj.num}`;
+  if (!child.errors[key]) {
+    child.errors[key] = {
+      letter, stepNum: stepObj.num, axis: stepObj.axis, count: 0,
+      suggestion: stepObj.suggestion, childPhrase: stepObj.childPhrase, detail: detailText || ''
+    };
+  }
+  child.errors[key].count += 1;
+  const lState = state.byLetter[letter];
+  if (!lState.missedSteps.includes(stepObj.num)) lState.missedSteps.push(stepObj.num);
+  lState.reinforcementDone = false;
+  persistState();
+}
+
+function markStepCompleted(letter, stepNum) {
+  const lState = state.byLetter[letter];
+  if (!lState.completedSteps.includes(stepNum)) lState.completedSteps.push(stepNum);
+  if (reviewMode) {
+    lState.missedSteps = lState.missedSteps.filter(n => n !== stepNum);
+    if (lState.missedSteps.length === 0) lState.reinforcementDone = true;
+  }
+  persistState();
+  renderTabs();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function escapeJs(str) {
+  return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
+}
+
+function clearPendingAdvance() {
+  if (nextTimer) { clearTimeout(nextTimer); nextTimer = null; }
+}
+
+function clearPauseTimer() {
+  if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+}
+
+function stopAudio() {
+  clearPauseTimer();
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  const st = document.getElementById('audioStatus');
+  if (st) st.textContent = '⏹️ Audio detenido.';
+}
+
+function speakUtterance(txt, onDone) {
+  if (!('speechSynthesis' in window)) {
+    if (onDone) onDone();
+    return;
+  }
+  try {
+    const u = new SpeechSynthesisUtterance(txt);
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+    if (esVoice) u.voice = esVoice;
+    u.lang = esVoice ? esVoice.lang : 'es-ES';
+    u.rate = 0.88;
+    u.onend = () => { if (onDone) onDone(); };
+    u.onerror = () => { if (onDone) onDone(); };
+    window.speechSynthesis.speak(u);
+  } catch (e) {
+    if (onDone) onDone();
+  }
 }
 
 function speak(txt) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt);
-  const voices = window.speechSynthesis.getVoices();
-  const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
-  if (esVoice) u.voice = esVoice;
-  u.lang = esVoice ? esVoice.lang : 'es-ES';
-  u.rate = 0.85;
-  window.speechSynthesis.speak(u);
+  lastAudioMsg = txt;
+  const st = document.getElementById('audioStatus');
+  clearPauseTimer();
+  if (!('speechSynthesis' in window)) {
+    if (st) st.textContent = `💬 "${txt}"`;
+    return;
+  }
+  try { window.speechSynthesis.cancel(); } catch (e) {}
+  if (st) st.textContent = `🔊 Escuchando: "${txt}"`;
+  speakUtterance(txt, () => {
+    if (st) st.textContent = `✅ Escucha lista.`;
+  });
 }
 
-function isStaff() {
-  try {
-    const s = JSON.parse(localStorage.getItem('av_staff_session') || 'null');
-    return s && (s.role === 'Docente' || s.role === 'Administrador');
-  } catch (e) {
-    return false;
+function speakStepPrompt(stepObj) {
+  if (Array.isArray(stepObj.pauseSegments) && stepObj.pauseSegments.length > 0) {
+    const st = document.getElementById('audioStatus');
+    clearPauseTimer();
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    let i = 0;
+    const runSeg = () => {
+      if (i >= stepObj.pauseSegments.length) {
+        if (st) st.textContent = `✅ Escucha lista.`;
+        return;
+      }
+      const seg = stepObj.pauseSegments[i];
+      if (st) st.textContent = `🔊 Escuchando: "${seg.text}"`;
+      speakUtterance(seg.text, () => {
+        i += 1;
+        if (seg.pauseMs && seg.pauseMs > 0 && i < stepObj.pauseSegments.length) {
+          if (st) st.textContent = `⏸️ Pausa de ${Math.round(seg.pauseMs / 1000)} segundos...`;
+          pauseTimer = setTimeout(runSeg, seg.pauseMs);
+        } else {
+          runSeg();
+        }
+      });
+    };
+    runSeg();
+    return;
   }
+  speak(stepObj.spokenPrompt);
+}
+
+function enterActivitiesNow() {
+  clearPendingAdvance();
+  if (typeof curLetterIdx !== 'number' || !CONSONANTS[curLetterIdx]) curLetterIdx = 0;
+  if (typeof curStepIdx !== 'number' || curStepIdx < 0) curStepIdx = 0;
+  renderTabs();
+  renderStage();
+  const card = document.getElementById('stageCard');
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+}
+
+function goEmergenteDirect() {
+  clearPendingAdvance();
+  stopAudio();
+  const modal = document.getElementById('teacherModal');
+  const box = document.getElementById('teacherContent');
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <h2>🌈 Etapa Emergente · Acceso directo sin candado</h2>
+      <button type="button" class="btn btn-o" onclick="closeTeacherModal()">✖ Cerrar</button>
+    </div>
+    <p style="margin-top:10px; color:#334155; line-height:1.55;">
+      Etapa Emergente abre directamente sin candado para los estudiantes. Al guardar <code>emergente.html</code> junto a <code>inicial1.html</code> en tu carpeta local, este botón abrirá <code>emergente.html</code> directamente.
+    </p>
+    <div style="margin-top:14px;">
+      <button type="button" class="btn btn-p" onclick="closeTeacherModal()">✨ Continuar en Inicial 1</button>
+    </div>
+  `;
+  modal.classList.add('open');
 }
 
 function initHeader() {
-  const st = localStorage.getItem('av_current_student') || 'Estudiante 1';
-  document.getElementById('studentLabel').textContent = 'Estudiante: ' + st;
+  const child = getActiveChildLog();
+  document.getElementById('studentLabel').textContent = 'Estudiante: ' + child.name;
+  document.getElementById('groupBadge').textContent = '🌱 ' + state.groupName;
 }
 
 function renderTabs() {
   const bar = document.getElementById('tabsBar');
-  bar.innerHTML = LETTERS.map((L, i) => {
-    const saved = progress[STAGE_ID][L.id] || 0;
-    const done = saved >= L.acts.length;
-    return `<div class="tab ${i === curIdx ? 'active' : ''} ${done ? 'done' : ''}" onclick="selectLetter(${i})">${done ? '✅ ' : ''}${L.id}</div>`;
+  bar.innerHTML = CONSONANTS.map((steps, idx) => {
+    const letter = getLetterOfSteps(steps);
+    const lState = state.byLetter[letter];
+    const done = lState.completedSteps.length >= steps.length && lState.missedSteps.length === 0;
+    return `
+      <button type="button" class="tab ${idx === curLetterIdx ? 'active' : ''} ${done ? 'done' : ''}" onclick="selectLetter(${idx})">
+        ${done ? '✅ ' : '🌟 '}Letra ${letter} (${lState.completedSteps.length}/${steps.length})
+      </button>
+    `;
   }).join('');
 }
 
-function selectLetter(i) {
-  curIdx = i;
-  const L = LETTERS[curIdx];
-  const saved = progress[STAGE_ID][L.id] || 0;
-  actStep = saved >= L.acts.length ? 0 : saved;
+function resetStepInteraction() {
+  orderPlaced = [];
+  selectedLeft = null;
+  pairedMap = {};
+  huntPicked = [];
+  huntWrongIdx = null;
+  micAttempts = 0;
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    try { mediaRecorder.stop(); } catch (e) {}
+  }
+  recordedChunks = [];
+  if (recordedAudioUrl) {
+    try { URL.revokeObjectURL(recordedAudioUrl); } catch (e) {}
+    recordedAudioUrl = null;
+  }
+}
+
+function selectLetter(idx) {
+  clearPendingAdvance();
+  stopAudio();
+  curLetterIdx = idx;
+  reviewMode = false;
+  reviewQueue = [];
+  reviewPos = 0;
+  resetStepInteraction();
+  const steps = CONSONANTS[curLetterIdx];
+  const letter = getLetterOfSteps(steps);
+  const completed = state.byLetter[letter].completedSteps;
+  const firstPending = steps.findIndex(s => !completed.includes(s.num));
+  curStepIdx = firstPending >= 0 ? firstPending : 0;
   renderTabs();
   renderStage();
 }
 
-function renderStage() {
-  const L = LETTERS[curIdx];
-  const card = document.getElementById('stageCard');
-  const staff = isStaff();
-
-  if (actStep >= L.acts.length) {
-    progress[STAGE_ID][L.id] = L.acts.length;
-    saveProgress();
-    renderTabs();
-    card.innerHTML = `
-      <div style="text-align:center;padding:20px;">
-        <h2 style="color:var(--s);font-size:1.5rem;">🎉 ¡Lotería! Completaste la ${L.title}</h2>
-        <p style="margin:10px 0;">Has dominado las sílabas y palabras con <b>${L.id}</b>.</p>
-        ${curIdx < LETTERS.length - 1
-          ? `<button type="button" class="btn btn-p" onclick="selectLetter(${curIdx + 1})">➡️ Siguiente letra (${LETTERS[curIdx + 1].id})</button>`
-          : `<button type="button" class="btn btn-s" onclick="location.href='inicial2.html'">🚀 Pasar a Inicial 2</button>`}
-      </div>`;
-    speak('¡Lotería! ¡Excelente trabajo!');
-    return;
-  }
-
-  const act = L.acts[actStep];
-  card.innerHTML = `
-    <h2>${L.title} · Paso ${actStep + 1} de ${L.acts.length}</h2>
-    <p style="font-size:0.9rem;color:#64748b;margin-top:4px;">Toca cada sílaba para escucharla:</p>
-    <div class="syl-grid">
-      ${L.syls.map(s => `<button type="button" class="syl-btn" onclick="speak('${escapeAttr(s)}')">🔊 ${s}</button>`).join('')}
-    </div>
-    <hr style="margin:14px 0;border:none;border-top:1px solid #e2e8f0;">
-    <h3 style="margin-bottom:8px;">${act.prompt}</h3>
-    <button type="button" class="btn btn-a" onclick="speak('${escapeAttr(act.target)}')">🔊 Escuchar pista</button>
-    <div class="opts">
-      ${act.opts.map(o => `<button type="button" class="opt-btn" onclick="checkAns('${escapeAttr(o)}')">${o}</button>`).join('')}
-    </div>
-    <div id="fbBox" class="fb"></div>
-    <div class="doc-bar" style="display:${staff ? 'flex' : 'none'};">
-      <button type="button" class="btn btn-o" onclick="skipDocente()">⏭️ Siguiente (Docente)</button>
-    </div>
-  `;
-}
-
-function checkAns(val) {
-  const L = LETTERS[curIdx];
-  const act = L.acts[actStep];
-  const fb = document.getElementById('fbBox');
-  if (val === act.target) {
-    fb.className = 'fb ok';
-    fb.textContent = '✅ ¡Excelente! Respuesta correcta.';
-    speak('¡Excelente!');
-    const prev = progress[STAGE_ID][L.id] || 0;
-    if (actStep + 1 > prev) {
-      progress[STAGE_ID][L.id] = actStep + 1;
-      saveProgress();
-    }
-    setTimeout(() => { actStep++; renderStage(); }, 950);
-  } else {
-    fb.className = 'fb err';
-    fb.textContent = '❌ Inténtalo de nuevo.';
-    speak('Inténtalo de nuevo');
-  }
-}
-
-function skipDocente() {
-  const L = LETTERS[curIdx];
-  const prev = progress[STAGE_ID][L.id] || 0;
-  if (actStep + 1 > prev) {
-    progress[STAGE_ID][L.id] = Math.min(L.acts.length, actStep + 1);
-    saveProgress();
-  }
-  actStep++;
+function jumpToStep(stepIdx) {
+  clearPendingAdvance();
+  stopAudio();
+  reviewMode = false;
+  resetStepInteraction();
+  curStepIdx = stepIdx;
   renderStage();
 }
 
+function getCurrentStepObj() {
+  const steps = CONSONANTS[curLetterIdx];
+  if (reviewMode && reviewQueue.length > 0) {
+    return steps.find(s => s.num === reviewQueue[reviewPos]) || steps[0];
+  }
+  return steps[curStepIdx] || steps[0];
+}
+
+function showFeedback(isOk, message, speakText) {
+  const fb = document.getElementById('fbBox');
+  if (!fb) return;
+  fb.className = 'fb ' + (isOk ? 'ok' : 'err');
+  fb.innerHTML = message;
+  if (speakText) speak(speakText);
+}
+
+function advanceAfterSuccess() {
+  const steps = CONSONANTS[curLetterIdx];
+  const letter = getLetterOfSteps(steps);
+  const stepObj = getCurrentStepObj();
+  markStepCompleted(letter, stepObj.num);
+
+  clearPendingAdvance();
+  nextTimer = setTimeout(() => {
+    resetStepInteraction();
+    if (reviewMode) {
+      if (reviewPos + 1 < reviewQueue.length) {
+        reviewPos += 1;
+        renderStage();
+      } else {
+        reviewMode = false;
+        renderStage();
+      }
+      return;
+    }
+    if (curStepIdx + 1 < steps.length) {
+      curStepIdx += 1;
+      renderStage();
+    } else {
+      renderConsonantClosure();
+    }
+  }, 900);
+}
+
+function renderConsonantClosure() {
+  const steps = CONSONANTS[curLetterIdx];
+  const letter = getLetterOfSteps(steps);
+  const lState = state.byLetter[letter];
+  const missed = [...lState.missedSteps];
+  const card = document.getElementById('stageCard');
+
+  if (missed.length > 0) {
+    card.innerHTML = `
+      <div style="text-align:center; padding:12px;">
+        <div style="font-size:2.6rem;">🌱✨</div>
+        <h2 style="color:#92400e; margin-top:6px;">Cierre de la Letra ${letter}: Refuerzo amable</h2>
+        <p style="margin-top:8px; color:#334155; line-height:1.5;">
+          Repasaremos solo las actividades donde hubo error en la <b>Letra ${letter}</b>:
+        </p>
+        <div style="margin:12px 0; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+          ${missed.map(n => `<span class="badge b-sun">Actividad ${n}</span>`).join('')}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px;">
+          <button type="button" class="btn btn-p" onclick="startFocusedReview()">🔁 Repasar solo actividades con error (${missed.length})</button>
+          ${curLetterIdx < CONSONANTS.length - 1
+            ? `<button type="button" class="btn btn-s" onclick="selectLetter(${curLetterIdx + 1})">➡️ Ir a Letra ${getLetterOfSteps(CONSONANTS[curLetterIdx + 1])}</button>`
+            : `<button type="button" class="btn btn-o" onclick="selectLetter(0)">🔄 Volver a Letra M</button>`}
+        </div>
+      </div>
+      <div class="audio-status" id="audioStatus">${escapeHtml(lastAudioMsg || 'Listo.')}</div>
+    `;
+    return;
+  }
+
+  lState.reinforcementDone = true;
+  persistState();
+  renderTabs();
+
+  card.innerHTML = `
+    <div style="text-align:center; padding:14px;">
+      <div style="font-size:2.8rem;">🎉🌟</div>
+      <h2 style="color:#065f46; margin-top:6px;">¡Completaste la Letra ${letter}!</h2>
+      <p style="margin-top:8px; color:#334155;">Avanza a la siguiente consonante o explora de nuevo.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:14px;">
+        <button type="button" class="btn btn-o" onclick="jumpToStep(0)">🔄 Repetir Letra ${letter}</button>
+        ${curLetterIdx < CONSONANTS.length - 1
+          ? `<button type="button" class="btn btn-s" onclick="selectLetter(${curLetterIdx + 1})">➡️ Letra ${getLetterOfSteps(CONSONANTS[curLetterIdx + 1])}</button>`
+          : ''}
+      </div>
+    </div>
+    <div class="audio-status" id="audioStatus">${escapeHtml(lastAudioMsg || 'Listo.')}</div>
+  `;
+}
+
+function startFocusedReview() {
+  const steps = CONSONANTS[curLetterIdx];
+  const letter = getLetterOfSteps(steps);
+  const missed = [...state.byLetter[letter].missedSteps];
+  if (!missed.length) return;
+  clearPendingAdvance();
+  stopAudio();
+  resetStepInteraction();
+  reviewMode = true;
+  reviewQueue = missed;
+  reviewPos = 0;
+  renderStage();
+}
+
+function renderStage() {
+  const steps = CONSONANTS[curLetterIdx];
+  const letter = getLetterOfSteps(steps);
+  const lState = state.byLetter[letter];
+  const stepObj = getCurrentStepObj();
+  const card = document.getElementById('stageCard');
+  const sensoryText = stepObj.sensory || (steps[0] && steps[0].sensory) || 'Observa y escucha con calma.';
+
+  const headerTitle = reviewMode
+    ? `🔁 Repaso de error · Letra ${letter} (${reviewPos + 1}/${reviewQueue.length}) · Act. ${stepObj.num}`
+    : `✨ Letra ${letter} · Actividad ${stepObj.num} de ${steps.length}`;
+
+  const stepDotsHtml = steps.map((s, idx) => {
+    const isCurrent = s.num === stepObj.num;
+    const isMissed = lState.missedSteps.includes(s.num);
+    const isPassed = lState.completedSteps.includes(s.num) && !isMissed;
+    const cls = isCurrent ? 'current' : (isMissed ? 'struggled' : (isPassed ? 'passed' : ''));
+    return `<button type="button" class="step-dot ${cls}" onclick="jumpToStep(${idx})">${s.num}</button>`;
+  }).join('');
+
+  const sylHtml = `
+    <div class="syl-grid">
+      ${['a', 'e', 'i', 'o', 'u'].map(v => {
+        const syl = letter.toLowerCase() + v;
+        return `<button type="button" class="syl-btn" onclick="speak('${escapeJs(syl)}')">🔊 ${syl}</button>`;
+      }).join('')}
+    </div>
+  `;
+
+  let html = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h2>${escapeHtml(headerTitle)}</h2>
+      <span class="badge b-sky">${escapeHtml(stepObj.axis)}</span>
+    </div>
+
+    <div class="step-strip">${stepDotsHtml}</div>
+
+    <div class="sensory-box">💡 <strong>Pista sensorial:</strong> ${escapeHtml(sensoryText)}</div>
+
+    ${sylHtml}
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;">
+      <button type="button" class="btn btn-p" onclick="speakCurrentPrompt()">🔊 Escuchar indicación</button>
+      <button type="button" class="btn btn-o" onclick="stopAudio()">⏹️ Detener</button>
+    </div>
+
+    <h3 style="font-size:1.12rem; color:#0f172a; margin:10px 0;">${escapeHtml(stepObj.displayPrompt)}</h3>
+  `;
+
+  if (stepObj.guideEmoji) {
+    const visualInner = stepObj.guideEmoji === 'SVG_MESA'
+      ? `<svg viewBox="0 0 260 175" width="210" height="142" role="img" aria-label="Mesa" style="display:inline-block;max-width:100%;"><polygon points="22,68 158,20 238,54 102,108" fill="#f5dfd3" stroke="#5c2d16" stroke-width="5" stroke-linejoin="round"/><polygon points="22,68 102,108 102,122 22,82" fill="#e6c4b2" stroke="#5c2d16" stroke-width="4.5" stroke-linejoin="round"/><polygon points="102,108 238,54 238,68 102,122" fill="#d6ad98" stroke="#5c2d16" stroke-width="4.5" stroke-linejoin="round"/><polygon points="44,86 68,98 68,158 44,148" fill="#faebd7" stroke="#5c2d16" stroke-width="4.5" stroke-linejoin="round"/><polygon points="94,112 118,122 118,166 94,158" fill="#edd3b9" stroke="#5c2d16" stroke-width="4.5" stroke-linejoin="round"/><polygon points="184,84 206,75 206,136 184,144" fill="#faebd7" stroke="#5c2d16" stroke-width="4.5" stroke-linejoin="round"/><polygon points="216,72 234,65 234,122 216,129" fill="#edd3b9" stroke="#5c2d16" stroke-width="4.5" stroke-linejoin="round"/></svg>`
+      : `<span class="guide-emoji">${stepObj.guideEmoji}</span>`;
+    const hasBlank = Boolean(stepObj.guideBlank);
+    html += `
+      <div class="guide-visual ${hasBlank ? 'inline-guide' : ''}">
+        ${visualInner}
+        ${hasBlank ? `<span class="guide-blank">${escapeHtml(stepObj.guideBlank)}</span>` : ''}
+      </div>
+    `;
+  }
+
+  if (stepObj.storyPreview) {
+    html += `<div class="reading-box">${stepObj.storyPreview.map(l => `<div class="reading-line">${escapeHtml(l)}</div>`).join('')}</div>`;
+  }
+
+  if (stepObj.kind === 'choice') {
+    html += `<div class="opts">`;
+    stepObj.opts.forEach(opt => {
+      html += `
+        <div class="opt-card">
+          <button type="button" class="opt-btn" onclick="handleChoice('${escapeJs(opt)}')">${escapeHtml(opt)}</button>
+          ${stepObj.speakOptions ? `<button type="button" class="btn btn-soft" onclick="speak('${escapeJs(opt)}')">🔊 Escuchar opción</button>` : ''}
+        </div>
+      `;
+    });
+    html += `</div>`;
+  } else if (stepObj.kind === 'syllableHunt') {
+    html += `
+      <div class="live-preview" id="huntStatus">Encontradas: ${huntPicked.length} de ${stepObj.targetIndices.length} sílabas "${escapeHtml(stepObj.targetSyllable)}".</div>
+      <div class="hunt-grid" id="huntBoard">${buildHuntBoardHtml(stepObj)}</div>
+    `;
+  } else if (stepObj.kind === 'emotion') {
+    html += `<div class="emotion-grid">`;
+    stepObj.emotions.forEach(emo => {
+      html += `<button type="button" class="emo-btn" onclick="handleChoice('${escapeJs(emo)}')">${emo}</button>`;
+    });
+    html += `</div>`;
+  } else if (stepObj.kind === 'order') {
+    html += `
+      <div class="slot-row" id="orderSlots">${buildOrderSlotsHtml(stepObj)}</div>
+      <div class="live-preview" id="orderPreview">${buildOrderPreviewText(stepObj)}</div>
+      <div style="margin-bottom:8px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-o" onclick="clearOrderPieces()">🧹 Limpiar</button>
+      </div>
+      <div class="order-bank" id="orderBank">${buildOrderBankHtml(stepObj)}</div>
+    `;
+  } else if (stepObj.kind === 'matching') {
+    html += `
+      <div class="live-preview" id="matchGuide">Toca una palabra de la izquierda para encerrarla y luego toca su pareja a la derecha.</div>
+      <div class="match-wrap" id="matchBoard">${buildMatchBoardHtml(stepObj)}</div>
+    `;
+  } else if (stepObj.kind === 'readingMic') {
+    html += `
+      <div class="reading-box">${stepObj.lines.map(l => `<div class="reading-line">${escapeHtml(l)}</div>`).join('')}</div>
+      <div class="mic-panel">
+        <div style="font-weight:700; color:#075985;">🎙️ Intento ${Math.min(micAttempts + 1, stepObj.maxAttempts)} de ${stepObj.maxAttempts} · ${escapeHtml(stepObj.hint)}</div>
+        <div class="mic-controls">
+          <button type="button" class="btn btn-p" onclick="speak('${escapeJs(stepObj.lines.join(' '))}')">🔊 Escuchar modelo</button>
+          <button type="button" class="btn btn-s" id="recStartBtn" onclick="startMicRecording()">🎙️ Grabar</button>
+          <button type="button" class="btn btn-a" id="recStopBtn" onclick="stopMicRecording()" disabled>⏹️ Detener</button>
+          <button type="button" class="btn btn-l" id="recPlayBtn" onclick="playRecordedReading()" disabled>▶️ Escucharme</button>
+          <button type="button" class="btn btn-m" onclick="completeReadingAttempt()">✅ Terminé de leer</button>
+        </div>
+        <div id="micStatusText" style="font-size:0.88rem; color:#334155;">Puedes grabarte para escucharte o leer en voz alta y pulsar "Terminé de leer".</div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div id="fbBox" class="fb"></div>
+    <div class="nav-row">
+      <button type="button" class="btn btn-o" onclick="prevStep()">⬅️ Anterior</button>
+      <button type="button" class="btn btn-p" onclick="nextStepManual()">Siguiente ➡️</button>
+    </div>
+    <div class="audio-status" id="audioStatus">${escapeHtml(lastAudioMsg || 'Toca "Escuchar indicación" para oír la consigna.')}</div>
+  `;
+
+  card.innerHTML = html;
+}
+
+function speakCurrentPrompt() {
+  speakStepPrompt(getCurrentStepObj());
+}
+
+function buildHuntBoardHtml(stepObj) {
+  return stepObj.items.map((txt, idx) => {
+    const isPicked = huntPicked.includes(idx);
+    const isWrong = huntWrongIdx === idx;
+    return `
+      <button type="button" class="hunt-btn ${isPicked ? 'picked' : ''} ${isWrong ? 'wrong-flash' : ''}" onclick="handleHuntPick(${idx})">
+        ${isPicked ? '✓ ' : ''}${escapeHtml(txt)}
+      </button>
+    `;
+  }).join('');
+}
+
+function handleHuntPick(idx) {
+  const steps = CONSONANTS[curLetterIdx];
+  const letter = getLetterOfSteps(steps);
+  const stepObj = getCurrentStepObj();
+  if (!stepObj || stepObj.kind !== 'syllableHunt') return;
+
+  if (stepObj.targetIndices.includes(idx)) {
+    huntWrongIdx = null;
+    if (!huntPicked.includes(idx)) huntPicked.push(idx);
+    const board = document.getElementById('huntBoard');
+    const st = document.getElementById('huntStatus');
+    if (board) board.innerHTML = buildHuntBoardHtml(stepObj);
+    if (st) st.textContent = `Encontradas: ${huntPicked.length} de ${stepObj.targetIndices.length} sílabas "${stepObj.targetSyllable}".`;
+    if (huntPicked.length === stepObj.targetIndices.length) {
+      showFeedback(true, `🌟 <strong>¡Excelente!</strong> ${escapeHtml(stepObj.childPhrase)}`);
+      advanceAfterSuccess();
+    }
+  } else {
+    huntWrongIdx = idx;
+    recordErrorForChild(letter, stepObj, `Tocó "${stepObj.items[idx]}" buscando "${stepObj.targetSyllable}"`);
+    const board = document.getElementById('huntBoard');
+    if (board) board.innerHTML = buildHuntBoardHtml(stepObj);
+    showFeedback(false, `💛 <strong>Corrección suave:</strong> "${escapeHtml(stepObj.items[idx])}" no es "${escapeHtml(stepObj.targetSyllable)}". Sigue buscando.`);
+    setTimeout(() => {
+      huntWrongIdx = null;
+      const b = document.getElementById('huntBoard');
+      if (b && stepObj.kind === 'syllableHunt') b.innerHTML = buildHuntBoardHtml(stepObj);
+    }, 550);
+  }
+}
+
+function buildOrderSlotsHtml(stepObj) {
+  const slots = [];
+  for (let i = 0; i < stepObj.pieces.length; i++) {
+    const pIdx = orderPlaced[i];
+    if (typeof pIdx === 'number' && stepObj.pieces[pIdx] !== undefined) {
+      slots.push(`
+        <button type="button" class="slot-box filled" onclick="removeOrderPiece(${i})" title="Toca para quitar">
+          <span>${i + 1}.</span>
+          <span>${escapeHtml(stepObj.pieces[pIdx])}</span>
+          <span>✕</span>
+        </button>
+      `);
+    } else {
+      slots.push(`<div class="slot-box"><span>${i + 1}.</span><span>___</span></div>`);
+    }
+  }
+  return slots.join('');
+}
+
+function buildOrderPreviewText(stepObj) {
+  if (!orderPlaced.length) return 'Armado actual: toca cada ficha en orden.';
+  const joinedSpaced = orderPlaced.map(i => stepObj.pieces[i]).join(' ');
+  const joinedCompact = orderPlaced.map(i => stepObj.pieces[i]).join('');
+  return stepObj.num === 3 ? `Formando palabra: "${joinedCompact}"` : `Formando oración: "${joinedSpaced}"`;
+}
+
+function buildOrderBankHtml(stepObj) {
+  return stepObj.pieces.map((piece, pIdx) => {
+    const pos = orderPlaced.indexOf(pIdx);
+    const isUsed = pos >= 0;
+    return `
+      <button type="button" id="orderPieceBtn-${pIdx}" class="piece-btn ${isUsed ? 'used-piece' : ''}" onclick="addOrderPiece(${pIdx})">
+        ${escapeHtml(piece)}${isUsed ? ` (${pos + 1}º)` : ''}
+      </button>
+    `;
+  }).join('');
+}
+
+function refreshOrderDom(stepObj) {
+  const slotsEl = document.getElementById('orderSlots');
+  const prevEl = document.getElementById('orderPreview');
+  const bankEl = document.getElementById('orderBank');
+  if (slotsEl) slotsEl.innerHTML = buildOrderSlotsHtml(stepObj);
+  if (prevEl) prevEl.textContent = buildOrderPreviewText(stepObj);
+  if (bankEl) bankEl.innerHTML = buildOrderBankHtml(stepObj);
+}
+
+function handleChoice(chosen) {
+  const steps = CONSONANTS[curLetterIdx];
+  const letter = getLetterOfSteps(steps);
+  const stepObj = getCurrentStepObj();
+  if (chosen === stepObj.target) {
+    showFeedback(true, `🌟 <strong>¡Muy bien!</strong> ${escapeHtml(stepObj.childPhrase)}`);
+    advanceAfterSuccess();
+  } else {
+    recordErrorForChild(letter, stepObj, `Eligió "${chosen}" en lugar de "${stepObj.target}"`);
+    showFeedback(false, `💛 <strong>Corrección suave:</strong> "${escapeHtml(chosen)}" no es la respuesta. Inténtalo de nuevo con calma.`);
+  }
+}
+
+function addOrderPiece(pIdx) {
+  const stepObj = getCurrentStepObj();
+  if (!stepObj || stepObj.kind !== 'order') return;
+  if (orderPlaced.includes(pIdx)) {
+    orderPlaced = orderPlaced.filter(i => i !== pIdx);
+  } else if (orderPlaced.length < stepObj.pieces.length) {
+    orderPlaced.push(pIdx);
+  }
+  const fb = document.getElementById('fbBox');
+  if (fb) { fb.className = 'fb'; fb.innerHTML = ''; }
+  refreshOrderDom(stepObj);
+  evaluateOrderIfReady();
+}
+
+function removeOrderPiece(posInPlaced) {
+  const stepObj = getCurrentStepObj();
+  if (!stepObj || stepObj.kind !== 'order') return;
+  if (posInPlaced >= 0 && posInPlaced < orderPlaced.length) orderPlaced.splice(posInPlaced, 1);
+  const fb = document.getElementById('fbBox');
+  if (fb) { fb.className = 'fb'; fb.innerHTML = ''; }
+  refreshOrderDom(stepObj);
+}
+
+function clearOrderPieces() {
+  const stepObj = getCurrentStepObj();
+  orderPlaced = [];
+  const fb = document.getElementById('fbBox');
+  if (fb) { fb.className = 'fb'; fb.innerHTML = ''; }
+  if (stepObj && stepObj.kind === 'order') refreshOrderDom(stepObj);
+}
+
+function evaluateOrderIfReady() {
+  const steps = CONSONANTS[curLetterIdx];
+  const letter = getLetterOfSteps(steps);
+  const stepObj = getCurrentStepObj();
+  if (stepObj.kind !== 'order' || orderPlaced.length < stepObj.pieces.length) return;
+
+  const built = orderPlaced.map(i => stepObj.pieces[i]).join(' ');
+  const compactBuilt = orderPlaced.map(i => stepObj.pieces[i]).join('');
+  const targetClean = stepObj.answer.trim();
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+
+  if (norm(built) === norm(targetClean) || norm(compactBuilt).replace(/\s+/g, '') === norm(targetClean).replace(/\s+/g, '')) {
+    showFeedback(true, `🌟 <strong>¡Excelente!</strong> Formaste <b>${escapeHtml(targetClean)}</b>. ${escapeHtml(stepObj.childPhrase)}`);
+    advanceAfterSuccess();
+  } else {
+    recordErrorForChild(letter, stepObj, `Armó "${built}" en lugar de "${targetClean}"`);
+    const shownAttempt = stepObj.num === 3 ? compactBuilt : built;
+    showFeedback(false, `💛 <strong>Corrección suave:</strong> formaste "<b>${escapeHtml(shownAttempt)}</b>" y buscamos "<b>${escapeHtml(targetClean)}</b>". Toca una ficha puesta para quitarla o pulsa "Limpiar".`);
+  }
+}
+
+function buildMatchBoardHtml(stepObj) {
+  const leftHtml = stepObj.leftItems.map(leftWord => {
+    const isCircled = selectedLeft === leftWord;
+    const pairedWith = pairedMap[leftWord];
+    return `
+      <button type="button" class="match-item ${isCircled ? 'circled-pick' : ''} ${pairedWith ? 'matched' : ''}" onclick="handleMatchLeft('${escapeJs(leftWord)}')">
+        ${isCircled ? '⭕ ' : ''}${escapeHtml(leftWord)} ${pairedWith ? '↔ ' + escapeHtml(pairedWith) : '👉'}
+      </button>
+    `;
+  }).join('');
+const rightHtml = stepObj.rightItems.map(rightWord => {
+    const matchedLeft = Object.keys(pairedMap).find(k => pairedMap[k] === rightWord);
+    return `
+      <button type="button" class="match-item ${matchedLeft ? 'matched' : ''}" onclick="handleMatchRight('${escapeJs(rightWord)}')">
+        ${escapeHtml(rightWord)} ${matchedLeft ? '✓ (' + escapeHtml(matchedLeft) + ')' : '🎯'}
+      </button>
+    `;
+  }).join('');
+
+  return `<div class="match-col">${leftHtml}</div><div class="match-col">${rightHtml}</div>`;
+}
+
+function refreshMatchDom(stepObj, guideOverride) {
+  const board = document.getElementById('matchBoard');
+  const guide = document.getElementById('matchGuide');
+  if (board) board.innerHTML = buildMatchBoardHtml(stepObj);
+  if (guide) {
+    guide.textContent = guideOverride || (
+      selectedLeft
+        ? `Encerraste "${selectedLeft}". Ahora toca su pareja en la columna derecha.`
+        : 'Toca una palabra de la izquierda para encerrarla y luego toca su pareja a la derecha.'
+    );
+  }
+}
+
+function handleMatchLeft(leftWord) {
+  const stepObj = getCurrentStepObj();
+  if (!stepObj || stepObj.kind !== 'matching') return;
+  const fb = document.getElementById('fbBox');
+  if (fb) { fb.className = 'fb'; fb.innerHTML = ''; }
+  if (pairedMap[leftWord]) {
+    delete pairedMap[leftWord];
+    selectedLeft = null;
+  } else {
+    selectedLeft = (selectedLeft === leftWord) ? null : leftWord;
+  }
+  refreshMatchDom(stepObj);
+}
+
+function handleMatchRight(rightWord) {
+  const steps = CONSONANTS[curLetterIdx];
+  const letter = getLetterOfSteps(steps);
+  const stepObj = getCurrentStepObj();
+  if (stepObj.kind !== 'matching') return;
+  if (!selectedLeft) {
+    refreshMatchDom(stepObj, 'Primero toca una palabra de la izquierda para encerrarla.');
+    showFeedback(false, `💛 <strong>Guía táctil:</strong> primero toca una palabra de la izquierda y luego toca su pareja a la derecha.`);
+    return;
+  }
+  Object.keys(pairedMap).forEach(k => { if (pairedMap[k] === rightWord) delete pairedMap[k]; });
+  if (rightWord === stepObj.matches[selectedLeft]) {
+    pairedMap[selectedLeft] = rightWord;
+    selectedLeft = null;
+    refreshMatchDom(stepObj);
+    if (Object.keys(pairedMap).length === stepObj.leftItems.length) {
+      showFeedback(true, `🌟 <strong>¡Muy bien!</strong> ${escapeHtml(stepObj.childPhrase)}`);
+      advanceAfterSuccess();
+    }
+  } else {
+    recordErrorForChild(letter, stepObj, `Intentó unir "${selectedLeft}" con "${rightWord}"`);
+    const prevLeft = selectedLeft;
+    selectedLeft = null;
+    refreshMatchDom(stepObj);
+    showFeedback(false, `💛 <strong>Corrección suave:</strong> "${escapeHtml(prevLeft)}" no va con "${escapeHtml(rightWord)}". Intenta unir "<b>${escapeHtml(prevLeft)}</b>" con su pareja correcta.`);
+  }
+}
+
+async function startMicRecording() {
+  const statusEl = document.getElementById('micStatusText');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+    if (statusEl) statusEl.textContent = '💬 Micrófono no disponible aquí; puedes leer en voz alta y tocar "Terminé de leer".';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+      if (recordedAudioUrl) { try { URL.revokeObjectURL(recordedAudioUrl); } catch (e) {} }
+      recordedAudioUrl = URL.createObjectURL(blob);
+      const playBtn = document.getElementById('recPlayBtn');
+      if (playBtn) playBtn.disabled = false;
+      if (statusEl) statusEl.textContent = '🎧 Grabación lista. Toca "Escucharme" para oírte.';
+    };
+    mediaRecorder.start();
+    document.getElementById('recStartBtn').disabled = true;
+    document.getElementById('recStopBtn').disabled = false;
+    if (statusEl) statusEl.textContent = '🔴 Grabando...';
+  } catch (e) {
+    if (statusEl) statusEl.textContent = '💬 No se pudo activar el micrófono; lee en voz alta y toca "Terminé de leer".';
+  }
+}
+
+function stopMicRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+  const sBtn = document.getElementById('recStartBtn');
+  const tBtn = document.getElementById('recStopBtn');
+  if (sBtn) sBtn.disabled = false;
+  if (tBtn) tBtn.disabled = true;
+}
+
+function playRecordedReading() {
+  if (!recordedAudioUrl) return;
+  new Audio(recordedAudioUrl).play().catch(() => {});
+}
+
+function completeReadingAttempt() {
+  const stepObj = getCurrentStepObj();
+  micAttempts += 1;
+  if (micAttempts >= (stepObj.maxAttempts || 3)) {
+    showFeedback(true, `🌟 <strong>¡Gran lectura!</strong> ${escapeHtml(stepObj.childPhrase)}`);
+    advanceAfterSuccess();
+  } else {
+    showFeedback(true, `🎙️ Intento ${micAttempts} de ${stepObj.maxAttempts} listo. Puedes escucharte o intentar otra vez y tocar "Terminé de leer".`);
+  }
+}
+
+function prevStep() {
+  clearPendingAdvance();
+  stopAudio();
+  resetStepInteraction();
+  if (reviewMode) {
+    if (reviewPos > 0) reviewPos -= 1;
+    renderStage();
+    return;
+  }
+  if (curStepIdx > 0) {
+    curStepIdx -= 1;
+    renderStage();
+  } else if (curLetterIdx > 0) {
+    curLetterIdx -= 1;
+    curStepIdx = CONSONANTS[curLetterIdx].length - 1;
+    renderTabs();
+    renderStage();
+  }
+}
+
+function nextStepManual() {
+  clearPendingAdvance();
+  stopAudio();
+  resetStepInteraction();
+  const steps = CONSONANTS[curLetterIdx];
+  if (reviewMode) {
+    if (reviewPos + 1 < reviewQueue.length) {
+      reviewPos += 1;
+      renderStage();
+    } else {
+      reviewMode = false;
+      renderConsonantClosure();
+    }
+    return;
+  }
+  if (curStepIdx + 1 < steps.length) {
+    curStepIdx += 1;
+    renderStage();
+  } else {
+    renderConsonantClosure();
+  }
+}
+
+function openTeacherModal() {
+  clearPendingAdvance();
+  stopAudio();
+  const modal = document.getElementById('teacherModal');
+  const box = document.getElementById('teacherContent');
+  const child = getActiveChildLog();
+  const errEntries = Object.values(child.errors || {});
+
+  const rowsHtml = errEntries.length
+    ? errEntries.map(item => `
+        <div class="child-card">
+          <strong>Letra ${escapeHtml(item.letter)} · Actividad ${item.stepNum} (${escapeHtml(item.axis)})</strong>
+          <p style="margin-top:6px; font-size:0.92rem;"><b>Sugerencia:</b> ${escapeHtml(item.suggestion)}</p>
+          <p style="margin-top:4px; color:#065f46; font-size:0.92rem;"><b>Frase amable:</b> "${escapeHtml(item.childPhrase)}"</p>
+        </div>
+      `).join('')
+    : `<div class="child-card"><p style="color:#065f46; font-weight:700;">🌱 Sin errores registrados aún en ${escapeHtml(child.name)} (${escapeHtml(state.groupName)}).</p></div>`;
+
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <h2>👩‍🏫 Consolidado Docente · ${escapeHtml(state.groupName)}</h2>
+      <button type="button" class="btn btn-o" onclick="closeTeacherModal()">✖ Cerrar</button>
+    </div>
+    <p style="margin-top:8px; font-size:0.9rem; color:#475569;">Solo tu grupo: <b>${escapeHtml(state.groupName)}</b>.</p>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <input id="studentNameInput" type="text" value="${escapeHtml(child.name)}" style="flex:1; min-width:160px; padding:10px; border-radius:10px; border:2px solid #cbd5e1;">
+      <button type="button" class="btn btn-p" onclick="saveStudentName()">💾 Guardar</button>
+    </div>
+    <h3 style="margin-top:14px;">Observaciones y sugerencias</h3>
+    ${rowsHtml}
+  `;
+  modal.classList.add('open');
+}
+
+function closeTeacherModal() {
+  document.getElementById('teacherModal').classList.remove('open');
+}
+
+function saveStudentName() {
+  const inp = document.getElementById('studentNameInput');
+  if (!inp) return;
+  const clean = inp.value.trim() || 'Estudiante 1';
+  const prevChild = getActiveChildLog();
+  prevChild.name = clean;
+  state.studentName = clean;
+  safeSetItem('av_current_student', clean);
+  persistState();
+  initHeader();
+  openTeacherModal();
+}
+
 function openEvalModal() {
-  const mode = confirm('¿Deseas imprimir la evaluación RESUELTA por el estudiante?\n\nAceptar = Resuelta con sus avances\nCancelar = En blanco para imprimir');
-  const st = localStorage.getItem('av_current_student') || '_______________________';
+  clearPendingAdvance();
+  stopAudio();
+  const mode = confirm('¿Imprimir evaluación RESUELTA?\n\nAceptar = Resuelta\nCancelar = En blanco');
+  const st = state.studentName || '_______________________';
   const pa = document.getElementById('printArea');
   pa.style.display = 'block';
   pa.innerHTML = `
-    <h2>Evaluación · Aventura Lectora (Inicial 1: M, S, L, N, P, T, F)</h2>
-    <p><b>Estudiante:</b> ${mode ? st : '_______________________'} &nbsp;&nbsp; <b>Fecha:</b> ____/____/2026</p>
+    <h2>Evaluación · Inicial 1 (M, S, L, N, P, T, F) · Primer Grado</h2>
+    <p><b>Grupo:</b> ${escapeHtml(state.groupName)} &nbsp;&nbsp; <b>Estudiante:</b> ${mode ? escapeHtml(st) : '_______________________'}</p>
     <hr style="margin:10px 0;">
-    <ol style="line-height:2;padding-left:20px;">
-      ${LETTERS.map(L => {
-        const a = L.acts[2];
-        const done = (progress[STAGE_ID][L.id] || 0) >= L.acts.length;
-        return `<li><b>${L.title}:</b> ${a.prompt} (${a.opts.join(' / ')}) → Respuesta: <b>${mode && done ? a.target : '__________'}</b></li>`;
+    <ol style="line-height:1.9; padding-left:20px;">
+      ${CONSONANTS.map(steps => {
+        const letter = getLetterOfSteps(steps);
+        const done = (state.byLetter[letter].completedSteps.length >= steps.length) && (state.byLetter[letter].missedSteps.length === 0);
+        const orderStep = steps.find(s => s.kind === 'order');
+        return `<li><b>Letra ${letter}:</b> "${escapeHtml(orderStep.answer)}" → <b>${mode && done ? escapeHtml(orderStep.answer) : '____________'}</b></li>`;
       }).join('')}
     </ol>
   `;
@@ -274,48 +1965,7 @@ function openEvalModal() {
 initHeader();
 renderTabs();
 selectLetter(0);
-
-/* === CONTROL DE ACCESO DEMO Y BLOQUEO DE DESCARGA/IMPRESIÓN === */
-(function() {
-  const VALID_CODES = ['DOC2026', 'ADMIN1234', 'DIEGOGO'];
-  const code = (localStorage.getItem('av_auth_code') || '').trim().toUpperCase();
-  const isAuth = VALID_CODES.includes(code);
-
-  if (!isAuth) {
-    // 1. Bloqueo de impresión / descarga de fichas
-    const originalPrint = window.print;
-    window.print = function() {
-      const input = prompt('🔐 Función exclusiva para docentes autorizados.\nIngresa tu código de acceso:');
-      if (input && VALID_CODES.includes(input.trim().toUpperCase())) {
-        localStorage.setItem('av_auth_code', input.trim().toUpperCase());
-        originalPrint.call(window);
-      } else {
-        alert('❌ Código incorrecto. En modo demostración no se permite imprimir ni descargar material.');
-      }
-    };
-
-    // 2. Forzar modo demostración (Estudiante 1) y bloquear alta de alumnos
-    document.addEventListener('DOMContentLoaded', () => {
-      const sel = document.getElementById('studentSelect');
-      if (sel) {
-        sel.innerHTML = '<option value="demo">Estudiante 1 (Demo)</option>';
-        sel.disabled = true;
-      }
-    });
-
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      const txt = (btn.textContent || '').toLowerCase();
-      if (txt.includes('agregar') || txt.includes('nuevo') || txt.includes('registrar') || txt.includes('imprimir') || txt.includes('descargar') || txt.includes('pdf')) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        alert('🔒 Modo Demostración (Estudiante 1): solicita tu código docente autorizado para registrar alumnos o descargar fichas.');
-      }
-    }, true);
-  }
-})();
-
 </script>
 </body>
 </html>
+

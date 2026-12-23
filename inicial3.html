@@ -7,10 +7,10 @@
 <style>
   :root { --p:#7c3aed; --s:#10b981; --a:#f59e0b; --d:#ef4444; --bg:#f8fafc; --c:#ffffff; --t:#1e293b; }
   * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-  body { background:var(--bg); color:var(--t); padding:14px; max-width:850px; margin:0 auto; }
+  body { background:var(--bg); color:var(--t); padding:14px; max-width:900px; margin:0 auto; }
   header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--p); color:#fff; padding:14px; border-radius:14px; margin-bottom:14px; }
-  h1 { font-size:1.25rem; }
-  .btn { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; font-size:0.95rem; transition:0.15s; }
+  h1 { font-size:1.15rem; }
+  .btn { border:none; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; font-size:0.92rem; transition:0.15s; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
   .btn:active { transform:scale(0.97); }
   .btn-p { background:var(--p); color:#fff; }
   .btn-s { background:var(--s); color:#fff; }
@@ -21,14 +21,74 @@
   .tab.active { background:var(--p); color:#fff; }
   .tab.done { border-color:var(--s); background:#d1fae5; color:#065f46; }
   .card { background:var(--c); border-radius:16px; padding:18px; box-shadow:0 4px 12px rgba(0,0,0,0.06); margin-bottom:14px; }
-  .syl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(70px,1fr)); gap:8px; margin:12px 0; }
-  .syl-btn { background:#f3e8ff; color:var(--p); border:2px solid #ddd6fe; border-radius:12px; padding:12px; font-size:1.2rem; font-weight:800; cursor:pointer; }
+  .note-banner { background:#f5f3ff; border:1px solid #ddd6fe; border-radius:12px; padding:10px 12px; margin:10px 0; font-size:0.95rem; }
+  .syl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:8px; margin:12px 0; }
+  .syl-btn { background:#f3e8ff; color:var(--p); border:2px solid #ddd6fe; border-radius:12px; padding:12px; font-size:1.15rem; font-weight:800; cursor:pointer; }
   .opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:12px; }
-  .opt-btn { background:#f1f5f9; border:2px solid #cbd5e1; border-radius:12px; padding:12px; font-size:1.1rem; font-weight:700; cursor:pointer; }
+  .opt-btn { background:#f1f5f9; border:2px solid #cbd5e1; border-radius:12px; padding:12px; font-size:1.05rem; font-weight:700; cursor:pointer; }
+  .extra-title { font-size:1.05rem; font-weight:800; margin:6px 0 10px; color:var(--p); }
+  .emoji-lg { font-size:1.8rem; display:block; margin-bottom:4px; }
+
+  /* Navegación de actividades (1 por ventana) */
+  .step-nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin:12px 0; }
+  .step-pill { border:1.5px solid #cbd5e1; background:#f8fafc; color:var(--t); border-radius:999px; padding:6px 11px; font-size:0.82rem; font-weight:800; cursor:pointer; white-space:nowrap; }
+  .step-pill.active { background:var(--p); color:#fff; border-color:var(--p); }
+  .pager-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px; }
+
+  /* Rimas a la par */
+  .rhyme-pairs { display:flex; flex-direction:column; gap:8px; }
+  .rhyme-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .rhyme-card { border:2px solid #cbd5e1; background:#fff; border-radius:12px; padding:10px; text-align:center; cursor:pointer; font-weight:700; }
+  .rhyme-card.selected { border-color:var(--p); background:#ede9fe; box-shadow:0 0 0 2px rgba(124,58,237,0.2); }
+  .rhyme-card.matched { border-color:var(--s); background:#d1fae5; color:#065f46; }
+  .rhyme-card.wrong { border-color:var(--d); background:#fee2e2; }
+
+  /* Dos columnas: dibujo <-> palabra / oración */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .col-stack { display:flex; flex-direction:column; gap:8px; }
+  .match-btn { border:2px solid #cbd5e1; background:#fff; border-radius:12px; padding:10px; font-weight:700; cursor:pointer; text-align:center; }
+  .match-btn.sel { border-color:var(--p); background:#ede9fe; }
+  .match-btn.ok { border-color:var(--s); background:#d1fae5; color:#065f46; }
+  .match-btn.err { border-color:var(--d); background:#fee2e2; }
+
+  /* Marcar sílaba junto al dibujo */
+  .mark-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px; }
+  .mark-card { border:1.5px solid #cbd5e1; border-radius:12px; padding:10px; background:#f8fafc; text-align:center; }
+  .mark-choices { display:flex; justify-content:center; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .chip-btn { border:1.5px solid #94a3b8; background:#fff; border-radius:9px; padding:6px 10px; font-weight:800; cursor:pointer; }
+  .chip-btn.ok { background:#d1fae5; border-color:var(--s); color:#065f46; }
+  .chip-btn.err { background:#fee2e2; border-color:var(--d); color:#991b1b; }
+  .chip-btn:disabled { opacity:0.5; }
+
+  /* Huecos / artículos */
+  .gap-card { border:1.5px solid #e2e8f0; border-radius:12px; padding:10px; background:#fff; margin-bottom:8px; }
+
+  /* 3x3, colorear, sopa de letras, voz */
+  .grid-3x3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .rhyme-tile { border:2px solid #cbd5e1; background:#fff; border-radius:12px; padding:10px 6px; text-align:center; cursor:pointer; font-weight:700; }
+  .rhyme-tile.picked-ok { border-color:var(--s); background:#d1fae5; }
+  .rhyme-tile.picked-bad { border-color:var(--d); background:#fee2e2; }
+  .color-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .color-cell { border:2px solid #cbd5e1; border-radius:10px; padding:10px 4px; text-align:center; font-weight:800; cursor:pointer; background:#f8fafc; }
+  .color-cell.colored { background:#fef3c7; border-color:var(--a); }
+  .reveal-box { margin-top:8px; padding:10px; border-radius:12px; background:#f1f5f9; text-align:center; font-weight:700; }
+
+  .ws-grid { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; max-width:420px; margin:10px auto; user-select:none; touch-action:none; }
+  .ws-cell { aspect-ratio:1; border:1.5px solid #cbd5e1; border-radius:7px; background:#f8fafc; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; cursor:pointer; }
+  .ws-cell.sel { background:#ede9fe; border-color:var(--p); color:var(--p); }
+  .ws-cell.found { background:#d1fae5; border-color:var(--s); color:#065f46; }
+
+  .search-list { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
+  .search-word { border:2px solid #cbd5e1; background:#fff; border-radius:999px; padding:6px 12px; font-weight:800; font-size:0.88rem; }
+  .search-word.found { background:#d1fae5; border-color:var(--s); color:#065f46; }
+
+  .tiles-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .rec-box { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+
   .fb { margin-top:12px; padding:12px; border-radius:10px; font-weight:700; text-align:center; display:none; }
   .fb.ok { display:block; background:#d1fae5; color:#065f46; }
   .fb.err { display:block; background:#fee2e2; color:#991b1b; }
-  .doc-bar { display:none; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1; }
+  .doc-bar { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1; }
   @media print {
     body * { visibility:hidden; }
     #printArea, #printArea * { visibility:visible; }
@@ -40,11 +100,12 @@
 
 <header>
   <div>
-    <h1>🎯 Inicial 3: G, J, H, CH, LL, Ñ, Y, Z, X, W</h1>
-    <small id="studentLabel">Estudiante: Invitado</small>
+    <h1>🎯 Inicial 3: LL, Y, J, G, GE/GI, H, CH, Ñ, X, Z, W</h1>
+    <small id="studentLabel">Estudiante: Estudiante 1</small>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
     <button type="button" class="btn btn-a" onclick="openEvalModal()">🖨️ Evaluación</button>
+    <a class="btn btn-s" href="trabadas.html">🧩 Trabadas</a>
     <button type="button" class="btn btn-o" onclick="location.href='index.html'">🏠 Menú</button>
   </div>
 </header>
@@ -55,73 +116,415 @@
 
 <script>
 const STAGE_ID = 'inicial3';
+const VALID_CODES = ['DOC2026', 'ADMIN1234', 'DIEGOGO'];
+
+const EXTRA_LABELS = [
+  '1. Rimas a la par',
+  '2. 3×3',
+  '3. Sílaba',
+  '4. Huecos',
+  '5. Palabras',
+  '6. Oraciones',
+  '7. Sopa',
+  '8. Voz',
+  '9. Colorear',
+  '10. Formar',
+  '11. Oración'
+];
+
 const LETTERS = [
   {
-    id:'G', title:'Letra G', syls:['ga','go','gu','gue','gui'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ga', opts:['ga','go','gu'] },
-      { type:'word', prompt:'Completa la palabra: ___to', target:'ga', opts:['ga','gue','gui'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'gato', opts:['gato','gota','goma'] }
-    ]
-  },
-  {
-    id:'J', title:'Letra J', syls:['ja','je','ji','jo','ju'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ju', opts:['ja','jo','ju'] },
-      { type:'word', prompt:'Completa la palabra: ___go', target:'ju', opts:['je','ji','ju'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'jirafa', opts:['jirafa','jarra','juego'] }
-    ]
-  },
-  {
-    id:'H', title:'Letra H', syls:['ha','he','hi','ho','hu'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ho', opts:['ha','ho','hu'] },
-      { type:'word', prompt:'Completa la palabra: ___ja', target:'ho', opts:['he','hi','ho'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'helado', opts:['helado','hilo','humo'] }
-    ]
-  },
-  {
-    id:'CH', title:'Letra CH', syls:['cha','che','chi','cho','chu'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'chu', opts:['cha','chi','chu'] },
-      { type:'word', prompt:'Completa la palabra: ca___cha', target:'chu', opts:['cha','cho','chu'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'cachucha', opts:['cachucha','cuchara','chocolate'] }
-    ]
-  },
-  {
     id:'LL', title:'Letra LL', syls:['lla','lle','lli','llo','llu'],
+    vowelNote:'Con las vocales suena lla, lle, lli, llo, llu.',
+    rhymePairs:[
+      { id:'ll_p1', a:{ label:'llave', art:'🔑' }, b:{ label:'nave', art:'🚀' } },
+      { id:'ll_p2', a:{ label:'lluvia', art:'🌧️' }, b:{ label:'bulla', art:'📣' } },
+      { id:'ll_p3', a:{ label:'pollo', art:'🐥' }, b:{ label:'rollo', art:'🧻' } }
+    ],
+    rhyme3x3:[
+      { label:'llave', art:'🔑', ok:true }, { label:'lluvia', art:'🌧️', ok:false }, { label:'nave', art:'🚀', ok:true },
+      { label:'pollo', art:'🐥', ok:true }, { label:'rollo', art:'🧻', ok:true }, { label:'calle', art:'🛣️', ok:false },
+      { label:'gallina', art:'🐔', ok:true }, { label:'caballo', art:'🐎', ok:false }, { label:'ballena', art:'🐋', ok:true }
+    ],
+    markItems:[
+      { art:'🌧️', word:'___via', opts:['lla','lle','llu'], ans:'llu' },
+      { art:'🔑', word:'___ve', opts:['lla','lli','llo'], ans:'lla' },
+      { art:'🐥', word:'po___to', opts:['lla','lli','llo'], ans:'lli' }
+    ],
+    gapItems:[
+      { text:'un came___', opts:['lle','lla','llo'], ans:'llo' },
+      { text:'unas o___', opts:['llas','lles','llos'], ans:'llas' },
+      { text:'una si___', opts:['lle','lla','llu'], ans:'lla' },
+      { text:'unos bi___tes', opts:['llo','lla','lle'], ans:'lle' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'caballo', art:'🐎', ok:true },
+      { id:'wm2', word:'llave', art:'🔑', ok:true },
+      { id:'wm4', word:'llanto', art:'😭', ok:true }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'El caballo corre.', art:'🐎' },
+      { id:'sm2', text:'La lluvia cae.', art:'🌧️' }
+    ],
+    searchWords:['llamar','llanto','llaves','caballo'],
+    recordWords:['llamar','llanto','llaves','caballo'],
+    colorArt:{ target:'llu', art:'☂️', label:'paraguas de lluvia' },
+    scramble:{ art:'🐥', parts:['to','lli','po'], answer:'pollito' },
+    fillSentence:{ before:'La ', after:' moja el patio.', opts:['lluvia','llave','calle'], answer:'lluvia' },
+    orderSentence:{ target:['El','caballo','corre','rápido.'], scrambled:['rápido.','caballo','El','corre'] },
     acts:[
       { type:'sound', prompt:'Escucha y elige la sílaba:', target:'lla', opts:['lla','lle','llu'] },
       { type:'word', prompt:'Completa la palabra: ___ve', target:'lla', opts:['lla','lli','llo'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'lluvia', opts:['lluvia','llave','pollo'] }
-    ]
-  },
-  {
-    id:'Ñ', title:'Letra Ñ', syls:['ña','ñe','ñi','ño','ñu'],
-    acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ñu', opts:['ña','ño','ñu'] },
-      { type:'word', prompt:'Completa la palabra: pi___', target:'ña', opts:['ña','ñe','ñi'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'muñeca', opts:['muñeca','piñata','niño'] }
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'llaves', opts:['llaves','llanto','caballo'] }
     ]
   },
   {
     id:'Y', title:'Letra Y', syls:['ya','ye','yi','yo','yu'],
+    vowelNote:'Con las vocales suena ya, ye, yi, yo, yu.',
+    rhymePairs:[
+      { id:'y_p1', a:{ label:'rayo', art:'⚡' }, b:{ label:'mayo', art:'📅' } },
+      { id:'y_p2', a:{ label:'yema', art:'🥚' }, b:{ label:'crema', art:'🍨' } },
+      { id:'y_p3', a:{ label:'yate', art:'🛥️' }, b:{ label:'tomate', art:'🍅' } }
+    ],
+    rhyme3x3:[
+      { label:'rayo', art:'⚡', ok:true }, { label:'mayo', art:'📅', ok:true }, { label:'cayó', art:'⬇️', ok:false },
+      { label:'yema', art:'🥚', ok:true }, { label:'yegua', art:'🐎', ok:true }, { label:'yate', art:'⛵', ok:false },
+      { label:'payaso', art:'🤡', ok:true }, { label:'papaya', art:'🍈', ok:true }, { label:'yute', art:'🧵', ok:false }
+    ],
+    markItems:[
+      { art:'🤡', word:'pa___so', opts:['yo','ye','ya'], ans:'ya' },
+      { art:'🥚', word:'___ma', opts:['ya','ye','yi'], ans:'ye' },
+      { art:'🐎', word:'___gua', opts:['ya','ye','yu'], ans:'ye' }
+    ],
+    gapItems:[
+      { text:'una ___gua', opts:['ya','ye','yo'], ans:'ye' },
+      { text:'una papa__', opts:['yu','ye','ya'], ans:'ya' },
+      { text:'un ___te', opts:['ye','ya','yo'], ans:'ya' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'yate', art:'⛵' },
+      { id:'wm2', word:'buey', art:'🐂' },
+      { id:'wm3', word:'rey', art:'🤴' },
+      { id:'wm4', word:'yoyo', art:'🪀' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'Yolanda come sandia.', art:'🍈' },
+      { id:'sm2', text:'La yegua salta.', art:'🐎' }
+    ],
+    searchWords:['yute','papaya','Yolanda','yegua'],
+    recordWords:['yute','papaya','Yolanda','yegua'],
+    colorArt:{ target:'ya', art:'⚡', label:'rayo' },
+    scramble:{ art:'🐎', parts:['gua','ye'], answer:'yegua' },
+    fillSentence:{ before:'La ', after:' es rápida como un rayo.', opts:['yegua','papaya','yema'], answer:'yegua' },
+    orderSentence:{ target:['Yo','come','papaya','hoy.'], scrambled:['hoy.','papaya','Yolanda','come'] },
     acts:[
       { type:'sound', prompt:'Escucha y elige la sílaba:', target:'yo', opts:['ya','yo','yu'] },
       { type:'word', prompt:'Completa la palabra: ___ma', target:'ye', opts:['ya','ye','yi'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'payaso', opts:['payaso','yate','yuca'] }
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'papaya', opts:['papaya','yute','yegua'] }
     ]
   },
   {
-    id:'Z', title:'Letra Z', syls:['za','zo','zu'],
+    id:'J', title:'Letra J', syls:['ja','je','ji','jo','ju'],
+    vowelNote:'Con las vocales suena ja, je, ji, jo, ju.',
+    rhymePairs:[
+      { id:'j_p1', a:{ label:'jugo', art:'🧃' }, b:{ label:'lugo', art:'🥤' } },
+      { id:'j_p2', a:{ label:'jaula', art:'🪤' }, b:{ label:'tabla', art:'🪵' } },
+      { id:'j_p3', a:{ label:'reloj', art:'⏰' }, b:{ label:'veloz', art:'⚡' } }
+    ],
+    rhyme3x3:[
+      { label:'jugo', art:'🧃', ok:true }, { label:'lugo', art:'🥤', ok:true }, { label:'reloj', art:'⏰', ok:true },
+      { label:'jirafa', art:'🦒', ok:false }, { label:'bicicleta', art:'🚲', ok:true }, { label:'tarjeta', art:'💳', ok:true },
+      { label:'pajilla', art:'🥤', ok:true }, { label:'queja', art:'💬', ok:false }, { label:'mantequilla', art:'🧈', ok:true }
+    ],
+    markItems:[
+      { art:'🦒', word:'___rafa', opts:['ja','ji','jo'], ans:'ji' },
+      { art:'🧃', word:'___go', opts:['je','ja','ju'], ans:'ju' },
+      { art:'💳', word:'tar___ta', opts:['ji','ja','je'], ans:'je' }
+    ],
+    gapItems:[
+      { text:'una tar___ta', opts:['ja','je','ji'], ans:'je' },
+      { text:'una pa___lla', opts:['je','ja','ji'], ans:'ji' },
+      { text:'una ___rafa', opts:['ju','je','ji'], ans:'ji' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'pajilla', art:'🥤' },
+      { id:'wm2', word:'tarjeta', art:'💳' },
+      { id:'wm3', word:'jirafa', art:'🦒' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'La jirafa come hojas.', art:'🦒' },
+      { id:'sm2', text:'Guarda la tarjeta.', art:'💳' }
+    ],
+    searchWords:['pajilla','tarjeta','queja','jirafa'],
+    recordWords:['pajilla','tarjeta','queja','jirafa'],
+    colorArt:{ target:'ju', art:'🥤', label:'jugo' },
+    scramble:{ art:'🦒', parts:['ra','ji','fa'], answer:'jirafa' },
+    fillSentence:{ before:'La ', after:' toma agua.', opts:['jirafa','tarjeta','pajilla'], answer:'jirafa' },
+    orderSentence:{ target:['La','jirafa','come','hojas.'], scrambled:['hojas.','La','come','jirafa'] },
     acts:[
-      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'za', opts:['za','zo','zu'] },
-      { type:'word', prompt:'Completa la palabra: ___pato', target:'za', opts:['za','zo','zu'] },
-      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'zorro', opts:['zorro','zapato','zumo'] }
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ju', opts:['ja','jo','ju'] },
+      { type:'word', prompt:'Completa la palabra: ___go', target:'ju', opts:['je','ji','ju'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'jirafa', opts:['jirafa','tarjeta','pajilla'] }
+    ]
+  },
+  {
+    id:'G', title:'Letra G (ga, go, gu)', syls:['ga','go','gu'],
+    vowelNote:'Con a, o, u suena suave: ga, go, gu.',
+    rhymePairs:[
+      { id:'g_p1', a:{ label:'gato', art:'🐱' }, b:{ label:'pato', art:'🦆' } },
+      { id:'g_p2', a:{ label:'gota', art:'💧' }, b:{ label:'bota', art:'🥾' } },
+      { id:'g_p3', a:{ label:'lago', art:'🏞️' }, b:{ label:'mago', art:'🎩' } }
+    ],
+    rhyme3x3:[
+      { label:'gato', art:'🐱', ok:true }, { label:'pato', art:'🦆', ok:true }, { label:'lago', art:'🏞️', ok:true },
+      { label:'gota', art:'💧', ok:true }, { label:'gusano', art:'🐛', ok:false }, { label:'pelota', art:'⚽', ok:true },
+      { label:'hormiga', art:'🐜', ok:true }, { label:'agenda', art:'📓', ok:false }, { label:'jeringa', art:'💉', ok:true }
+    ],
+    markItems:[
+      { art:'🐱', word:'___to', opts:['go','ga','gu'], ans:'ga' },
+      { art:'💧', word:'___ta', opts:['gu','ga','go'], ans:'go' },
+      { art:'🐛', word:'___sano', opts:['ga','gu','go'], ans:'gu' }
+    ],
+    gapItems:[
+      { text:'un pa___', opts:['go','ga','gu'], ans:'go' },
+      { text:'una a___', opts:['gua','go','ga'], ans:'gua' },
+      { text:'una agen___', opts:['da','ga','go'], ans:'da' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'pago', art:'💵' },
+      { id:'wm2', word:'agenda', art:'📓' },
+      { id:'wm3', word:'agua', art:'🚰' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'El agua está fresca.', art:'🚰' },
+      { id:'sm2', text:'Anota en la agenda.', art:'📓' }
+    ],
+    searchWords:['pago','jeringa','agenda','agua'],
+    recordWords:['pago','jeringa','agenda','agua'],
+    colorArt:{ target:'ga', art:'🐱', label:'gato' },
+    scramble:{ art:'🐛', parts:['sa','gu','no'], answer:'gusano' },
+    fillSentence:{ before:'El ', after:' está limpia.', opts:['agua','pago','agenda'], answer:'agua' },
+    orderSentence:{ target:['El','gato','toma','agua.'], scrambled:['agua.','gato','El','toma'] },
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ga', opts:['ga','go','gu'] },
+      { type:'word', prompt:'Completa la palabra: ___to', target:'ga', opts:['ga','go','gu'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'agua', opts:['agua','pago','agenda'] }
+    ]
+  },
+  {
+    id:'GE_GI', title:'Sílabas GE / GI', syls:['ge','gi'],
+    vowelNote:'Con e, i suena como la j: ge, gi.',
+    rhymePairs:[
+      { id:'ge_p1', a:{ label:'gente', art:'👥' }, b:{ label:'diente', art:'🦷' } },
+      { id:'ge_p2', a:{ label:'girar', art:'🔄' }, b:{ label:'mirar', art:'👀' } },
+      { id:'ge_p3', a:{ label:'genio', art:'🪔' }, b:{ label:'premio', art:'🏆' } }
+    ],
+    rhyme3x3:[
+      { label:'gente', art:'👥', ok:true }, { label:'diente', art:'🦷', ok:true }, { label:'girar', art:'🔄', ok:true },
+      { label:'gelatina', art:'🍮', ok:false }, { label:'gigante', art:'🏰', ok:false }, { label:'mandarina', art:'🍊', ok:true },
+      { label:'genio', art:'🪔', ok:false }, { label:'gemelos', art:'👯', ok:false }, { label:'geranio', art:'💐', ok:true }
+    ],
+    markItems:[
+      { art:'🍮', word:'___latina', opts:['gi','ge'], ans:'ge' },
+      { art:'🔄', word:'___rar', opts:['gi','ge'], ans:'gi' },
+      { art:'👥', word:'___nte', opts:['gi','ge'], ans:'ge' }
+    ],
+    gapItems:[
+      { text:'un ___gante', opts:['ge','gi'], ans:'gi' },
+      { text:'una ___tana', opts:['ge','gi'], ans:'gi' },
+      { text:'la ___nte', opts:['gi','ge'], ans:'ge' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'gelatina', art:'🍮' },
+      { id:'wm2', word:'gigante', art:'🏰' },
+      { id:'wm3', word:'girar', art:'🔄' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'La gelatina es dulce.', art:'🍮' },
+      { id:'sm2', text:'La rueda va a girar.', art:'🔄' }
+    ],
+    searchWords:['gelatina','girar','gente','gigante'],
+    recordWords:['gelatina','girar','gente','gigante'],
+    colorArt:{ target:'ge', art:'🍮', label:'gelatina' },
+    scramble:{ art:'🍮', parts:['la','ge','ti','na'], answer:'gelatina' },
+    fillSentence:{ before:'La ', after:' está fría.', opts:['gelatina','gente','girar'], answer:'gelatina' },
+    orderSentence:{ target:['La','gente','saluda','hoy.'], scrambled:['hoy.','gente','La','saluda'] },
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ge', opts:['ge','gi'] },
+      { type:'word', prompt:'Completa la palabra: ___rante', opts:['gi','ge'], answer:'gi' },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'gelatina', opts:['gelatina','gente','girar'] }
+    ]
+  },
+  {
+    id:'H', title:'Letra H', syls:['ha','he','hi','ho','hu'],
+    vowelNote:'La H es muda: con las vocales suena ha, he, hi, ho, hu.',
+    rhymePairs:[
+      { id:'h_p1', a:{ label:'hielo', art:'🧊' }, b:{ label:'cielo', art:'🌤️' } },
+      { id:'h_p2', a:{ label:'hada', art:'🧚' }, b:{ label:'nada', art:'🌊' } },
+      { id:'h_p3', a:{ label:'hueso', art:'🦴' }, b:{ label:'queso', art:'🧀' } }
+    ],
+    rhyme3x3:[
+      { label:'hielo', art:'🧊', ok:true }, { label:'cielo', art:'🌤️', ok:true }, { label:'hada', art:'🧚', ok:true },
+      { label:'hermano', art:'👦', ok:true }, { label:'huellas', art:'🐾', ok:true }, { label:'horno', art:'🔥', ok:true },
+      { label:'helado', art:'🍨', ok:true }, { label:'hoja', art:'🍃', ok:false }, { label:'zancudo', art:'🦟', ok:true }
+    ],
+    markItems:[
+      { art:'🍨', word:'___lado', opts:['ha','he','ho'], ans:'he' },
+      { art:'🍃', word:'___ja', opts:['ha','hi','ho'], ans:'ho' },
+      { art:'🐾', word:'___llas', opts:['hue','ha','hi'], ans:'hue' }
+    ],
+    gapItems:[
+      { text:'un ___rmano', opts:['ha','he','ho'], ans:'he' },
+      { text:'un ___rno', opts:['hu','he','ho'], ans:'ho' },
+      { text:'unas ___llas', opts:['hi','hue','ha'], ans:'hue' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'hermano', art:'👦' },
+      { id:'wm2', word:'horno', art:'🔥' },
+      { id:'wm3', word:'huellas', art:'🐾' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'Mi hermano lee.', art:'👦' },
+      { id:'sm2', text:'El pan sale del horno.', art:'🔥' }
+    ],
+    searchWords:['hermano','horno','huellas','helado'],
+    recordWords:['hermano','horno','huellas','helado'],
+    colorArt:{ target:'he', art:'🍨', label:'helado' },
+    scramble:{ art:'🍨', parts:['la','he','do'], answer:'helado' },
+    fillSentence:{ before:'El ', after:' está frío.', opts:['helado','horno','hermano'], answer:'helado' },
+    orderSentence:{ target:['Mi','hermano','trae','pan.'], scrambled:['pan.','hermano','Mi','trae'] },
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ho', opts:['ha','ho','hu'] },
+      { type:'word', prompt:'Completa la palabra: ___ja', target:'ho', opts:['he','hi','ho'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'hermano', opts:['hermano','horno','huellas'] }
+    ]
+  },
+  {
+    id:'CH', title:'Letra CH', syls:['cha','che','chi','cho','chu'],
+    vowelNote:'Con las vocales suena cha, che, chi, cho, chu.',
+    rhymePairs:[
+      { id:'ch_p1', a:{ label:'chango', art:'🐒' }, b:{ label:'mango', art:'🥭' } },
+      { id:'ch_p2', a:{ label:'leche', art:'🥛' }, b:{ label:'peche', art:'🐦' } },
+      { id:'ch_p3', a:{ label:'noche', art:'🌙' }, b:{ label:'coche', art:'🚗' } }
+    ],
+    rhyme3x3:[
+      { label:'chango', art:'🐒', ok:true }, { label:'mango', art:'🥭', ok:true }, { label:'noche', art:'🌙', ok:true },
+      { label:'barco', art:'🚢', ok:true }, { label:'chispa', art:'✨', ok:false }, { label:'charco', art:'💦', ok:true },
+      { label:'chocolate', art:'🍫', ok:true }, { label:'chupete', art:'🍼', ok:true }, { label:'chile', art:'🌶️', ok:false }
+    ],
+    markItems:[
+      { art:'🐒', word:'___ngo', opts:['che','cha','chi'], ans:'cha' },
+      { art:'🍫', word:'___colate', opts:['chu','cha','cho'], ans:'cho' },
+      { art:'💦', word:'___rco', opts:['char','chi','chu'], ans:'char' }
+    ],
+    gapItems:[
+      { text:'un ___ste', opts:['cho','cha','chi'], ans:'chi' },
+      { text:'una ___spa', opts:['che','chi','chu'], ans:'chi' },
+      { text:'un ___rco', opts:['chir','char','chu'], ans:'char' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'chiste', art:'😄' },
+      { id:'wm2', word:'chispa', art:'✨' },
+      { id:'wm3', word:'charco', art:'💦' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'Salta el charco.', art:'💦' },
+      { id:'sm2', text:'Brilla una chispa.', art:'✨' }
+    ],
+    searchWords:['chiste','chispa','charco','chocolate'],
+    recordWords:['chiste','chispa','charco','chocolate'],
+    colorArt:{ target:'cha', art:'🐒', label:'chango' },
+    scramble:{ art:'🍫', parts:['la','cho','co','te'], answer:'chocolate' },
+    fillSentence:{ before:'Salta sobre el ', after:'.', opts:['charco','chiste','chocolate'], answer:'charco' },
+    orderSentence:{ target:['El','chango','come','mango.'], scrambled:['mango.','chango','El','come'] },
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'chu', opts:['cha','chi','chu'] },
+      { type:'word', prompt:'Completa la palabra: ca___cha', target:'chu', opts:['cha','cho','chu'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'charco', opts:['charco','chiste','chispa'] }
+    ]
+  },
+  {
+    id:'Ñ', title:'Letra Ñ', syls:['ña','ñe','ñi','ño','ñu'],
+    vowelNote:'Con las vocales suena ña, ñe, ñi, ño, ñu.',
+    rhymePairs:[
+      { id:'n_p1', a:{ label:'piña', art:'🍍' }, b:{ label:'niña', art:'👧' } },
+      { id:'n_p2', a:{ label:'moño', art:'🎀' }, b:{ label:'otoño', art:'🍂' } },
+      { id:'n_p3', a:{ label:'caña', art:'🎋' }, b:{ label:'maña', art:'🦊' } }
+    ],
+    rhyme3x3:[
+      { label:'piña', art:'🍍', ok:true }, { label:'niña', art:'👧', ok:true }, { label:'niño', art:'👶', ok:false },
+      { label:'pañuelo', art:'🤧', ok:true }, { label:'año', art:'📅', ok:false }, { label:'abuelo', art:'🧓', ok:true },
+      { label:'moño', art:'🎀', ok:false }, { label:'araña', art:'🕷️', ok:true }, { label:'caña', art:'🎋', ok:true }
+    ],
+    markItems:[
+      { art:'🍍', word:'pi___', opts:['ñi','ñe','ña'], ans:'ña' },
+      { art:'👧', word:'___ña', opts:['. ñini','ña','ni'], ans:'ni' },
+      { art:'🎀', word:'mo___', opts:['ño','ña','ñu'], ans:'ño' }
+    ],
+    gapItems:[
+      { text:'una pi___ta', opts:['ñi','ñe','ña'], ans:'ña' },
+      { text:'un a___', opts:['ña','ño','ñu'], ans:'ño' },
+      { text:'una ___ña', opts:['ni','ña','ñu'], ans:'ni' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'niña', art:'👧' },
+      { id:'wm2', word:'pañal', art:'👶' },
+      { id:'wm3', word:'caña', art:'🎋' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'La niña come piña.', art:'🍍' },
+      { id:'sm2', text:'Llega un año nuevo.', art:'📅' }
+    ],
+    searchWords:['niña','pañal','año','caña'],
+    recordWords:['niña','pañal','año','caña'],
+    colorArt:{ target:'ña', art:'🍍', label:'piña' },
+    scramble:{ art:'🎀', parts:['ño','mo'], answer:'moño' },
+    fillSentence:{ before:'La ', after:' come piña.', opts:['niña','caña','pañal'], answer:'niña' },
+    orderSentence:{ target:['La','niña','come','piña.'], scrambled:['piña.','La','come','niña'] },
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'ñu', opts:['ña','ño','ñu'] },
+      { type:'word', prompt:'Completa la palabra: pi___', target:'ña', opts:['ña','ñe','ñi'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'pañal', opts:['pañal','niña','caña'] }
     ]
   },
   {
     id:'X', title:'Letra X', syls:['xa','xe','xi','xo','xu'],
+    vowelNote:'Suena como ks, s o j según la palabra (taxi, xilófono, examen).',
+    rhymePairs:[
+      { id:'x_p1', a:{ label:'taxi', art:'🚕' }, b:{ label:'maxi', art:'🚐' } },
+      { id:'x_p2', a:{ label:'boxeo', art:'🥊' }, b:{ label:'paseo', art:'🚶' } },
+      { id:'x_p3', a:{ label:'examen', art:'📝' }, b:{ label:'dictamen', art:'📄' } }
+    ],
+    rhyme3x3:[
+      { label:'taxi', art:'🚕', ok:true }, { label:'maxi', art:'🚐', ok:true }, { label:'boxeo', art:'🥊', ok:true },
+      { label:'examen', art:'🧾', ok:false }, { label:'texto', art:'📝', ok:true }, { label:'éxito', art:'🏆', ok:true },
+      { label:'xilofono', art:'🎹', ok:true }, { label:'extintor', art:'🧯', ok:false }, { label:'oxígeno', art:'🫧', ok:true }
+    ],
+    markItems:[
+      { art:'🚕', word:'ta___', opts:['xe','xi','xa'], ans:'xi' },
+      { art:'🎼', word:'___lófono', opts:['xa','xo','xi'], ans:'xi' },
+      { art:'📝', word:'e___men', opts:['xe','xa','xi'], ans:'xa' }
+    ],
+    gapItems:[
+      { text:'un ta___', opts:['xu','xe','xi'], ans:'xi' },
+      { text:'un e___men', opts:['xa','xi','xo'], ans:'xa' },
+      { text:'un bo___o', opts:['xi','xe','xa'], ans:'xe' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'taxi', art:'🚕' },
+      { id:'wm2', word:'xilófono', art:'🎼' },
+      { id:'wm3', word:'examen', art:'📝' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'El taxi llega pronto.', art:'🚕' },
+      { id:'sm2', text:'Toca el xilófono.', art:'🎼' }
+    ],
+    searchWords:['taxi','xilófono','examen','boxeo'],
+    recordWords:['taxi','xilófono','examen','boxeo'],
+    colorArt:{ target:'xi', art:'🚕', label:'taxi' },
+    scramble:{ art:'🚕', parts:['xi','ta'], answer:'taxi' },
+    fillSentence:{ before:'El ', after:' lleva pasajeros.', opts:['taxi','examen','boxeo'], answer:'taxi' },
+    orderSentence:{ target:['El','taxi','llega','pronto.'], scrambled:['pronto.','taxi','El','llega'] },
     acts:[
       { type:'sound', prompt:'Escucha y elige la sílaba:', target:'xi', opts:['xa','xi','xo'] },
       { type:'word', prompt:'Completa la palabra: ta___', target:'xi', opts:['xe','xi','xu'] },
@@ -129,7 +532,87 @@ const LETTERS = [
     ]
   },
   {
+    id:'Z', title:'Letra Z', syls:['za','zo','zu'],
+    vowelNote:'Con las vocales suena za, zo, zu.',
+    rhymePairs:[
+      { id:'z_p1', a:{ label:'zorra', art:'🦊' }, b:{ label:'gorra', art:'🧢' } },
+      { id:'z_p2', a:{ label:'taza', art:'☕' }, b:{ label:'casa', art:'🏠' } },
+      { id:'z_p3', a:{ label:'pozo', art:'🪣' }, b:{ label:'oso', art:'🐻' } }
+    ],
+    rhyme3x3:[
+      { label:'zorro', art:'🦊', ok:true }, { label:'gorro', art:'🧢', ok:true }, { label:'taza', art:'☕', ok:true },
+      { label:'zapato', art:'👞', ok:true }, { label:'pozo', art:'🪣', ok:false }, { label:'pato', art:'🦆', ok:true },
+      { label:'zebra', art:'🦓', ok:true }, { label:'pinza', art:'📎', ok:false }, { label:'cabra', art:'🐐', ok:true }
+    ],
+    markItems:[
+      { art:'👞', word:'___pato', opts:['zo','za','zu'], ans:'za' },
+      { art:'🦊', word:'___rro', opts:['zu','za','zo'], ans:'zo' },
+      { art:'☕', word:'ta___', opts:['zo','za','zu'], ans:'za' }
+    ],
+    gapItems:[
+      { text:'un ___rro', opts:['ze','zo','zu'], ans:'zo' },
+      { text:'una ta___', opts:['zu','zo','za'], ans:'za' },
+      { text:'un po___', opts:['zu','za','zo'], ans:'zo' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'zapato', art:'👞' },
+      { id:'wm2', word:'zorro', art:'🦊' },
+      { id:'wm3', word:'taza', art:'☕' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'El zorro usa gorro.', art:'🦊' },
+      { id:'sm2', text:'La taza está llena.', art:'☕' }
+    ],
+    searchWords:['zapato','zorro','taza','pozo'],
+    recordWords:['zapato','zorro','taza','pozo'],
+    colorArt:{ target:'za', art:'👞', label:'zapato' },
+    scramble:{ art:'🦊', parts:['rro','zo'], answer:'zorro' },
+    fillSentence:{ before:'El ', after:' corre en el bosque.', opts:['zorro','zapato','pozo'], answer:'zorro' },
+    orderSentence:{ target:['El','zorro','usa','gorro.'], scrambled:['gorro.','El','usa','zorro'] },
+    acts:[
+      { type:'sound', prompt:'Escucha y elige la sílaba:', target:'za', opts:['za','zo','zu'] },
+      { type:'word', prompt:'Completa la palabra: ___pato', target:'za', opts:['za','zo','zu'] },
+      { type:'read', prompt:'Lee y selecciona la palabra correcta:', target:'zorro', opts:['zorro','zapato','zumo'] }
+    ]
+  },
+  {
     id:'W', title:'Letra W', syls:['wa','we','wi','wo','wu'],
+    vowelNote:'Suele sonar como u o gu en palabras prestadas (waffle, kiwi, web).',
+    rhymePairs:[
+      { id:'w_p1', a:{ label:'kiwi', art:'🥝' }, b:{ label:'wiwi', art:'🐱' } },
+      { id:'w_p2', a:{ label:'wafle', art:'🧇' }, b:{ label:'café', art:'☕' } },
+      { id:'w_p3', a:{ label:'wifi', art:'📶' }, b:{ label:'mifi', art:'📡' } }
+    ],
+    rhyme3x3:[
+      { label:'kiwi', art:'🥝', ok:true }, { label:'wifi', art:'📶', ok:true }, { label:'Rowi', art:'🐱', ok:true },
+      { label:'waffle', art:'🧇', ok:true }, { label:'web', art:'🌐', ok:false }, { label:'bafle', art:'🎛️', ok:true },
+      { label:'wanda', art:'🧒', ok:true }, { label:'Yolanda', art:'💃', ok:true }, { label:'sandwich', art:'🥪', ok:false }
+    ],
+    markItems:[
+      { art:'🥝', word:'ki___', opts:['wa','wi','we'], ans:'wi' },
+      { art:'🧇', word:'___ffle', opts:['we','wi','wa'], ans:'wa' },
+      { art:'📶', word:'___fi', opts:['wa','wi','wo'], ans:'wi' }
+    ],
+    gapItems:[
+      { text:'un ki___', opts:['wa','wi','we'], ans:'wi' },
+      { text:'un ___ffle', opts:['we','wi','wa'], ans:'wa' },
+      { text:'la ___b', opts:['wi','we','wa'], ans:'we' }
+    ],
+    wordMatch:[
+      { id:'wm1', word:'kiwi', art:'🥝' },
+      { id:'wm2', word:'waffle', art:'🧇' },
+      { id:'wm3', word:'wifi', art:'📶' }
+    ],
+    sentenceMatch:[
+      { id:'sm1', text:'El kiwi está dulce.', art:'🥝' },
+      { id:'sm2', text:'El waffle está tibio.', art:'🧇' }
+    ],
+    searchWords:['kiwi','waffle','wifi','web'],
+    recordWords:['kiwi','waffle','wifi','web'],
+    colorArt:{ target:'wi', art:'🥝', label:'kiwi' },
+    scramble:{ art:'🥝', parts:['wi','ki'], answer:'kiwi' },
+    fillSentence:{ before:'El ', after:' tiene semillas.', opts:['kiwi','waffle','wifi'], answer:'kiwi' },
+    orderSentence:{ target:['El','kiwi','está','dulce.'], scrambled:['dulce.','El','está','kiwi'] },
     acts:[
       { type:'sound', prompt:'Escucha y elige la sílaba:', target:'wi', opts:['wa','we','wi'] },
       { type:'word', prompt:'Completa la palabra: ki___', target:'wi', opts:['wa','wi','wo'] },
@@ -138,23 +621,47 @@ const LETTERS = [
   }
 ];
 
+// viewMode: 'base' (pasos 0..2) o 'extra' (actividades 0..10, una por ventana)
 let curIdx = 0;
+let viewMode = 'base';
 let actStep = 0;
+let extraStep = 0;
+
+let selectedRhyme = null;
+let matchedRhymeIds = new Set();
+let selMatchLeft = null;
+let selMatchType = null;
+let matchedIds = new Set();
+
+let wsData = null;
+let wsDragging = false;
+let wsSelected = [];
+let foundSearch = new Set();
+
+let coloredCells = new Set();
+let builtTiles = [];
+let builtWords = [];
+let mediaRecorder = null;
+let audioChunks = [];
+
 let progress = JSON.parse(localStorage.getItem('av_progress_v1') || '{}');
-if (!progress[STAGE_ID] || typeof progress[STAGE_ID] !== 'object') {
-  progress[STAGE_ID] = {};
-}
+if (!progress[STAGE_ID] || typeof progress[STAGE_ID] !== 'object') progress[STAGE_ID] = {};
 
 function saveProgress() {
   localStorage.setItem('av_progress_v1', JSON.stringify(progress));
 }
-
+function isAuthorized() {
+  const code = (localStorage.getItem('av_auth_code') || '').trim().toUpperCase();
+  return VALID_CODES.includes(code);
+}
 function escapeAttr(str) {
   return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
-
+function normWord(w) {
+  return String(w || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-ZÑ]/g, '');
+}
 function speak(txt) {
-  if (!('speechSynthesis' in window)) return;
+  if (!('speechSynthesis' in window) || !txt) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(txt);
   const voices = window.speechSynthesis.getVoices();
@@ -164,21 +671,16 @@ function speak(txt) {
   u.rate = 0.85;
   window.speechSynthesis.speak(u);
 }
-
 function isStaff() {
   try {
     const s = JSON.parse(localStorage.getItem('av_staff_session') || 'null');
     return s && (s.role === 'Docente' || s.role === 'Administrador');
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
-
 function initHeader() {
   const st = localStorage.getItem('av_current_student') || 'Estudiante 1';
   document.getElementById('studentLabel').textContent = 'Estudiante: ' + st;
 }
-
 function renderTabs() {
   const bar = document.getElementById('tabsBar');
   bar.innerHTML = LETTERS.map((L, i) => {
@@ -188,19 +690,534 @@ function renderTabs() {
   }).join('');
 }
 
+function buildWordSearch(L) {
+  const size = 8;
+  const grid = Array.from({ length: size }, () => Array(size).fill(''));
+  const placed = {};
+  const filler = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+  const words = (L.searchWords || []).slice(0, 4);
+
+  const dirs = [
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0]
+  ];
+
+  words.forEach((raw, idx) => {
+    const word = normWord(raw);
+    if (!word || word.length > size) return;
+
+    let bestCoords = null;
+    let bestConflicts = Infinity;
+
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        for (const [dr, dc] of dirs) {
+          const endR = r + dr * (word.length - 1);
+          const endC = c + dc * (word.length - 1);
+          if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
+
+          let conflicts = 0;
+          const coords = [];
+
+          for (let k = 0; k < word.length; k++) {
+            const rr = r + dr * k;
+            const cc = c + dc * k;
+            const existing = grid[rr][cc];
+            if (existing && existing !== word[k]) {
+              conflicts += 10;
+            } else if (existing === word[k]) {
+              conflicts -= 2;
+            }
+            coords.push(`${rr},${cc}`);
+          }
+
+          if (conflicts < bestConflicts) {
+            bestConflicts = conflicts;
+            bestCoords = coords;
+            if (conflicts <= 0) break;
+          }
+        }
+        if (bestConflicts <= 0) break;
+      }
+      if (bestConflicts <= 0) break;
+    }
+
+    if (!bestCoords) {
+      const r = idx % size;
+      bestCoords = [];
+      for (let k = 0; k < word.length && k < size; k++) {
+        grid[r][k] = word[k];
+        bestCoords.push(`${r},${k}`);
+      }
+    } else {
+      bestCoords.forEach((key, k) => {
+        const [rr, cc] = key.split(',').map(Number);
+        grid[rr][cc] = word[k];
+      });
+    }
+
+    placed[raw] = bestCoords;
+  });
+
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (!grid[r][c]) {
+        const ch = filler[(r * 11 + c * 7 + L.id.charCodeAt(0)) % filler.length];
+        grid[r][c] = ch;
+      }
+    }
+  }
+  return { size, grid, placed };
+}
+
 function selectLetter(i) {
   curIdx = i;
   const L = LETTERS[curIdx];
   const saved = progress[STAGE_ID][L.id] || 0;
   actStep = saved >= L.acts.length ? 0 : saved;
+  viewMode = 'base';
+  extraStep = 0;
+  selectedRhyme = null;
+  matchedRhymeIds.clear();
+  selMatchLeft = null;
+  selMatchType = null;
+  matchedIds.clear();
+  foundSearch.clear();
+  wsData = buildWordSearch(L);
+  wsSelected = [];
+  coloredCells.clear();
+  builtTiles = [];
+  builtWords = [];
   renderTabs();
   renderStage();
+}
+
+function setExtraStep(idx) {
+  viewMode = 'extra';
+  extraStep = Math.max(0, Math.min(EXTRA_LABELS.length - 1, idx));
+  selectedRhyme = null;
+  wsSelected = [];
+  renderStage();
+}
+
+function setBaseMode() {
+  viewMode = 'base';
+  renderStage();
+}
+
+function renderTwoCol(items, type, leftKey, rightKey) {
+  const shuffledRight = items.map((x, idx) => ({ id: x.id, label: x[rightKey], idx })).sort((a, b) => ((a.idx * 7 + 3) % items.length) - ((b.idx * 7 + 3) % items.length));
+  return `
+    <div class="two-col">
+      <div class="col-stack">
+        ${items.map(it => {
+          const isOk = matchedIds.has(type + '_' + it.id);
+          return `<button type="button" class="match-btn ${isOk ? 'ok' : ''}" id="ml_${type}_${it.id}" onclick="pickMatch('${type}','L','${it.id}')"><span class="emoji-lg">${it[leftKey]}</span>Tocar dibujo</button>`;
+        }).join('')}
+      </div>
+      <div class="col-stack">
+        ${shuffledRight.map(it => {
+          const isOk = matchedIds.has(type + '_' + it.id);
+          return `<button type="button" class="match-btn ${isOk ? 'ok' : ''}" id="mr_${type}_${it.id}" onclick="pickMatch('${type}','R','${it.id}')">${it.label}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function pickMatch(type, side, id) {
+  const statusId = type === 'w' ? 'wmStatus' : 'smStatus';
+  const st = document.getElementById(statusId);
+  if (matchedIds.has(type + '_' + id)) return;
+
+  if (side === 'L') {
+    document.querySelectorAll(`[id^="ml_${type}_"]`).forEach(el => el.classList.remove('sel'));
+    selMatchLeft = id;
+    selMatchType = type;
+    const el = document.getElementById(`ml_${type}_${id}`);
+    if (el) el.classList.add('sel');
+    if (st) st.textContent = 'Ahora toca la palabra o frase que corresponde.';
+    return;
+  }
+
+  if (selMatchType === type && selMatchLeft === id) {
+    matchedIds.add(type + '_' + id);
+    const lEl = document.getElementById(`ml_${type}_${id}`);
+    const rEl = document.getElementById(`mr_${type}_${id}`);
+    if (lEl) { lEl.classList.remove('sel'); lEl.classList.add('ok'); }
+    if (rEl) rEl.classList.add('ok');
+    selMatchLeft = null;
+    if (st) st.textContent = '¡Muy bien! Pareja correcta.';
+  } else {
+    const rEl = document.getElementById(`mr_${type}_${id}`);
+    if (rEl) {
+      rEl.classList.add('err');
+      setTimeout(() => rEl.classList.remove('err'), 600);
+    }
+    if (st) st.textContent = 'No corresponde, inténtalo de nuevo.';
+  }
+}
+
+function pickRhymePair(pairId, side, label) {
+  const st = document.getElementById('rPairStatus');
+  if (matchedRhymeIds.has(pairId)) return;
+
+  if (!selectedRhyme) {
+    selectedRhyme = { pairId, side, label };
+    renderStage();
+    const nextSt = document.getElementById('rPairStatus');
+    if (nextSt) nextSt.textContent = `Elegiste "${label}". Toca su pareja que rima.`;
+    return;
+  }
+
+  if (selectedRhyme.pairId === pairId && selectedRhyme.side !== side) {
+    matchedRhymeIds.add(pairId);
+    selectedRhyme = null;
+    renderStage();
+    const nextSt = document.getElementById('rPairStatus');
+    if (nextSt) nextSt.textContent = '¡Excelente! Rima emparejada.';
+  } else {
+    selectedRhyme = null;
+    renderStage();
+    const nextSt = document.getElementById('rPairStatus');
+    if (nextSt) nextSt.textContent = 'No riman entre sí, prueba otra pareja.';
+  }
+}
+
+function wsStart(key) {
+  wsDragging = true;
+  wsSelected = [key];
+  wsPaint();
+}
+function wsEnter(key) {
+  if (!wsDragging) return;
+  if (!wsSelected.includes(key)) wsSelected.push(key);
+  wsPaint();
+}
+function wsEnd() {
+  if (!wsDragging) return;
+  wsDragging = false;
+  if (!wsData) return;
+  const L = LETTERS[curIdx];
+  const selSet = new Set(wsSelected);
+  let matchedWord = null;
+
+  for (const w of (L.searchWords || [])) {
+    if (foundSearch.has(w)) continue;
+    const coords = wsData.placed[w] || [];
+    if (coords.length && coords.length === selSet.size && coords.every(k => selSet.has(k))) {
+      matchedWord = w;
+      break;
+    }
+  }
+
+  const st = document.getElementById('searchStatus');
+  if (matchedWord) {
+    foundSearch.add(matchedWord);
+    speak(matchedWord);
+    wsSelected = [];
+    renderStage();
+  } else {
+    wsSelected = [];
+    wsPaint();
+    if (st) st.textContent = `Encontradas: ${foundSearch.size} de ${(L.searchWords || []).length} · Arrastra sobre una palabra para marcarla.`;
+  }
+}
+function wsPaint() {
+  const L = LETTERS[curIdx];
+  const foundCoords = new Set();
+  (L.searchWords || []).forEach(w => {
+    if (foundSearch.has(w) && wsData && wsData.placed[w]) {
+      wsData.placed[w].forEach(k => foundCoords.add(k));
+    }
+  });
+  document.querySelectorAll('.ws-cell').forEach(el => {
+    const k = el.dataset.k;
+    el.classList.toggle('found', foundCoords.has(k));
+    el.classList.toggle('sel', wsSelected.includes(k));
+  });
+}
+
+function renderSingleExtra(L, idx) {
+  if (idx === 0) {
+    const pairs = L.rhymePairs || [];
+    const lefts = pairs.map(p => ({ pairId: p.id, side: 'a', ...p.a }));
+    const rights = pairs.map(p => ({ pairId: p.id, side: 'b', ...p.b }));
+    const shiftedRights = rights.length > 1 ? rights.slice(1).concat(rights.slice(0, 1)) : rights;
+
+    const rowsHtml = lefts.map((lItem, i) => {
+      const rItem = shiftedRights[i];
+      const lDone = matchedRhymeIds.has(lItem.pairId);
+      const rDone = matchedRhymeIds.has(rItem.pairId);
+      const lSel = selectedRhyme && selectedRhyme.pairId === lItem.pairId && selectedRhyme.side === lItem.side;
+      const rSel = selectedRhyme && selectedRhyme.pairId === rItem.pairId && selectedRhyme.side === rItem.side;
+      return `
+        <div class="rhyme-row">
+          <button type="button" class="rhyme-card ${lDone ? 'matched' : ''} ${lSel ? 'selected' : ''}" onclick="pickRhymePair('${lItem.pairId}','${lItem.side}','${escapeAttr(lItem.label)}')">
+            <span class="emoji-lg">${lItem.art}</span>${lItem.label}
+          </button>
+          <button type="button" class="rhyme-card ${rDone ? 'matched' : ''} ${rSel ? 'selected' : ''}" onclick="pickRhymePair('${rItem.pairId}','${rItem.side}','${escapeAttr(rItem.label)}')">
+            <span class="emoji-lg">${rItem.art}</span>${rItem.label}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="extra-title">1. Empareja los dibujos que riman.</div>
+      <div class="rhyme-pairs">${rowsHtml}</div>
+      <p id="rPairStatus" style="margin-top:8px;font-weight:700;">Toca un dibujo y luego busca el que rima.</p>
+    `;
+  }
+
+  if (idx === 1) {
+    const r3x3 = (L.rhyme3x3 || []).map((item, i) => `
+      <button type="button" class="rhyme-tile" id="r3_${i}" onclick="checkRhyme3x3(${i}, ${item.ok}, '${escapeAttr(item.label)}')">
+        <span class="emoji-lg">${item.art || '✨'}</span>
+        <span>${item.label}</span>
+      </button>
+    `).join('');
+    return `
+      <div class="extra-title">2. Rimas 3×3 (toca las que riman)</div>
+      <div class="grid-3x3">${r3x3}</div>
+      <p id="r3Status" style="margin-top:8px;font-weight:700;"></p>
+    `;
+  }
+  if (idx === 2) {
+    const markHtml = (L.markItems || []).map((m, i) => `
+      <div class="mark-card">
+        <span class="emoji-lg">${m.art}</span>
+        <div style="font-weight:800;">${m.word}</div>
+        <div class="mark-choices">
+          ${m.opts.map(o => `<button type="button" class="chip-btn" onclick="checkMark(this,'${escapeAttr(o)}','${escapeAttr(m.ans)}','mkOut_${i}')">${o}</button>`).join('')}
+        </div>
+        <div id="mkOut_${i}" style="margin-top:6px;font-size:0.88rem;font-weight:700;"></div>
+      </div>
+    `).join('');
+    return `
+      <div class="extra-title">3. Marca la sílaba junto al dibujo</div>
+      <div class="mark-grid">${markHtml}</div>
+    `;
+  }
+  if (idx === 3) {
+    const gapsHtml = (L.gapItems || []).map((g, i) => `
+      <div class="gap-card">
+        <b>${g.text}</b> —
+        ${g.opts.map(o => `<button type="button" class="chip-btn" onclick="checkSimple('${escapeAttr(o)}','${escapeAttr(g.ans)}','gpOut_${i}')">${o}</button>`).join(' ')}
+        <span id="gpOut_${i}" style="margin-left:6px;font-weight:700;"></span>
+      </div>
+    `).join('');
+    return `<div class="extra-title">4. Completa. (artículos y sílabas)</div>${gapsHtml}`;
+  }
+  if (idx === 4) {
+    return `
+      <div class="extra-title">5. Une palabras con su dibujo (dos columnas)</div>
+      ${renderTwoCol(L.wordMatch || [], 'w', 'art', 'word')}
+      <p id="wmStatus" style="margin-top:8px;font-weight:700;"></p>
+    `;
+  }
+  if (idx === 5) {
+    return `
+      <div class="extra-title">6. Une oraciones con su dibujo (dos columnas)</div>
+      ${renderTwoCol(L.sentenceMatch || [], 's', 'art', 'text')}
+      <p id="smStatus" style="margin-top:8px;font-weight:700;"></p>
+    `;
+  }
+  if (idx === 6) {
+    if (!wsData) wsData = buildWordSearch(L);
+    const foundCoords = new Set();
+    (L.searchWords || []).forEach(w => {
+      if (foundSearch.has(w) && wsData.placed[w]) {
+        wsData.placed[w].forEach(k => foundCoords.add(k));
+      }
+    });
+    let cellsHtml = '';
+    for (let r = 0; r < wsData.size; r++) {
+      for (let c = 0; c < wsData.size; c++) {
+        const k = `${r},${c}`;
+        const isFound = foundCoords.has(k);
+        cellsHtml += `<div class="ws-cell ${isFound ? 'found' : ''}" data-k="${k}" onpointerdown="wsStart('${k}')" onpointerenter="wsEnter('${k}')">${wsData.grid[r][c]}</div>`;
+      }
+    }
+    const listHtml = (L.searchWords || []).map(w => `
+      <span class="search-word ${foundSearch.has(w) ? 'found' : ''}">${foundSearch.has(w) ? '✅ ' : '🔍 '}${w}</span>
+    `).join('');
+    return `
+      <div class="extra-title">7. Sopa de letras</div>
+      <div class="ws-grid" onpointerup="wsEnd()" onpointercancel="wsEnd()">${cellsHtml}</div>
+      <div class="search-list">${listHtml}</div>
+      <p id="searchStatus" style="margin-top:8px;font-size:0.9rem;font-weight:700;text-align:center;">Encontradas: ${foundSearch.size} de ${(L.searchWords || []).length}</p>
+    `;
+  }
+  if (idx === 7) {
+    return `
+      <div class="extra-title">8. Lectura y grabación de voz</div>
+      <p style="font-size:0.95rem;margin-bottom:8px;">Lee: <b>${(L.recordWords || []).join(' · ')}</b></p>
+      <div class="rec-box">
+        <button type="button" class="btn btn-p" onclick="startRec()">🎙️ Grabar</button>
+        <button type="button" class="btn btn-o" onclick="stopRec()">⏹️ Detener</button>
+        <audio id="recPlayer" controls style="height:36px;"></audio>
+      </div>
+      <p id="recStatus" style="margin-top:8px;font-size:0.88rem;color:#64748b;"></p>
+    `;
+  }
+  if (idx === 8) {
+    const colorCells = L.syls.map((s, i) => `
+      <button type="button" class="color-cell ${coloredCells.has(i) ? 'colored' : ''}" onclick="paintCell(${i}, '${escapeAttr(s)}', '${escapeAttr(L.colorArt.target)}')">
+        ${s}
+      </button>
+    `).join('');
+    return `
+      <div class="extra-title">9. Cuadro de sílabas para colorear (objetivo: ${L.colorArt.target})</div>
+      <div class="color-grid">${colorCells}</div>
+      <div id="revealBox" class="reveal-box">
+        ${coloredCells.size > 0 ? `<span class="emoji-lg">${L.colorArt.art}</span>¡Revelaste: <b>${L.colorArt.label}</b>!` : `Colorea la sílaba objetivo para revelar: ${L.colorArt.label}`}
+      </div>
+    `;
+  }
+  if (idx === 9) {
+    const sc = L.scramble || { art:'✨', parts:[], answer:'' };
+    return `
+      <div class="extra-title">10. Formar palabra (${sc.art})</div>
+      <div class="tiles-row">
+        ${sc.parts.map(p => `<button type="button" class="chip-btn" onclick="pickTile(this, '${escapeAttr(p)}', '${escapeAttr(sc.answer)}')">${p}</button>`).join('')}
+      </div>
+      <p id="tileOut" style="margin-top:8px;font-weight:700;"></p>
+    `;
+  }
+  const fs = L.fillSentence || { before:'', after:'', opts:[], answer:'' };
+  const os = L.orderSentence || { target:[], scrambled:[] };
+  return `
+    <div class="extra-title">11. Completar oración y ordenar palabras</div>
+    <p style="font-size:0.96rem;margin-bottom:8px;">${fs.before}<b>[ ___ ]</b>${fs.after} —
+      ${fs.opts.map(o => `<button type="button" class="chip-btn" onclick="checkSimple('${escapeAttr(o)}','${escapeAttr(fs.answer)}','fsOut')">${o}</button>`).join(' ')}
+      <span id="fsOut" style="font-weight:700;margin-left:6px;"></span>
+    </p>
+    <div class="tiles-row">
+      ${os.scrambled.map(w => `<button type="button" class="chip-btn" onclick="pickSentWord(this,'${escapeAttr(w)}','${escapeAttr(os.target.join(' '))}')">${w}</button>`).join('')}
+    </div>
+    <p id="sentOut" style="margin-top:8px;font-weight:700;"></p>
+  `;
+}
+
+function checkMark(btn, val, ans, outId) {
+  const out = document.getElementById(outId);
+  btn.parentElement.querySelectorAll('.chip-btn').forEach(b => { b.disabled = true; });
+  if (val === ans) {
+    btn.classList.add('ok');
+    if (out) out.textContent = `✅ ${val}`;
+  } else {
+    btn.classList.add('err');
+    if (out) out.textContent = `❌ Era ${ans}`;
+  }
+}
+
+function checkRhyme3x3(idx, ok, label) {
+  const el = document.getElementById('r3_' + idx);
+  const st = document.getElementById('r3Status');
+  if (!el || !st) return;
+  el.classList.remove('picked-ok', 'picked-bad');
+  if (ok) {
+    el.classList.add('picked-ok');
+    st.textContent = `✅ "${label}" sí rima en este grupo.`;
+  } else {
+    el.classList.add('picked-bad');
+    st.textContent = `❌ "${label}" no rima en este grupo.`;
+  }
+}
+
+function paintCell(idx, syl, target) {
+  const box = document.getElementById('revealBox');
+  if (syl === target) {
+    coloredCells.add(idx);
+    renderStage();
+  } else if (box) {
+    box.textContent = `La sílaba "${syl}" no es la objetivo (${target}).`;
+  }
+}
+
+function pickTile(btn, part, answer) {
+  btn.disabled = true;
+  builtTiles.push(part);
+  const out = document.getElementById('tileOut');
+  const joined = builtTiles.join('');
+  if (out) out.textContent = joined === answer ? `✅ Formaste: ${joined}` : `Armando: ${joined}`;
+}
+
+function checkSimple(val, ans, id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = val === ans ? `✅ ${val}` : '❌ Intenta otra';
+}
+
+function pickSentWord(btn, word, target) {
+  btn.disabled = true;
+  builtWords.push(word);
+  const out = document.getElementById('sentOut');
+  const joined = builtWords.join(' ');
+  if (out) out.textContent = joined === target ? `✅ ${joined}` : `Oración: ${joined}`;
+}
+
+async function startRec() {
+  const st = document.getElementById('recStatus');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (st) st.textContent = 'Este navegador no soporta grabación directa; practica en voz alta.';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      const player = document.getElementById('recPlayer');
+      if (player) player.src = URL.createObjectURL(blob);
+      stream.getTracks().forEach(t => t.stop());
+    };
+    mediaRecorder.start();
+    if (st) st.textContent = 'Grabando... lee las palabras en voz alta.';
+  } catch (e) {
+    if (st) st.textContent = 'Permiso de micrófono no concedido; puedes practicar en voz alta.';
+  }
+}
+
+function stopRec() {
+  const st = document.getElementById('recStatus');
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+    if (st) st.textContent = 'Grabación lista para escuchar.';
+  }
 }
 
 function renderStage() {
   const L = LETTERS[curIdx];
   const card = document.getElementById('stageCard');
   const staff = isStaff();
+
+  const pillsHtml = `
+    <div class="step-nav">
+      <button type="button" class="step-pill ${viewMode === 'base' ? 'active' : ''}" onclick="setBaseMode()">Base (${actStep + 1}/${L.acts.length})</button>
+      ${EXTRA_LABELS.map((lbl, idx) => `
+        <button type="button" class="step-pill ${viewMode === 'extra' && extraStep === idx ? 'active' : ''}" onclick="setExtraStep(${idx})">${lbl}</button>
+      `).join('')}
+    </div>
+  `;
+
+  if (viewMode === 'extra') {
+    card.innerHTML = `
+      <h2>${L.title} · Actividad ${extraStep + 1} de ${EXTRA_LABELS.length}</h2>
+      ${pillsHtml}
+      ${renderSingleExtra(L, extraStep)}
+      <div class="pager-bar">
+        <button type="button" class="btn btn-o" onclick="setExtraStep(${extraStep - 1})" ${extraStep === 0 ? 'disabled' : ''}>◀ Anterior</button>
+        <button type="button" class="btn btn-p" onclick="${extraStep < EXTRA_LABELS.length - 1 ? `setExtraStep(${extraStep + 1})` : 'setBaseMode()'}">${extraStep < EXTRA_LABELS.length - 1 ? 'Siguiente ▶' : 'Volver a Base'}</button>
+      </div>
+    `;
+    return;
+  }
 
   if (actStep >= L.acts.length) {
     progress[STAGE_ID][L.id] = L.acts.length;
@@ -210,9 +1227,12 @@ function renderStage() {
       <div style="text-align:center;padding:20px;">
         <h2 style="color:var(--s);font-size:1.5rem;">🎉 ¡Lotería! Completaste la ${L.title}</h2>
         <p style="margin:10px 0;">Has dominado las sílabas y palabras con <b>${L.id}</b>.</p>
-        ${curIdx < LETTERS.length - 1
-          ? `<button type="button" class="btn btn-p" onclick="selectLetter(${curIdx + 1})">➡️ Siguiente letra (${LETTERS[curIdx + 1].id})</button>`
-          : `<button type="button" class="btn btn-s" onclick="location.href='lectura_consolidada.html'">🏆 Pasar a Lectura Consolidada</button>`}
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-a" onclick="setExtraStep(0)">🧩 Actividades extra</button>
+          ${curIdx < LETTERS.length - 1
+            ? `<button type="button" class="btn btn-p" onclick="selectLetter(${curIdx + 1})">➡️ Siguiente letra (${LETTERS[curIdx + 1].id})</button>`
+            : `<a class="btn btn-s" href="trabadas.html">🧩 Pasar a Sílabas Trabadas</a>`}
+        </div>
       </div>`;
     speak('¡Lotería! ¡Excelente trabajo!');
     return;
@@ -221,6 +1241,8 @@ function renderStage() {
   const act = L.acts[actStep];
   card.innerHTML = `
     <h2>${L.title} · Paso ${actStep + 1} de ${L.acts.length}</h2>
+    ${pillsHtml}
+    <div class="note-banner"><b>Relación con vocales:</b> ${L.vowelNote || ''}</div>
     <p style="font-size:0.9rem;color:#64748b;margin-top:4px;">Toca cada sílaba para escucharla:</p>
     <div class="syl-grid">
       ${L.syls.map(s => `<button type="button" class="syl-btn" onclick="speak('${escapeAttr(s)}')">🔊 ${s}</button>`).join('')}
@@ -232,8 +1254,9 @@ function renderStage() {
       ${act.opts.map(o => `<button type="button" class="opt-btn" onclick="checkAns('${escapeAttr(o)}')">${o}</button>`).join('')}
     </div>
     <div id="fbBox" class="fb"></div>
-    <div class="doc-bar" style="display:${staff ? 'flex' : 'none'};">
-      <button type="button" class="btn btn-o" onclick="skipDocente()">⏭️ Siguiente (Docente)</button>
+    <div class="doc-bar">
+      <button type="button" class="btn btn-p" onclick="setExtraStep(0)">🧩 Ir a actividades extra (1 por ventana)</button>
+      <button type="button" class="btn btn-o" style="display:${staff ? 'inline-flex' : 'none'};" onclick="skipDocente()">⏭️ Siguiente (Docente)</button>
     </div>
   `;
 }
@@ -271,17 +1294,21 @@ function skipDocente() {
 }
 
 function openEvalModal() {
+  if (!isAuthorized()) {
+    window.print();
+    return;
+  }
   const mode = confirm('¿Deseas imprimir la evaluación RESUELTA por el estudiante?\n\nAceptar = Resuelta con sus avances\nCancelar = En blanco para imprimir');
   const st = localStorage.getItem('av_current_student') || '_______________________';
   const pa = document.getElementById('printArea');
   pa.style.display = 'block';
   pa.innerHTML = `
-    <h2>Evaluación · Aventura Lectora (Inicial 3: G, J, H, CH, LL, Ñ, Y, Z, X, W)</h2>
+    <h2>Evaluación · Aventura Lectora (Inicial 3: LL, Y, J, G, GE/GI, H, CH, Ñ, X, Z, W)</h2>
     <p><b>Estudiante:</b> ${mode ? st : '_______________________'} &nbsp;&nbsp; <b>Fecha:</b> ____/____/2026</p>
     <hr style="margin:10px 0;">
     <ol style="line-height:2;padding-left:20px;">
       ${LETTERS.map(L => {
-        const a = L.acts[2];
+        const a = L.acts.find(x => x.type === 'read') || L.acts[L.acts.length - 1];
         const done = (progress[STAGE_ID][L.id] || 0) >= L.acts.length;
         return `<li><b>${L.title}:</b> ${a.prompt} (${a.opts.join(' / ')}) → Respuesta: <b>${mode && done ? a.target : '__________'}</b></li>`;
       }).join('')}
@@ -293,17 +1320,15 @@ function openEvalModal() {
   setTimeout(hidePrint, 600);
 }
 
+document.addEventListener('pointerup', wsEnd);
+
 initHeader();
 renderTabs();
 selectLetter(0);
+
 /* === CONTROL DE ACCESO DEMO Y BLOQUEO DE DESCARGA/IMPRESIÓN === */
 (function() {
-  const VALID_CODES = ['DOC2026', 'ADMIN1234', 'DIEGOGO'];
-  const code = (localStorage.getItem('av_auth_code') || '').trim().toUpperCase();
-  const isAuth = VALID_CODES.includes(code);
-
-  if (!isAuth) {
-    // 1. Bloqueo de impresión / descarga de fichas
+  if (!isAuthorized()) {
     const originalPrint = window.print;
     window.print = function() {
       const input = prompt('🔐 Función exclusiva para docentes autorizados.\nIngresa tu código de acceso:');
@@ -315,7 +1340,6 @@ selectLetter(0);
       }
     };
 
-    // 2. Forzar modo demostración (Estudiante 1) y bloquear alta de alumnos
     document.addEventListener('DOMContentLoaded', () => {
       const sel = document.getElementById('studentSelect');
       if (sel) {
@@ -327,6 +1351,7 @@ selectLetter(0);
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
+      if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes('openEvalModal()')) return;
       const txt = (btn.textContent || '').toLowerCase();
       if (txt.includes('agregar') || txt.includes('nuevo') || txt.includes('registrar') || txt.includes('imprimir') || txt.includes('descargar') || txt.includes('pdf')) {
         e.preventDefault();
@@ -336,7 +1361,6 @@ selectLetter(0);
     }, true);
   }
 })();
-
 </script>
 </body>
 </html>
